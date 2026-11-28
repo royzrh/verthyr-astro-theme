@@ -86,7 +86,9 @@ The demo uses Supabase only for authentication and verified messages on About an
 
 感谢 [Axi Theme](https://github.com/Axi404/Axi-Theme)、[Living ASCII](https://github.com/yusen-dev/living-ascii)、[Three.js](https://threejs.org/)、[Astro](https://astro.build/)、[Tailwind CSS](https://tailwindcss.com/)、[KaTeX](https://katex.org/) 与 [Shiki](https://shiki.style/) 等开源项目的作者及贡献者。
 
-主题采用 [Apache-2.0](LICENSE) 许可。第三方许可与原始署名见 [NOTICE](NOTICE)。
+主题采用 [Apache-2.0](LICENSE) 许可。第三方许可与原始署名见 [NOTICE](NOTICE)。官方 VERTHYR 字标为单独声明的品牌标识，详见 [品牌资产说明](public/brand/README.md)。
+
+The official VERTHYR wordmark is a separately reserved brand asset; see the [brand asset notice](public/brand/README.md).
 
 ---
 

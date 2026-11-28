@@ -5,11 +5,34 @@ tocDesktopAt: 768
 back: /terms/list
 ---
 
-本站为 [Verthyr 开源主题](https://github.com/royzrh/verthyr-astro-theme)的虚构演示站，由 [Roy Zhao](https://royzhao.cn) 维护。除另有第三方许可说明外，主题代码与示例内容采用 Apache-2.0 许可，使用时请保留相应的版权及许可声明。虚构站长不代表独立的权利主体。
+© 2026 Roy Zhao（赵润涵）。
 
-## 开源项目与第三方内容
+## 一、版权归属与适用范围
 
-本站基于 [Astro](https://astro.build/) 与 [Axi Theme](https://github.com/Axi404/Axi-Theme) 构建，Axi Theme 遵循 Apache-2.0 许可；动态背景采用 [Living ASCII](https://github.com/yusen-dev/living-ascii) 与 [Three.js](https://threejs.org/)，均遵循 MIT 许可（[Living ASCII 许可](/living-ascii/LICENSE.txt) · [Three.js 许可](/living-ascii/THREE-LICENSE.txt)）。
+本站为 [Verthyr 开源主题](https://github.com/royzrh/verthyr-astro-theme)的官方演示站，由 [Roy Zhao](https://royzhao.cn) 维护。演示站采用虚构身份，该身份并非独立权利主体。本声明适用于主题演示站，分别说明开源软件、示例内容、品牌标识及第三方素材的权利归属与适用许可。
+
+## 二、开源使用与署名
+
+除另行声明的品牌标识及适用其他许可的第三方素材外，主题代码与示例内容采用 [Apache-2.0](https://github.com/royzrh/verthyr-astro-theme/blob/main/LICENSE) 许可。使用、修改与再分发时，应遵守相应许可条款，保留适用的版权、署名及许可声明。公开访问本身不构成超出适用许可或法律规定范围的授权。
+
+独立部署主题时，应使用自身的站点标识。本声明不限制既有开源许可已经授予的权利。
+
+## 三、字体与标识
+
+### 网站标识
+
+<figure style="margin:1.5rem 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+  <div style="background:#f7f5ef;min-height:88px;display:flex;align-items:center;justify-content:center;padding:16px">
+    <img src="/brand/verthyr-wordmark-light.svg" alt="VERTHYR — light" style="width:100%;max-width:220px;height:auto;margin:0;border:0;border-radius:0;box-shadow:none" />
+  </div>
+  <div style="background:#161617;min-height:88px;display:flex;align-items:center;justify-content:center;padding:16px">
+    <img src="/brand/verthyr-wordmark-dark.svg" alt="VERTHYR — dark" style="width:100%;max-width:220px;height:auto;margin:0;border:0;border-radius:0;box-shadow:none" />
+  </div>
+</figure>
+
+VERTHYR 字标作为 Verthyr 开源主题及其官方演示站的视觉标识，以完整项目名称为基础，采用几何构成。
+
+官方字标作为单独声明的品牌标识，不纳入 Apache-2.0 软件许可的授权范围。除法律另有规定或已获明确授权外，不得将其用于其他主体的身份识别，不得冒用、仿冒标识造成来源混淆，不得用于暗示官方关联、合作或背书的商业推广，亦不得以其他方式侵害相关合法权益。标识的公开展示不构成默示授权。维护者保留依法采取相应救济措施的权利。本声明不主张该标识已注册为商标。
 
 ### 字体与授权
 
@@ -27,9 +50,9 @@ back: /terms/list
 
 Comic Shanns Mono Nerd Font 的 MIT 许可对应基础字体，扩展字形遵循各自适用的许可。部分中文界面及相册页面使用设备已有的系统字体或 Noto Serif SC 等备用字体，实际显示取决于浏览器和操作系统。
 
-本站原创内容的版权声明不适用于上述第三方字体软件；字体的使用、修改与再分发应遵循其各自许可条款。
+本站自身的内容及品牌声明不适用于上述第三方字体软件；字体的使用、修改与再分发应遵循其各自许可条款。
 
-### 图标与品牌商标
+### 第三方图标与品牌标识
 
 | 图标库 | 授权协议 |
 | --- | --- |
@@ -41,24 +64,29 @@ Comic Shanns Mono Nerd Font 的 MIT 许可对应基础字体，扩展字形遵�
 
 Remix Icon 于2026年1月调整许可，本站引入的图标适用其来源版本的许可条款；具体版本尚未核实。Iconfont 图标的具体授权尚未核实，故不列示统一许可协议。
 
-本站可能展示的任何第三方品牌名称、商标、标识等相关素材，其权利归各自权利人所有。相关展示仅用于信息介绍、来源标识、技术说明及内容导航，除特别说明外，本人与其无任何商业合作。
+本站可能展示的任何第三方品牌名称、商标、标识等相关素材，其权利归各自权利人所有。相关展示仅用于信息介绍、来源标识、技术说明及内容导航，相关展示不代表存在关联、合作或背书关系。
 
-## 六、用户发布的内容
+## 四、开源项目参考
 
-访客在本站提交的评论、留言及其他内容，其著作权归相应作者或权利人所有。发布者应确保所提交内容具有合法来源及必要授权，不侵犯他人权益。
+| 开源项目 | 使用范围 | 授权协议 |
+| --- | --- | --- |
+| [Astro](https://astro.build/) | 网站构建框架 | MIT |
+| [Axi Theme](https://github.com/Axi404/Axi-Theme) | 基础主题 | Apache-2.0 |
+| [Living ASCII](https://github.com/yusen-dev/living-ascii) | 动态背景 | [MIT](/living-ascii/LICENSE.txt) |
+| [Three.js](https://threejs.org/) | 图形渲染 | [MIT](/living-ascii/THREE-LICENSE.txt) |
 
-提交内容供本站展示，并不意味着将其著作权转让给本站。本站对相关内容的展示、管理及必要的技术处理，应遵循相应服务约定和法律规定。
+其他开源致谢参见项目仓库的 [NOTICE](https://github.com/royzrh/verthyr-astro-theme/blob/main/NOTICE) 文件。谨向各上游项目作者及贡献者致谢。
 
-## 七、版权争议与处理
+## 五、用户发布的内容
 
-本站尊重所有创作者的合法权益。如您认为本站内容侵犯了您的著作权或其他相关权益，请通过下方联系方式提供涉及的页面链接、具体作品、权利归属依据及您的联系方式。
+访客提交的留言及其他内容，其相关权利归相应权利人所有。发布者应确保内容具有合法来源及必要授权，不侵犯他人权益。提交内容供本站展示，不构成著作权转让。
 
-收到通知后，本站将核实有关情况，并根据实际情况及适用法律采取补充署名、更正、限制展示或移除相关内容等适当措施。
+## 六、版权争议与权利保留
 
-对于未经许可使用本站原创作品的情形，本人保留要求停止侵害、更正署名、删除相关内容以及依法维护合法权益的权利。
+如认为本站内容侵犯相关合法权益，请提供涉及的页面链接、具体作品、权利归属依据及联系方式。维护者将依法核实并采取更正署名、移除内容等适当措施。除法律另有规定外，未行使或延迟行使相关合法权利不构成对该权利的放弃。
 
-## 八、联系与授权申请
+## 七、联系与声明更新
 
-如需申请转载、图片使用或其他授权，请说明拟使用的作品、用途、发布平台、使用范围及是否涉及商业用途。
+版权及品牌授权事宜请联系维护者：[royzhao.zrh@gmail.com](mailto:royzhao.zrh@gmail.com)。本声明可随项目发展修订，既有许可及授权仍以相应条款为准。
 
-版权与授权事宜请联系：[example.com](mailto:example.com)。
+最近修订日期：2026年11月28日

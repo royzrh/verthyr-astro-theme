@@ -13,7 +13,7 @@ const menu=config.header?.menu||[]
 ---
 <header id="photo-site-header" class:list={['photo-site-header',{'journal-header':journal}]} data-photo-navigation>
   <div class="photo-nav-bar">
-    <a class="photo-brand" href={href('/')} aria-label={en?config.author+', home':config.author+'，返回首页'}>{config.author}</a>
+    <a class="photo-brand" href={href('/')} aria-label={en?'Verthyr, home':'Verthyr，返回首页'}><img src="/brand/verthyr-wordmark-dark.svg" alt="" width="661" height="100" /></a>
     <div class="photo-nav-controls">
       <LanguageSwitch/>
       <HeaderAccount/>
@@ -46,6 +46,7 @@ const menu=config.header?.menu||[]
   .photography-shell:not(.photo-cover-active)>#photo-site-header{padding-block:12px}
   #photo-site-header .photo-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:20px}
   #photo-site-header .photo-brand{font-size:20px;line-height:44px;letter-spacing:-.04em;font-weight:600;color:#fff;text-decoration:none;transition:opacity .2s}
+  #photo-site-header .photo-brand{display:flex;align-items:center;width:112px;min-height:44px;flex:none} #photo-site-header .photo-brand img{display:block;width:100%;height:auto} @media(max-width:767px){#photo-site-header .photo-brand{width:96px}}
   #photo-site-header .photo-brand:hover{opacity:.72}
   #photo-site-header .photo-nav-controls{display:flex;align-items:center;gap:14px}
   #photo-site-header .photo-nav-controls>#language-switch-btn{border:0;background:transparent;border-radius:0;color:inherit;padding:6px 8px}

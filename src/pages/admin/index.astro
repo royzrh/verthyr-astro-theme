@@ -26,7 +26,7 @@ const authBaseURL = ''
   </head>
   <body class="blog-admin" data-auth-url={authBaseURL} data-demo={!authBaseURL ? "true" : "false"} data-dev={import.meta.env.DEV ? 'true' : 'false'}>
     <header class="admin-header">
-      <a class="admin-brand" href="/" aria-label="返回 Verthyr 主站">Verthyr <span>Studio</span></a>
+      <a class="admin-brand" href="/" aria-label="返回 Verthyr 主站"><img class="block dark:hidden" src="/brand/verthyr-wordmark-light.svg" alt="" width="661" height="100" style="width:112px;height:auto" /><img class="hidden dark:block" src="/brand/verthyr-wordmark-dark.svg" alt="" width="661" height="100" style="width:112px;height:auto" /><span>Studio</span></a>
       <nav aria-label="后台导航">
         <a href="/blog/all" target="_blank" rel="noopener">查看博客 ↗</a>
         <a href="https://github.com/royzrh/verthyr-astro-theme/actions" target="_blank" rel="noopener">发布进度 ↗</a>

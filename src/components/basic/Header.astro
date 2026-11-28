@@ -25,10 +25,12 @@ function getLocalizedUrl(locale: string | undefined, path: string) {
 >
   <div class='main-nav-glass' aria-hidden='true'></div>
   <a
-    class='z-30 text-xl font-semibold'
+    class='z-30 flex shrink-0 items-center verthyr-wordmark'
     href={getLocalizedUrl(Astro.currentLocale, '/')}
-    aria-label={en ? config.author+', home' : config.author+'，返回首页'}>Verthyr</a
-  >
+    aria-label={en ? 'Verthyr, home' : 'Verthyr，返回首页'}>
+    <img class='block dark:hidden' src='/brand/verthyr-wordmark-light.svg' alt='' width='661' height='100' />
+    <img class='hidden dark:block' src='/brand/verthyr-wordmark-dark.svg' alt='' width='661' height='100' />
+  </a>
 
   <div class='flex items-center gap-x-2'>
     {/* Menu links */}
@@ -379,6 +381,10 @@ function getLocalizedUrl(locale: string | undefined, path: string) {
 </script>
 
 <style is:global>
+  .verthyr-wordmark { width: 112px; min-height: 36px; }
+  .verthyr-wordmark img { width: 100%; height: auto; }
+  @media (max-width: 639px) { .verthyr-wordmark { width: 96px; min-height: 32px; } }
+
   header-component {
     transition:
       transform 0.3s,

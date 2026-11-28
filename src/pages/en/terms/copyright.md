@@ -5,11 +5,34 @@ tocDesktopAt: 768
 back: /en/terms/list
 ---
 
-Verthyr is a fictional demonstration of the open-source [Verthyr Astro theme](https://github.com/royzrh/verthyr-astro-theme), maintained by [Roy Zhao](https://royzhao.cn). The theme code and sample content are distributed under Apache-2.0 except where a separate third-party license applies. Retain applicable notices when reusing the project. The fictional persona is not a separate rights holder.
+© 2026 Roy Zhao (赵润涵).
 
-## Open-source projects and third-party content
+## 1. Ownership and scope
 
-Built with [Astro](https://astro.build/) and [Axi Theme](https://github.com/Axi404/Axi-Theme) (Apache-2.0). Animated backgrounds use [Living ASCII](https://github.com/yusen-dev/living-ascii) and [Three.js](https://threejs.org/) under the MIT license ([Living ASCII license](/living-ascii/LICENSE.txt) · [Three.js license](/living-ascii/THREE-LICENSE.txt)).
+This is the official demonstration of the [Verthyr Astro theme](https://github.com/royzrh/verthyr-astro-theme), maintained by [Roy Zhao](https://royzhao.cn). Its fictional persona is not a separate rights holder. This notice applies to the demonstration website and distinguishes project software, sample content, brand assets and third-party materials.
+
+## 2. Open-source use and attribution
+
+The theme code and sample content are distributed under [Apache-2.0](https://github.com/royzrh/verthyr-astro-theme/blob/main/LICENSE), except for separately identified brand assets and materials governed by other licenses. You may use, modify and redistribute licensed material in accordance with the applicable license, including its attribution, copyright and notice requirements. Public access does not itself grant rights beyond the applicable licenses or law.
+
+Independent deployments should replace the official demonstration identity with their own site identity. Nothing in this notice narrows rights granted under existing open-source licenses.
+
+## 3. Typography and visual identity
+
+### Website logo
+
+<figure style="margin:1.5rem 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+  <div style="background:#f7f5ef;min-height:88px;display:flex;align-items:center;justify-content:center;padding:16px">
+    <img src="/brand/verthyr-wordmark-light.svg" alt="VERTHYR — light" style="width:100%;max-width:220px;height:auto;margin:0;border:0;border-radius:0;box-shadow:none" />
+  </div>
+  <div style="background:#161617;min-height:88px;display:flex;align-items:center;justify-content:center;padding:16px">
+    <img src="/brand/verthyr-wordmark-dark.svg" alt="VERTHYR — dark" style="width:100%;max-width:220px;height:auto;margin:0;border:0;border-radius:0;box-shadow:none" />
+  </div>
+</figure>
+
+The VERTHYR wordmark is the visual identifier of the Verthyr project and its official demonstration website. It uses a geometric composition of the complete project name.
+
+The official wordmark is separately identified as a reserved brand asset and is not offered under the Apache-2.0 software license. Except as permitted by applicable law or expressly authorized, use of the mark to identify another entity, misrepresentation of origin, commercial promotion implying official affiliation, and other uses infringing applicable rights are prohibited. The public display of the mark does not imply permission or endorsement. The maintainer reserves remedies available under applicable law. No claim of trademark registration is made.
 
 ### Fonts and licenses
 
@@ -27,9 +50,9 @@ This website uses the following third-party typefaces and mathematical typesetti
 
 The MIT license listed for Comic Shanns Mono Nerd Font applies to the underlying typeface; added glyphs are subject to their respective licenses. Some Chinese interface and photography pages use locally available system fonts or fallback families such as Noto Serif SC. Actual rendering depends on the browser and operating system.
 
-The copyright notice for original website content does not extend to third-party font software. Use, modification and redistribution of fonts are governed by their respective licenses.
+Third-party font software is not governed by this website’s own content or brand terms. Use, modification and redistribution of fonts are governed by their respective licenses.
 
-### Icons and brand trademarks
+### Third-party icons and brand identifiers
 
 | Icon library | License |
 | --- | --- |
@@ -41,24 +64,29 @@ The copyright notice for original website content does not extend to third-party
 
 Remix Icon changed its license in January 2026. The applicable terms depend on the source version of the icons used on this website, which has not been verified. The specific permissions for Iconfont icons have not been verified, so no uniform license is listed.
 
-All third-party brand names, trademarks, logos and related materials that may appear on this website belong to their respective rights holders. They are displayed solely for informational purposes, source identification, technical explanation and content navigation. Unless otherwise stated, I have no commercial relationship with those third parties.
+All third-party brand names, trademarks, logos and related materials that may appear on this website belong to their respective rights holders. They are displayed solely for informational purposes, source identification, technical explanation and content navigation. Their appearance does not imply affiliation or endorsement.
 
-## 6. User contributions
+## 4. Open-source project credits
 
-Copyright in comments, guestbook entries and other visitor submissions remains with their respective authors or rights holders. Contributors should ensure that their submissions have lawful sources and necessary permissions and do not infringe the rights of others.
+| Project | Role | License |
+| --- | --- | --- |
+| [Astro](https://astro.build/) | Site framework | MIT |
+| [Axi Theme](https://github.com/Axi404/Axi-Theme) | Original theme | Apache-2.0 |
+| [Living ASCII](https://github.com/yusen-dev/living-ascii) | Animated background | [MIT](/living-ascii/LICENSE.txt) |
+| [Three.js](https://threejs.org/) | Graphics rendering | [MIT](/living-ascii/THREE-LICENSE.txt) |
 
-Submitting content for display does not transfer copyright to this website. Display, moderation and necessary technical processing are subject to applicable service arrangements and law.
+See the repository [NOTICE](https://github.com/royzrh/verthyr-astro-theme/blob/main/NOTICE) for additional attribution. Thanks to all upstream authors and contributors.
 
-## 7. Copyright concerns
+## 5. User contributions
 
-This website respects the lawful rights of creators. If you believe any material infringes your copyright or related rights, please provide the relevant page URL, the work concerned, evidence of your rights and your contact information.
+Rights in visitor messages and other submissions remain with their respective rights holders. Submissions must be lawfully sourced and not infringe others' rights. Submission for display does not transfer copyright to the website.
 
-After reviewing the notice, the site may take appropriate action, such as correcting attribution, amending content, restricting display or removing material, in accordance with the circumstances and applicable law.
+## 6. Copyright concerns and reservation of rights
 
-The author reserves the right to seek correction of attribution, removal of unauthorized material, cessation of infringement and other remedies available under applicable law.
+Please provide the relevant page URL, affected work, evidence of rights and contact information when reporting suspected infringement. The maintainer may take appropriate measures, including correcting attribution or removing material, in accordance with applicable law. Failure or delay in asserting a right does not itself waive that right, except as provided by law.
 
-## 8. Contact and permission requests
+## 7. Contact and revisions
 
-When requesting permission, please identify the work, intended use, publication platform, scope and whether the use is commercial.
+For copyright or brand permission inquiries, contact the maintainer at [royzhao.zrh@gmail.com](mailto:royzhao.zrh@gmail.com). This notice may be revised as the project evolves; existing licenses and authorizations remain governed by their applicable terms.
 
-For copyright and permission inquiries, contact [example.com](mailto:example.com).
+Last revised: November 28, 2026
