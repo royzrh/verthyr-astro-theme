@@ -1,6 +1,6 @@
 <div align="center">
 
-# HANDS
+# Verthyr
 
 **An editorial Astro theme for personal websites.**
 
@@ -11,13 +11,13 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-527260)](LICENSE)
 [![Build](https://github.com/royzrh/hands-astro-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/royzrh/hands-astro-theme/actions/workflows/ci.yml)
 
-[Live Demo](https://hands.royzhao.cn) · [Author's Website](https://royzhao.cn) · [中文说明](#中文说明) · [English](#english)
+[Live Demo](https://verthyr.royzhao.cn) · [Author's Website](https://royzhao.cn) · [中文说明](#中文说明) · [English](#english)
 
 </div>
 
 ---
 
-HANDS 是一款源自 [Roy Zhao 的个人网站](https://royzhao.cn) 的独立 Astro 主题。以温暖的纸张色调、克制的界面细节和编辑式排版为设计基础，提供适合个人博客、技术笔记与学术写作的静态网站体验。
+Verthyr 是一款源自 [Roy Zhao 的个人网站](https://royzhao.cn) 的独立 Astro 主题。以温暖的纸张色调、克制的界面细节和编辑式排版为设计基础，提供适合个人博客、技术笔记与学术写作的静态网站体验。
 
 ## 中文说明
 
@@ -25,13 +25,13 @@ HANDS 是一款源自 [Roy Zhao 的个人网站](https://royzhao.cn) 的独立 A
 
 | 功能 | 说明 |
 | --- | --- |
-| 编辑式设计 | 米色与森林绿配色、原站玻璃导航及编辑式阅读布局 |
+| 编辑式设计 | 米色与森林绿配色、玻璃导航及编辑式阅读布局，固定嫩绿叶片背景 |
 | 响应式布局 | 适配桌面、平板及移动端 |
-| 动效 | 白天 Living ASCII、夜间 Fluid 背景、导航展开动效 |
+| 动效 | 白天固定嫩绿叶片 Living ASCII、夜间 Fluid 背景、导航展开动效 |
 | 相册与时刻 | 全屏相册、照片灯箱、目的地与时刻卡片（示例数据） |
 | 研究 | 研究介绍、项目与成果展示 |
-| 账号与评论 | 可选 Supabase 账号登录、个人资料与独立评论路径 |
-| 明暗模式 | 跟随系统主题，也可手动切换 |
+| 账号与评论 | 可选 Supabase 账号认证；仅关于与友链开放认证留言 |
+| 明暗模式 | 仅跟随系统主题 |
 | 双语支持 | 中文默认路径，英文使用 `/en/` |
 | 内容管理 | 基于 Astro Content Collections，支持 Markdown 和 MDX |
 | 技术写作 | KaTeX 数学公式、Shiki 代码高亮、代码复制与标题锚点 |
@@ -90,11 +90,11 @@ corepack pnpm dev
 
 ```yaml
 ---
-title: "你好，HANDS"
+title: "你好，Verthyr"
 description: "我的第一篇文章"
 category: daily
 publishDate: 2026-01-01
-tags: [HANDS, Astro]
+tags: [Verthyr, Astro]
 heroImage:
   src: "./cover.webp"
   alt: "文章封面"
@@ -138,7 +138,7 @@ hands-astro-theme/
 
 ### 部署
 
-HANDS 输出纯静态文件，基础静态功能无需环境密钥、账号服务或数据库；账号和评论可选择接入 Supabase。可以托管在 Cloudflare Pages、Vercel 或支持静态文件的服务器上。
+Verthyr 输出纯静态文件，基础静态功能无需环境密钥、账号服务或数据库；账号和评论可选择接入 Supabase。可以托管在 Cloudflare Pages、Vercel 或支持静态文件的服务器上。
 
 | 设置 | 值 |
 | --- | --- |
@@ -168,7 +168,7 @@ pnpm exec astro build --force
 
 ## English
 
-HANDS is a bilingual, editorial-style Astro theme for personal blogs and academic or technical writing. It is derived from Roy Zhao's personal website and designed as an independently maintained static-site starter.
+Verthyr is a bilingual, editorial-style Astro theme for personal blogs and academic or technical writing. It is derived from Roy Zhao's personal website and designed as an independently maintained static-site starter.
 
 ### Quick start
 
@@ -187,28 +187,28 @@ Customize `src/site.config.ts` for the site title, author, bilingual biography, 
 ### Highlights
 
 - Warm editorial palette, responsive profile homepage and asymmetric blog grid.
-- System-aware light and dark modes, with manual switching.
+- System-aware light and dark modes, with no manual toggle.
 - Chinese and English routing, categories, tags, archives, search and links.
 - KaTeX, Shiki, reading navigation, related articles, RSS and sitemap.
 - Static builds with experimental Astro incremental caching.
 - Original navigation and background animation engine, research page, immersive gallery and moments examples.
-- Optional Supabase account and comment integration.
+- Optional Supabase authentication and verified comments on About and Links only; all other interactions are local previews.
 
 Run `pnpm build` and publish `dist/`. Set `SITE_URL` to your production URL. Cloudflare Pages and Vercel can build directly from GitHub; root-domain GitHub Pages hosting is also supported with an appropriate deployment workflow.
 
 ## Optional account integration / 可选账号接入
 
-See [backend reference](backend-reference/README.md) for independent backend setup. Copy `.env.example` to `.env` and set your own Supabase URL and publishable key. Never use a service-role or secret key. The account components expect the compatible profile, avatar, blog and comment tables and RLS policies; a blank Supabase project is not sufficient. The hosted demo reuses the main site’s account service. Sessions remain origin-specific; the same registered account works on either site. Newsletter controls are opt-in.
+See [backend reference](backend-reference/README.md) for independent backend setup. Copy `.env.example` to `.env` and set your own Supabase URL and publishable key. Never use a service-role or secret key. The account components expect the compatible profile, avatar, blog and comment tables and RLS policies; a blank Supabase project is not sufficient. The hosted demo reuses the main site’s account service. Sessions remain origin-specific; the same registered account works on either site. Only About and Links support live verified-account comments; other modules are local previews.
 
 ## Complete demo / 完整演示站
 
-演示站以虚构站长Verthyr的身份展示主题，示例文章、研究、相册和时刻并非真实个人经历。包含原站导航、动画、文章阅读布局、摄影及目的地页面、友链、搜索和后台编辑界面。默认后台为本地体验模式，不写入 GitHub。主站账号仅用于演示站登录与账号资料；评论路径独立，时刻、相册留言、访问统计及订阅的真实后端默认关闭，须独立配置后开启。
+演示站以虚构站长Verthyr的身份展示主题，示例文章、研究、相册和时刻并非真实个人经历。包含原站导航、动画、文章阅读布局、摄影及目的地页面、友链、搜索和后台编辑界面。默认后台为本地体验模式，不写入 GitHub。主站账号仅用于演示站登录与留言身份验证；仅关于与友链支持真实认证留言。其他板块只展示本地预览内容，不访问数据库。
 
 ## Scope / 主题范围
 
-HANDS is a reusable standalone theme with a fictional demo, not a public mirror of the original personal website. Private data and management credentials are not included. Optional account and comment components require a compatible Supabase backend. The hosted demo uses the author’s account service, with separate comment page paths.
+Verthyr is a reusable standalone theme with a fictional demo, not a public mirror of the original personal website. Private data and management credentials are not included. Optional account and comment components require a compatible Supabase backend. The hosted demo uses the author’s account service, with separate comment page paths.
 
-HANDS 是面向通用个人网站的独立版本，不包含原个人站点的私人数据或管理凭据。演示站共用主站账号服务，评论以 /hands 路径前缀区分；其他用户须配置自己的兼容后端。
+Verthyr 是面向通用个人网站的独立版本，不包含原个人站点的私人数据或管理凭据。演示站共用主站账号服务，仅关于页与友链页允许经过邮箱认证的账号留言（保留 /hands 路径命名空间）；其他用户须配置自己的兼容后端。
 
 ## Contributing / 参与贡献
 
@@ -218,14 +218,14 @@ Issues and pull requests are welcome. Please run `pnpm check` and `pnpm build` b
 
 ## License & Credits / 许可证与致谢
 
-HANDS is distributed under the [Apache License 2.0](LICENSE). It is adapted from [Axi Theme](https://axi404.top/); the original license and attribution are retained in [NOTICE](NOTICE). The bundled Outfit font is distributed under the [SIL Open Font License](public/fonts/Outfit-OFL.txt).
+Verthyr is distributed under the [Apache License 2.0](LICENSE). It is adapted from [Axi Theme](https://axi404.top/); the original license and attribution are retained in [NOTICE](NOTICE). The bundled Outfit font is distributed under the [SIL Open Font License](public/fonts/Outfit-OFL.txt).
 
-Thanks to the original theme authors and the open-source projects that make HANDS possible, including [Astro](https://astro.build/), [Tailwind CSS](https://tailwindcss.com/), [KaTeX](https://katex.org/) and [Shiki](https://shiki.style/).
+Thanks to the original theme authors and the open-source projects that make Verthyr possible, including [Astro](https://astro.build/), [Tailwind CSS](https://tailwindcss.com/), [KaTeX](https://katex.org/) and [Shiki](https://shiki.style/).
 
 ---
 
 <div align="center">
 
-**HANDS** · Maintained by [Roy Zhao](https://royzhao.cn)
+**Verthyr** · Maintained by [Roy Zhao](https://royzhao.cn)
 
 </div>

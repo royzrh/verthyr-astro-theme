@@ -6,8 +6,7 @@ import { commentConfig } from './comment-config'
 type Row = {reply_to_id?:string|null;reply_to_name?:string|null;parent_id: string | null; id: string; user_id: string; author_name: string; body: string; created_at: string; status: 'pending' | 'approved' | 'hidden'}
 import {siteAuthClient as client} from './site-auth-client'
 import './account-auth'
-import {accountBlogAvatar,accountBlogBadge,loadAccountBlogs} from './account-blog'
-import {accountAvatar,loadAccountAvatars} from './account-avatar'
+import {accountAvatar} from './account-avatar'
 
 class Comments extends HTMLElement {
   private api?: SupabaseClient
@@ -89,7 +88,7 @@ class Comments extends HTMLElement {
   async connectedCallback() {
     if (this.dataset.ready) return
     this.dataset.ready = 'true'
-    if (!commentConfig.configured) return
+    if (!['/hands/about','/hands/links'].includes(this.dataset.page||'') || !commentConfig.configured) return
     if (location.protocol === 'file:') {this.status(this.t('请通过网站地址打开页面后使用留言。', 'Open the website address to leave a message.')); return}
     try {
       this.api = await client()
@@ -114,7 +113,7 @@ class Comments extends HTMLElement {
   }
   disconnectedCallback() {this.unsubscribe?.();this.composer?.destroy();this.previewObserver?.disconnect();cancelAnimationFrame(this.previewFrame);if (this.detail.open) {this.detail.close();document.documentElement.style.overflow=this.detailOverflow}}
   private identity() {
-    this.el<HTMLFieldSetElement>('fieldset').disabled = !this.user || !this.nickname
+    this.el<HTMLFieldSetElement>('fieldset').disabled = !this.user?.email_confirmed_at || !this.nickname
     this.el('[data-profile]').hidden = !this.user || this.nickname !== ''
     this.el('[data-guest-name]').hidden = Boolean(this.user)
     this.el('[data-guest-body-label]').hidden = Boolean(this.user)
@@ -217,7 +216,7 @@ class Comments extends HTMLElement {
     })
     this.el<HTMLFormElement>('[data-post]').addEventListener('submit', async event => {
       event.preventDefault()
-      if (!this.user || !this.nickname) return
+      if (!this.user?.email_confirmed_at || !this.nickname) return
       const button = this.el<HTMLButtonElement>('[data-post] button[type="submit"]')
       if (button.disabled) return
       const name = this.nickname
@@ -259,7 +258,7 @@ class Comments extends HTMLElement {
       if (reset) this.replies.clear()
       await Promise.all(rows.map(row => this.loadReplies(row.id, true, false)))
       if (request !== this.request) return
-      await Promise.all([loadAccountAvatars(this.api!,[...this.rows,...[...this.replies.values()].flatMap(value=>value.rows)].map(row=>row.user_id)),loadAccountBlogs(this.api!,[...this.rows,...[...this.replies.values()].flatMap(value=>value.rows)].map(row=>row.user_id))])
+
       if(request!==this.request)return
       this.render()
       this.status('')
@@ -297,8 +296,8 @@ class Comments extends HTMLElement {
       const body = document.createElement('div')
       body.className = 'comment-body mt-3 whitespace-pre-wrap break-words text-sm'
       renderBody(body,row.body)
-      const nameGroup=document.createElement('span');nameGroup.className='roy-blog-name';nameGroup.append(name,accountBlogBadge(row.user_id,this.en))
-      header.append(accountBlogAvatar(accountAvatar(row.user_id,row.author_name,'roy-comment-avatar'),row.user_id,row.author_name,this.en),nameGroup,time)
+      const nameGroup=document.createElement('span');nameGroup.className='roy-blog-name';nameGroup.append(name)
+      header.append(accountAvatar(null,row.author_name,'roy-comment-avatar'),nameGroup,time)
       const actions=document.createElement('span');actions.className='ml-auto inline-flex shrink-0 items-center gap-3 whitespace-nowrap'
       {
         const reply = document.createElement('button')
@@ -307,7 +306,7 @@ class Comments extends HTMLElement {
         reply.className = 'comment-action text-xs'
         reply.textContent = this.t('回复', 'Reply')
         reply.addEventListener('click', () => {
-          if (!this.user || !this.nickname) {
+          if (!this.user?.email_confirmed_at || !this.nickname) {
             if (this.detail.open) void this.closeDetail()
             this.status(this.t('请先登录并设置账号昵称，再回复。', 'Sign in and set your nickname to reply.'))
             const input = this.el<HTMLInputElement>(this.user ? '[name="profile-name"]' : '[name="auth-email"]')
@@ -402,7 +401,7 @@ class Comments extends HTMLElement {
       const rows = (data || []) as Row[]
       thread.rows.push(...rows.filter(row => !thread.rows.some(old => old.id === row.id)))
       thread.more = rows.length === 20
-      if(render)await Promise.all([loadAccountAvatars(this.api!,rows.map(row=>row.user_id)),loadAccountBlogs(this.api!,rows.map(row=>row.user_id))])
+
     } catch (error) {
       if (this.replies.get(parentId) === thread) {
         thread.rows = previous?.rows ?? []

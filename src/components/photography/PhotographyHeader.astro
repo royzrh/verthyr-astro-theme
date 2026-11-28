@@ -16,7 +16,7 @@ const menu=config.header?.menu||[]
     <a class="photo-brand" href={href('/')} aria-label={en?config.author+', home':config.author+'，返回首页'}>{config.author}</a>
     <div class="photo-nav-controls">
       <LanguageSwitch/>
-      <HeaderAccount/><button id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
+      <HeaderAccount/>
       <button type="button" id="photo-menu-toggle" class="photo-menu-toggle" aria-expanded="false" aria-controls="photo-menu-links" aria-label={en?'Open navigation':'打开导航'}>
         <svg class="photo-menu-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><g class="photo-menu-shift photo-menu-shift-top"><path class="photo-menu-stroke photo-menu-stroke-top" d="M3 7h14"/></g><g class="photo-menu-shift photo-menu-shift-bottom"><path class="photo-menu-stroke photo-menu-stroke-bottom" d="M3 13h14"/></g></svg>
       </button>

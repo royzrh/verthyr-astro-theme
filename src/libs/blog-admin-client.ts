@@ -107,11 +107,6 @@ function inform(message: string) {
   notice.hidden = false
   noticeTimer = setTimeout(() => { notice.hidden = true }, 11000)
 }
-document.querySelector('#admin-theme')?.addEventListener('click', () => {
-  const dark = document.documentElement.classList.toggle('dark')
-  localStorage.setItem('theme', dark ? 'dark' : 'light')
-  root.querySelectorAll('iframe').forEach(syncPreviewTheme)
-})
 function selectPane(pane: string) {
   document.body.dataset.pane = pane
   tabs.querySelectorAll<HTMLButtonElement>('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.pane === pane)))

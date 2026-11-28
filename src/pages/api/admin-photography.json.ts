@@ -1,7 +1,6 @@
 import type {APIRoute} from 'astro'
 import {loadPhotography} from '@/libs/photography-online.mjs'
 export const GET: APIRoute = async () => {
-  if (!import.meta.env.DEV && import.meta.env.PUBLIC_BLOG_AUTH_URL) return new Response(null,{status:404})
   const {readFile,readdir} = await import('node:fs/promises')
   const {resolve} = await import('node:path')
   const {model,records} = await loadPhotography(async (path:string) => {

@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content'
 import { render } from 'astro:content'
 import BaseLayout from '@/layouts/BaseLayout.astro'
+import LocalComments from '@/components/advanced/LocalComments.astro'
 import MobileToc from '@/components/pages/MobileToc.astro'
 import ArticleImages from '@/components/advanced/ArticleImages.astro'
 import album from '../../data/photography.json'
@@ -18,7 +19,7 @@ const toc=[
 ---
 <BaseLayout photographyJournal meta={{title:post.data.title,description:post.data.description}}>
   <link rel="stylesheet" href="/shared/merged-destination.css"/>
-  <link rel="stylesheet" href="/shared/account-auth.css"/>
+
   <div class="destination-legacy">
     <div class="journey-reading-grid">
     <main id="journey-main">
@@ -27,18 +28,7 @@ const toc=[
         <p class="trip-date">{en?dest.dateEn:dest.dateZh}</p>
       </div>
       <article class="journey-prose" id="content"><Content/></article>
-      {post.data.comment&&
-        <section class="notes" id="destination-notes" data-page={'/hands/zz/destinations/'+destinationId}>
-          <h2>{en?'Journey notes':'旅途留言'}</h2>
-          <p data-status role="status">{en?'Loading messages…':'正在读取留言…'}</p>
-          <roy-account-auth data-en={en?'true':'false'}></roy-account-auth>
-          <form data-comment-form hidden>
-            <textarea name="body" rows="3" maxlength="2000" placeholder={en?'Leave an echo of the journey…':'留下一点旅途的回声…'} required></textarea>
-            <button type="submit">{en?'Leave a message':'留下留言'}</button>
-          </form>
-          <ul data-comments></ul><button data-more hidden>{en?'More messages':'更多留言'}</button>
-        </section>
-      }
+      {post.data.comment&&<LocalComments class="mt-8" headingId="destination-notes"/>}
     </main>
     <aside class="journey-toc" aria-label={en?'Table of contents':'目录'}>
       <nav class="journey-toc-inner">
@@ -54,7 +44,7 @@ const toc=[
   </div>
   <MobileToc headings={toc}/>
   <ArticleImages/>
-  {post.data.comment&&<script is:inline type="module" src="/shared/merged-destination-client.js"></script>}
+
 </BaseLayout>
 
 <script>

@@ -1,12 +1,12 @@
 {
-  "name": "hands-astro-theme",
+  "name": "verthyr-astro-theme",
   "type": "module",
   "version": "1.1.0",
   "private": true,
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro check && astro build && node scripts/build-photo-client.mjs",
+    "build": "astro check && astro build",
     "preview": "astro preview",
     "content:check": "node scripts/content.mjs check",
     "site:info": "node scripts/site-info.mjs"

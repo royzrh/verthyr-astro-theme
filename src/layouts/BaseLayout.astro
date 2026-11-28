@@ -24,6 +24,6 @@ const langAttr=Astro.currentLocale==='en'?'en':'zh-CN'
     <div class:list={['site-shell relative w-full',immersivePhotography?'photography-shell photo-cover-active':photographyJournal?'destination-shell':'max-w-[80rem] px-5 pt-4 sm:px-8 lg:px-12 lg:pt-7']}>
       {immersivePhotography||photographyJournal?<PhotographyHeader journal={photographyJournal}/>:<Header />}<slot />{!photographyJournal && <Footer />}
     </div>
-    <script>import '@/libs/visit-stats';document.getElementById('theme-toggle')?.addEventListener('click',()=>{const next=document.documentElement.classList.contains('dark')?'light':'dark';try{localStorage.setItem('hands-theme',next)}catch{}document.documentElement.classList.toggle('dark',next==='dark')})</script>
+    <script>import '@/libs/visit-preview'</script>
   </body>
 </html>

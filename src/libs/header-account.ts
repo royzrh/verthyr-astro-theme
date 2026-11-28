@@ -1,7 +1,7 @@
 import type {SupabaseClient, User} from '@supabase/supabase-js'
 import {siteAuthClient} from './site-auth-client'
 import {commentConfig} from './comment-config'
-import {accountAvatar,loadAccountAvatars} from './account-avatar'
+import {accountAvatar} from './account-avatar'
 
 class HeaderAccount extends HTMLElement {
   private api?: SupabaseClient
@@ -66,16 +66,11 @@ class HeaderAccount extends HTMLElement {
     const version=++this.version
     this.user=user;this.nickname='';this.paint()
     if(!user||!this.api)return
-    try {
-      const {data}=await this.api.from('roy_top_profiles').select('nickname').eq('user_id',user.id).abortSignal(AbortSignal.timeout(10000)).maybeSingle()
-      if(version!==this.version||!this.isConnected)return
-      this.nickname=data?.nickname||'';this.paint()
-      await loadAccountAvatars(this.api,[user.id])
-    }catch { /* Keep the initial when profile loading is unavailable. */ }
+    if(version===this.version)this.paint()
   }
   private paintAvatar() {
     if(!this.user)return
-    this.el('[data-header-avatar]').replaceChildren(accountAvatar(this.user.id,this.nickname||this.user.email||'R'))
+    this.el('[data-header-avatar]').replaceChildren(accountAvatar(null,this.nickname||this.user.email||'V'))
   }
   private paint() {
     this.el('[data-account-user]').hidden=!this.user
@@ -109,9 +104,6 @@ class HeaderAccount extends HTMLElement {
         if(!this.isConnected)return
         const auth=document.createElement('roy-account-auth');auth.dataset.en=String(this.en)
         this.el('[data-account-login]').append(auth)
-        const settings=document.createElement('roy-avatar-settings');settings.dataset.en=String(this.en)
-        this.el('[data-account-settings]').append(settings)
-        if(import.meta.env.PUBLIC_ENABLE_NEWSLETTER==='true'){await import('./newsletter-settings');const newsletter=document.createElement('roy-newsletter-settings');newsletter.dataset.en=String(this.en);this.el('[data-newsletter-settings]').append(newsletter)}
         this.dialogReady=true
       }
       this.paint()

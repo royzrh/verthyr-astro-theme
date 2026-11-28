@@ -5,54 +5,14 @@ tocDesktopAt: 768
 back: /en/terms/list
 ---
 
-This policy applies to the personal website operated by Verthyr and its access domains. Public content is accessible without registration or sign-in.
+## Scope
+Verthyr is a fictional theme demonstration. Public pages can be read without signing in. The only live services are account authentication and messages on the About and Links pages.
 
-## 1. Collection and use of personal information
+## Account and messages
+The demo uses the theme author's existing Supabase account service. Email and account identifiers are used for authentication. A verified account and nickname are required to publish messages. Messages, replies, author nickname and timestamps are stored for display and moderation. Account sessions are stored in the browser. The demo does not synchronize avatars, subscriptions, visits, album guestbook, Moments or article interactions with the main site.
 
-The website processes personal information for the following services:
+## Local previews
+All other interactive features are examples or local previews. They do not write to the account database. Preview changes may disappear on reload. This includes the publishing dashboard, which does not publish to GitHub.
 
-- **Account services:** Email addresses, account identifiers, nicknames, avatars and personal website details are used for authentication and account management. Supabase handles password verification.
-- **Content and interactions:** Comments, guestbook entries, likes and replies are stored with associated account identifiers and timestamps for display and moderation.
-- **Email notifications:** Article publication and update notifications are sent to registered email addresses according to subscription settings.
-- **Visit statistics:** Network IP addresses or signed-in account identifiers are used to count visits and unique visitors.
-
-## 2. Public information and third-party services
-
-Public comments, guestbook entries and other public submissions display associated nicknames, avatars, personal website links and timestamps. Restricted content follows the visibility settings of the relevant feature. Sign-in email addresses are not displayed alongside public comments.
-
-The website uses the following third-party services:
-
-| Service | Purpose |
-| --- | --- |
-| Supabase | Authentication, data storage and visit statistics |
-| Resend | Verification emails and subscription notifications |
-| Cloudflare Workers | Backend APIs and administrative authentication |
-| Vercel, GitHub Pages | Website hosting and content distribution |
-
-## 3. Visit statistics and retention
-
-Visit statistics use the Asia/Shanghai time zone. Anonymous visitors are identified by network IP and signed-in visitors by account. Each anonymous IP contributes at most ten counted visits per day. Administrator accounts share a daily quota of ten counted visits. Other signed-in accounts have no daily visit cap.
-
-Deduplication records contain keyed hashes, statistical categories and dates. They are retained for a rolling 365-day period, with expired records removed when new statistics are recorded. The website publishes aggregate statistics.
-
-Account information, interaction records and subscription settings are retained for service operation and content management. Certain removed content is retained in a hidden state for moderation and recovery.
-
-## 4. Local storage and security
-
-Browser local storage and session storage maintain sign-in sessions. Authentication, access controls and encrypted transmission protect account and application data.
-
-Users may sign out or clear website data in their browser. Server-side personal information is managed as described below.
-
-## 5. Management of personal information
-
-Users may manage their avatar, personal website and email subscriptions in account settings and manage their submissions through the relevant features.
-
-To request access to, correction or deletion of personal information, or to close an account, please contact the website operator.
-
-## 6. Policy updates and contact
-
-This policy is updated to reflect changes to website features and personal information processing. The current version is published on this page.
-
-Website operator and personal information controller: Verthyr
-
-Email: [example.com](mailto:example.com)
+## Contact
+For account or privacy requests, contact the actual theme maintainer through [the author's website](https://royzhao.cn). Verthyr is a fictional persona, not a separate data controller.

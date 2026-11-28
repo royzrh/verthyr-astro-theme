@@ -22,7 +22,7 @@ const canonicalURL = new URL(withBase(Astro.url.pathname), siteURL)
 const socialImage = ogImage || (isHomepage ? '/images/meadow.svg' : '/images/horizon.svg')
 const socialImageURL = new URL(withBase(socialImage), siteURL).href
 const hasHomePreview = isHomepage && !ogImage
-const homePreviewAlt = Astro.currentLocale === 'en' ? 'Illustrated HANDS landscape' : 'HANDS 风景插画'
+const homePreviewAlt = Astro.currentLocale === 'en' ? 'Illustrated Verthyr landscape' : 'Verthyr 风景插画'
 const rssURL = new URL(withBase('/rss.xml'), siteURL)
 ---
 

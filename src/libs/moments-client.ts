@@ -25,7 +25,7 @@ function icon(kind:'heart'|'reply', filled=false) {
 
 class Moments extends HTMLElement {
   private api?:SupabaseClient
-  private readonly demo=import.meta.env.PUBLIC_ENABLE_MOMENTS!=='true'
+  private readonly demo=true
   private demoRows:Moment[]=[]
   private demoPhotos=new Map<string,string>()
   private sampleRows(){
@@ -162,8 +162,7 @@ class Moments extends HTMLElement {
   async connectedCallback(){
     if(this.dataset.ready)return;this.dataset.ready='true'
     if(location.protocol==='file:'){this.status(this.t('请通过网站地址打开Moments。','Open Moments through the website address.'));return}
-    if(this.demo){this.demoRows=this.sampleRows();this.bind();this.user=null;this.identityReady=true;this.el('[data-compose-open]').hidden=false;await this.loadPosts(true)
-      if(commentConfig.configured)try{this.api=await client();const {data:listener}=this.api.auth.onAuthStateChange((_event,session)=>setTimeout(()=>{if(this.isConnected)void this.identity(session?.user??null)},0));this.unsubscribe=()=>listener.subscription.unsubscribe();const {data}=await this.api.auth.getSession();await this.identity(data.session?.user??null)}catch{}
+    if(this.demo){this.demoRows=this.sampleRows();this.bind();await this.identity({id:'local-preview'} as User)
       return
     }
     if(!commentConfig.configured){this.status(this.t('Moments暂未开放。','Moments is not available yet.'));return}
@@ -277,8 +276,7 @@ class Moments extends HTMLElement {
     for(const type of ['weather','color']){this.el(`#moment-${type}-picker`).hidden=true;this.el(`[data-${type}-toggle]`).setAttribute('aria-expanded','false')}
   }
   private async identity(user:User|null){
-    if(this.demo){this.user=user;this.nickname='';this.canPublish=!!user;this.admin=false;this.identityReady=true;this.el('[data-compose-open]').hidden=false
-      if(user&&this.api){const {data}=await this.api.from('roy_top_profiles').select('nickname').eq('user_id',user.id).maybeSingle();this.nickname=data?.nickname||''}
+    if(this.demo){this.user=user||({id:'local-preview'} as User);this.nickname=this.t('预览访客','Preview visitor');this.canPublish=true;this.admin=false;this.identityReady=true;this.el('[data-compose-open]').hidden=false
       this.el('[data-identity]').textContent=this.nickname||this.t('请先设置昵称','Set your nickname first');this.el('[data-profile]').hidden=!!this.nickname;this.el<HTMLFieldSetElement>('[data-compose] fieldset').disabled=!this.nickname;this.el('[data-manage]').hidden=true;this.finishLogin();await this.loadPosts(true);return
     }
     this.resetStyleChoices()
@@ -313,6 +311,7 @@ class Moments extends HTMLElement {
     }catch(error){if(version===this.version)this.status(this.failure(error),true)}
   }
   private async saveProfile(){
+    if(this.demo)return;
     const form=this.el<HTMLFormElement>('[data-profile]');const button=form.querySelector<HTMLButtonElement>('button')!;button.disabled=true
     try{
       const nickname=this.el<HTMLInputElement>('[name=nickname]').value.trim()
@@ -322,6 +321,7 @@ class Moments extends HTMLElement {
     }catch(error){this.status(this.failure(error),true)}finally{button.disabled=false}
   }
   private async logout(){
+    if(this.demo)return;
     const {error}=await this.api!.auth.signOut({scope:'local'});if(error){this.status(this.failure(error),true);return}
     await this.identity(null)
   }

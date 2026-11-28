@@ -1,6 +1,6 @@
 import type { CardListData, Config, IntegrationUserConfig, ThemeUserConfig } from './types'
 export const theme: ThemeUserConfig = {
-  title: 'HANDS', author: 'Verthyr', author_en: 'Verthyr',
+  title: 'Verthyr', author: 'Verthyr', author_en: 'Verthyr',
   description: 'Verthyr的示例网站 · 阅读、研究与摄影',
   description_en: 'Verthyr · Notes, research and photography',
   favicon: '/images/avatar.svg',

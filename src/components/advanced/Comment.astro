@@ -1,4 +1,7 @@
 ---
 import SupabaseComments from './SupabaseComments.astro'
+import LocalComments from './LocalComments.astro'
+const path=Astro.url.pathname.replace(/^\/en(?=\/|$)/,'').replace(/\/+$/,'')
+const live=['/about','/links'].includes(path)
 ---
-<SupabaseComments {...Astro.props} />
+{live?<SupabaseComments {...Astro.props}/>:<LocalComments {...Astro.props}/>}

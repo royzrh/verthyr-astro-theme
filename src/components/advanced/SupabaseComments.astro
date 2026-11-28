@@ -4,7 +4,7 @@ import { commentConfig } from '@/libs/comment-config'
 const { class: className = '', headingId, pagePath: sharedPagePath } = Astro.props
 const en = Astro.currentLocale === 'en'
 const localPath = stripBase(Astro.url.pathname).replace(/^\/en(?=\/|$)/, '')
-const pagePath = '/hands' + (sharedPagePath || localPath.replace(/\/+$/, '') || '/')
+const pagePath = '/hands' + localPath.replace(/\/+$/, '')
 
 ---
 <link rel='stylesheet' href={withBase('/shared/account-avatar.css?v=20261024-blog')} />

@@ -4,8 +4,9 @@ const en = Astro.currentLocale === 'en'
 ---
 <link rel='stylesheet' href='/shared/account-avatar.css?v=20261024-blog' />
 <roy-moments data-en={en?'true':'false'}>
-  <p data-status role='status' aria-live='polite' class='mb-5 text-sm text-muted-foreground'>{en?'Connecting…':'正在连接…'}</p>
+  <p data-status role='status' aria-live='polite' class='mb-5 text-sm text-muted-foreground'>{en?'Loading local preview…':'正在加载本地预览…'}</p>
 
+  <p class="mb-4 text-xs text-muted-foreground">{en?"Local preview · no data is sent to the server":"本地预览 · 不会向服务器提交数据"}</p>
   <div data-app class='moments-layout' hidden>
     <button type='button' data-compose-open class='moment-fab' hidden aria-haspopup='dialog' aria-label={en?'Capture a moment':'记录这一刻'}>
       <svg viewBox='0 0 24 24' width='23' height='23' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14Z'/><path d='M4 20h16'/></svg><span>{en?'Capture a moment':'记录这一刻'}</span>
@@ -24,7 +25,7 @@ const en = Astro.currentLocale === 'en'
     <h2 class='text-xl font-semibold'>{en?'Sign in to Moments':'登录Moments'}</h2>
     <p class='mt-2 text-sm leading-7 text-muted-foreground'>{en?'Sign in and say hello.':'登录一下吧嘿嘿'}</p>
     <link rel='stylesheet' href='/shared/account-auth.css' />
-    <roy-account-auth data-en={en?'true':'false'}></roy-account-auth>
+    <div hidden></div>
   </section>
     </div>
   </dialog>
@@ -66,7 +67,7 @@ const en = Astro.currentLocale === 'en'
           <div class='mt-3 flex items-center justify-between gap-3'><span data-length class='text-xs tabular-nums text-muted-foreground'>0 / 4000</span><button type='submit' class='moment-button moment-primary'>{en?'Post':'发布'}</button></div>
         </fieldset>
       </form>
-      <details class='moment-account-settings'><summary>{en?'Account settings':'账号设置'}</summary><roy-avatar-settings data-en={en?'true':'false'}></roy-avatar-settings><button type='button' data-manage class='moment-action mt-4' hidden aria-pressed='false'>{en?'Manage entries':'管理记录'}</button></details>
+      <details class='moment-account-settings'><summary>{en?'Local preview':'本地预览'}</summary><button type='button' data-manage class='moment-action mt-4' hidden aria-pressed='false'>{en?'Manage entries':'管理记录'}</button></details>
     </aside>
     </div>
   </dialog>

@@ -66,7 +66,7 @@ async function refreshPhotoUser(user) {
     await loadMessagesFromDB();
 }
 async function loadUser() {
-    if(window.HANDS_DEMO_GUESTBOOK){updateLoginUI();await loadMessagesFromDB();return;}
+    if(window.HANDS_DEMO_GUESTBOOK){currentUser="Preview visitor";photoSessionUser={id:"local-preview"};updateLoginUI();await loadMessagesFromDB();return;}
     try {
         const api = await photoClient();
         api.auth.onAuthStateChange((_event,session) => {if(photoSessionUser?.id!==session?.user?.id)setTimeout(() => void refreshPhotoUser(session?.user || null),0);});
@@ -99,6 +99,7 @@ function syncPhotoLoginForm(){
     if(photoSessionUser&&currentUser&&account.hidden&&!document.getElementById('loginModal').classList.contains('hidden'))closeLoginModal();
 }
 function openLoginModal() {
+    if(window.HANDS_DEMO_GUESTBOOK){showToast('本地预览模式，无需登录');return;}
     const account=document.getElementById('photoAccountAuth');
     if(currentUser&&account.hidden){if(confirm('当前登录为: '+currentUser+'\n\n确定要退出登录吗？'))void logout();return;}
     syncPhotoLoginForm();
@@ -124,6 +125,7 @@ photoAccountElement.addEventListener('roy-auth-complete',async event=>{
     if(currentUser){closeLoginModal();showToast('你好，'+currentUser+' 👋');}else document.getElementById('loginNickname').focus();
 });
 async function logout() {
+    if(window.HANDS_DEMO_GUESTBOOK)return;
     try{const api=await photoClient();const {error}=await api.auth.signOut({scope:'local'});if(error)throw error;
     await refreshPhotoUser(null);showToast('已退出登录');}catch(error){showToast(photoFailure(error));}
 }
@@ -166,7 +168,7 @@ function getFilteredMessages(){
 }
 async function handleGuestbookSubmit(event){
     event.preventDefault();
-    if(window.HANDS_DEMO_GUESTBOOK){showToast('演示留言簿 · 不会写入主站');return;}
+    if(window.HANDS_DEMO_GUESTBOOK){const body=document.getElementById('visitorMessage');if(!body.value.trim())return;messages.unshift({id:crypto.randomUUID(),userId:'local-preview',name:'Preview visitor',message:body.value.trim(),theme:document.querySelector('input[name="noteTheme"]:checked')?.value||'vintage',private:false,pinned:false,likes:0,date:new Date().toISOString().slice(0,10),time:'',city:'',weather:'',temp:null,createdAt:Date.now(),replyCount:0,developing:false});body.value='';renderMessages();showToast('本地预览 · 不会发布到服务器');return;}
     if(!currentUser||!photoSessionUser){openLoginModal();return;}
     const body=document.getElementById('visitorMessage');const text=body.value.trim();
     if((!text&&!guestbookComposer?.hasSticker)||guestbookComposer?.busy||text.length>6000){showToast('留言需要 1～6000 字');return;}
@@ -183,6 +185,7 @@ async function handleGuestbookSubmit(event){
 }
 function getLikedMessages(){try{return JSON.parse(localStorage.getItem('roy_photo_liked_'+(photoSessionUser?.id||'anon'))||'[]');}catch{return [];}}
 async function toggleLike(msgId){
+    if(window.HANDS_DEMO_GUESTBOOK){const m=messages.find(m=>m.id===msgId);if(m){m.likes=(m.likes||0)+1;renderMessages()}return;}
     if(!photoSessionUser||!currentUser){openLoginModal();return;}
     try{const api=await photoClient();const {data,error}=await api.rpc('roy_photo_like',{target_id:msgId});if(error)throw error;
     const liked=getLikedMessages();if(!liked.includes(msgId))liked.push(msgId);
@@ -190,6 +193,7 @@ async function toggleLike(msgId){
     const msg=messages.find(m=>m.id===msgId);if(msg)msg.likes=data;renderMessages();}catch(error){showToast(photoFailure(error));}
 }
 async function deleteOwnMessage(msgId){
+    if(window.HANDS_DEMO_GUESTBOOK){messages=messages.filter(m=>m.id!==msgId);closeMessageModal();renderMessages();return;}
     const msg=messages.find(m=>m.id===msgId);
     if(!msg||!photoSessionUser||!(msg.userId===photoSessionUser.id||(photoAdmin&&isAdminMode)))return;
     if(!confirm('确定删除这条留言吗？'))return;
@@ -219,6 +223,7 @@ async function loadReplies(msgId){
     }catch(error){container.innerHTML='<div class="text-center text-white/30 text-xs py-4">加载失败，请稍后重试</div>';}
 }
 async function submitModalReply(){
+    if(window.HANDS_DEMO_GUESTBOOK){const b=document.getElementById('modalReplyMsg');if(b.value.trim()){const p=document.createElement('p');p.textContent=b.value.trim();document.getElementById('modalReplies').append(p);b.value='';}return;}
     if(!currentModalMsgId)return;
     if(!currentUser||!photoSessionUser){closeMessageModal();openLoginModal();return;}
     const body=document.getElementById('modalReplyMsg');const text=body.value.trim();if((!text&&!replyComposer?.hasSticker)||replyComposer?.busy||text.length>6000)return;
@@ -229,6 +234,7 @@ async function submitModalReply(){
     }catch(error){showToast(photoFailure(error));}finally{button.disabled=false;}
 }
 async function toggleAdmin(){
+    if(window.HANDS_DEMO_GUESTBOOK){showToast('本地预览 · 不连接管理服务');return;}
     if(!photoSessionUser||!currentUser){openLoginModal();return;}
     try{const api=await photoClient();const {data,error}=await api.rpc('roy_site_is_admin');if(error)throw error;photoAdmin=data===true;
     if(!photoAdmin){isAdminMode=false;updateLoginUI();showToast('此账号没有管理员权限');return;}

@@ -1,7 +1,7 @@
 ---
-const { variant = "grass" } = Astro.props
+const { variant = "snow" } = Astro.props
 ---
-<div class="living-ascii-backdrop" data-ascii-variant={variant} aria-hidden="true"><canvas id="home-living-ascii" data-ascii-state="idle"></canvas></div>
+<div class="living-ascii-backdrop" style="--ascii-fallback-image:url(/living-ascii/green-canopy.webp)" data-ascii-variant={variant} aria-hidden="true"><canvas id="home-living-ascii" data-ascii-state="idle"></canvas></div>
 <style is:global>
   html:not(.dark) body:has(.living-ascii-backdrop){position:relative;isolation:isolate}
   .living-ascii-backdrop{display:none;position:absolute;inset:0 0 auto;height:clamp(680px,118svh,1180px);z-index:0;overflow:hidden;pointer-events:none}

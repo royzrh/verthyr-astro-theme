@@ -1,0 +1,13 @@
+---
+const en=Astro.currentLocale==='en'
+const {class:className='',headingId}=Astro.props
+---
+<section class:list={['not-prose rounded-2xl border p-5 sm:p-6',className]} data-local-comments>
+ <h2 id={headingId} class="text-xl font-semibold">{en?'Messages':'留言'}</h2>
+ <p class="mt-2 text-xs text-muted-foreground">{en?'Local preview · not published':'本地预览 · 不会发布到服务器'}</p>
+ <ul class="mt-5 space-y-3" data-preview-list><li class="rounded-xl border p-4"><p class="text-sm font-medium">{en?'A reader':'一位读者'}</p><p class="mt-2 text-sm">{en?'Thank you for sharing.':'谢谢分享，很喜欢这篇内容。'}</p></li></ul>
+ <form class="mt-5 space-y-3" data-preview-form><textarea maxlength="2000" required rows="3" class="w-full rounded-lg border bg-background p-3 text-sm" placeholder={en?'Try a local comment…':'体验本地留言…'} aria-label={en?'Preview message':'预览留言'}></textarea><button type="submit" class="rounded-lg border bg-foreground px-4 py-2 text-sm text-background">{en?'Preview':'本地预览'}</button></form>
+</section>
+<script>
+ document.querySelectorAll<HTMLElement>('[data-local-comments]').forEach(root=>root.querySelector('form')?.addEventListener('submit',e=>{e.preventDefault();const field=root.querySelector('textarea')!;if(!field.value.trim())return;const li=document.createElement('li');li.className='rounded-xl border p-4 text-sm';li.textContent=field.value.trim();root.querySelector('[data-preview-list]')?.append(li);field.value=''}))
+</script>
