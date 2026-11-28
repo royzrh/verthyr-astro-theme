@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 import { withBase } from '@/utils/paths'
-type Post = CollectionEntry<'blog'>
+type Post = CollectionEntry<'blog'> | CollectionEntry<'blogEn'>
 interface Props { current:Post; related:Post[] }
 const {current,related}=Astro.props
 const en=Astro.currentLocale==='en'

@@ -1,33 +1,29 @@
 ---
-import {siteConfig} from '@/site-config'
 import FluidBackground from '@/components/home/FluidBackground.astro'
+import LivingAsciiBackground from '@/components/home/LivingAsciiBackground.astro'
+import BaseHead from '@/components/BaseHead.astro'
+import PhotographyHeader from '@/components/photography/PhotographyHeader.astro'
+import config from '@/site-config'
+import { Footer, Header, ThemeProvider } from '@/components/basic'
+import type { SiteMeta } from '@/types'
 import '@/assets/styles/app.css'
 import '@/assets/styles/color-editorial.css'
 import '@/assets/styles/desktop-toc.css'
-import 'katex/dist/katex.min.css'
-const {title=siteConfig.title,description=siteConfig.description[Astro.currentLocale==='en'?'en':'zh'],home=false}=Astro.props
-const en=Astro.currentLocale==='en', prefix=en?'/en':''
-const local=Astro.url.pathname.replace(/^\/en(?=\/|$)/,'')||'/'
-const alternate=(en?'':'/en')+(local==='/404'||local==='/404.html'?'/':local)
-const nav=[['/blog/all','博客','Blog'],['/archives','归档','Archives'],['/search','搜索','Search'],['/links','友链','Links'],['/about','关于','About']]
+interface Props {meta: SiteMeta; highlightColor?: string; immersivePhotography?: boolean; photographyJournal?: boolean}
+const {meta:{articleDate,description=config.description,ogImage,title},immersivePhotography=false,photographyJournal=false}=Astro.props
+const isHome = ['/', '/en', '/en/'].includes(Astro.url.pathname)
+const isMoments = ['/moments', '/moments/', '/en/moments', '/en/moments/'].includes(Astro.url.pathname)
+const langAttr=Astro.currentLocale==='en'?'en':'zh-CN'
 ---
-<html lang={en?'en':'zh-CN'}>
-<head>
- <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
- <meta name="theme-color" content="#f3efe7"/><meta name="description" content={description}/>
- <link rel="icon" href="/images/avatar.svg"/><link rel="canonical" href={new URL(Astro.url.pathname,siteConfig.url)}/>
- <title>{title===siteConfig.title?title:title+' · '+siteConfig.title}</title>
- <script is:inline>const media=matchMedia('(prefers-color-scheme: dark)');function theme(){let v='system';try{v=localStorage.getItem('hands-theme')||'system'}catch{}document.documentElement.classList.toggle('dark',v==='dark'||(v==='system'&&media.matches))}theme();media.addEventListener('change',theme);</script>
-</head>
-<body class="flex justify-center bg-background">
- {home&&siteConfig.animatedBackground&&<><FluidBackground/><div class="hands-day-atmosphere" aria-hidden="true"/></>}
- <div class="site-shell relative w-full max-w-[80rem] px-5 pt-4 sm:px-8 lg:px-12 lg:pt-7">
-  <header class="hands-header"><a class="hands-brand" href={prefix+'/'}>{siteConfig.title}</a><nav aria-label={en?'Navigation':'导航'}>{nav.map(([url,zh,english])=><a href={prefix+url} aria-current={local.startsWith(url.split('/').slice(0,2).join('/'))?'page':undefined}>{en?english:zh}</a>)}<a href={alternate}>{en?'中文':'EN'}</a><button id="theme-toggle" aria-label={en?'Switch color theme':'切换主题'}>◐</button></nav></header>
-  <slot/>
-  <footer class="hands-footer"><span>© {new Date().getFullYear()} {siteConfig.author}</span><span><a href="/rss.xml">RSS</a> · <a href={prefix+'/about'}>HANDS</a></span></footer>
- </div>
- <script is:inline>document.getElementById('theme-toggle').addEventListener('click',()=>{const next=document.documentElement.classList.contains('dark')?'light':'dark';try{localStorage.setItem('hands-theme',next)}catch{}document.documentElement.classList.toggle('dark',next==='dark')});</script>
-</body></html>
-<style is:global>
-html:not(.dark) .hands-day-atmosphere{position:absolute;inset:0 0 auto;height:70vh;pointer-events:none;background:radial-gradient(ellipse at 80% 0%,#e7d9ac70,transparent 60%),radial-gradient(ellipse at 12% 15%,#8fae9328,transparent 55%)}body{font-family:Outfit,ui-sans-serif,system-ui,sans-serif;min-height:100vh}.hands-header{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid hsl(var(--border));background:hsl(var(--background)/.84);backdrop-filter:blur(18px)}.hands-brand{font-size:1.5rem;font-weight:650;letter-spacing:-.04em}.hands-header nav{display:flex;flex-wrap:wrap;gap:clamp(.6rem,2vw,1.5rem);align-items:center;font-size:.9rem}.hands-header [aria-current=page]{color:hsl(var(--primary));font-weight:600}.hands-footer{display:flex;justify-content:space-between;gap:1rem;margin-top:4rem;padding-bottom:2rem;font-size:.8rem;color:hsl(var(--muted-foreground))}.hands-main{padding-block:2rem 3rem;min-height:62vh}.hands-main h1{font-weight:600;font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.03em}@media(max-width:540px){.hands-header{align-items:flex-start;flex-direction:column;gap:.6rem}.hands-header nav{gap:.8rem}}
-</style>
+<html lang={langAttr}>
+  <head><BaseHead {articleDate} {description} {ogImage} {title} /><ThemeProvider />{import.meta.env.DEV && <meta name='robots' content='noindex,nofollow' />}</head>
+  <body class='flex justify-center bg-background'>
+    {isHome && <><FluidBackground /><LivingAsciiBackground variant="snow" /></>}
+    {isMoments && <><FluidBackground variant="moments" /><LivingAsciiBackground /></>}
+
+    <div class:list={['site-shell relative w-full',immersivePhotography?'photography-shell photo-cover-active':photographyJournal?'destination-shell':'max-w-[80rem] px-5 pt-4 sm:px-8 lg:px-12 lg:pt-7']}>
+      {immersivePhotography||photographyJournal?<PhotographyHeader journal={photographyJournal}/>:<Header />}<slot />{!photographyJournal && <Footer />}
+    </div>
+    <script>import '@/libs/visit-stats';document.getElementById('theme-toggle')?.addEventListener('click',()=>{const next=document.documentElement.classList.contains('dark')?'light':'dark';try{localStorage.setItem('hands-theme',next)}catch{}document.documentElement.classList.toggle('dark',next==='dark')})</script>
+  </body>
+</html>

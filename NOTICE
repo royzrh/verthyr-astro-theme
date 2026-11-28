@@ -3,3 +3,5 @@ Derived from Axi Theme (https://axi404.top/), licensed under Apache-2.0.
 The HANDS adaptation modifies the editorial design, navigation, content configuration and deployment architecture, and removes site-specific services and content.
 Original authors and contributors retain their respective rights.
 Outfit is distributed under the SIL Open Font License; see public/fonts/Outfit-OFL.txt.
+
+Living ASCII animation: Yusen, MIT; see public/living-ascii/LICENSE.txt. Three.js: MIT; see public/living-ascii/THREE-LICENSE.txt.

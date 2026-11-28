@@ -4,7 +4,7 @@ import { Image } from 'astro:assets'
 import type { InferEntrySchema } from 'astro:content'
 import { getRelativeLocaleUrl } from 'astro:i18n'
 interface Props {
-  data: InferEntrySchema<'blog'>
+  data: InferEntrySchema<'blog'> | InferEntrySchema<'blogEn'>
   remarkPluginFrontmatter: Record<string, unknown>
   part?: 'header' | 'cover' | 'meta' | 'intro'
 }
@@ -25,7 +25,7 @@ const pdfHref=pdfUrl ? (pdfUrl.startsWith('/')?withBase(pdfUrl):pdfUrl) : undefi
     {pdfHref && <a class="article-pdf-action" href={pdfHref} target="_blank" rel="noopener noreferrer">{en?'Read as PDF':'Read as PDF'}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>}
   </div>
 </div>}
-{part === 'cover' && imageProps && <figure class="article-editorial-cover">{typeof heroImage?.src==='string'?<img src={withBase(heroImage.src)} width={heroImage.width||1200} height={heroImage.height||630} alt={heroImage.alt||title} class="cover-image" loading="eager"/>:<Image alt={heroImage?.alt||title} class="cover-image" fetchpriority="high" loading="eager" {...imageProps}/>}</figure>}
+{part === 'cover' && imageProps && <figure class="article-editorial-cover"><Image alt={heroImage?.alt||title} class="cover-image" fetchpriority="high" loading="eager" {...imageProps}/></figure>}
 {part === 'meta' && <dl class="article-editorial-meta">
     <div class="article-meta-item"><dt>{en?'Published':'发布时间'}</dt><dd><time datetime={publishDate.toISOString()}>{dateFormat.format(publishDate)}</time></dd></div>
     {category && <div class="article-meta-item"><dt>{en?'Category':'分类'}</dt><dd><a href={withBase(prefix+'/blog/'+category)}>{labels[category]||category}</a></dd></div>}

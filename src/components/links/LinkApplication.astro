@@ -1,0 +1,90 @@
+---
+import config,{siteURL} from '@/site-config'
+const {en=false}=Astro.props
+const fields=[
+  ['Name',config.title],
+  ['Desc','🏔️'],
+  ['Link',siteURL],
+  ['Avatar',new URL('/images/avatar.svg',siteURL).href],
+  ['RSS',new URL('/rss.xml',siteURL).href]
+]
+const siteInfo=fields.map(([label,value])=>`${label}: ${value}`).join('\n')
+const template='Name: \nDesc: \nLink: https://\nAvatar: https://\nRSS: '
+const notes=en?[
+  'Please add this site to your links first, then leave your website name, description, URL and avatar URL below;',
+  'Please keep your website accessible and share original, lawful content;',
+  'You are welcome to include an RSS / Atom feed URL so I can follow your latest posts;',
+  'If your link information changes, please leave an update below.'
+]:[
+  '请先将本站添加友链后留言，留下网站名称、简介、链接和头像地址噢；',
+  '请保持网站可访问，分享原创、合法的内容；',
+  '欢迎附上 RSS / Atom 订阅地址，方便订阅你的最新文章；',
+  '友链如有变化，请在下方留言更新。'
+]
+---
+<roy-link-application class='not-prose application-panel' data-en={en?'true':'false'}>
+  <p class='application-intro'>{en?'Click a field to copy it, or copy all the site information at once.':'点击字段即可复制，也可以一次复制本站的全部信息。'}</p>
+  <dl class='application-fields'>
+    {fields.map(([label,value])=><div><dt>{label}</dt><dd><button type='button' data-copy={value} aria-label={en?`Copy ${label}`:`复制 ${label}`}>{value}</button></dd></div>)}
+  </dl>
+  <div class='application-actions'>
+    <button type='button' data-copy={siteInfo}>{en?'Copy site information':'复制本站信息'}</button>
+    <button type='button' data-copy={template}>{en?'Copy application template':'复制申请模板'}</button>
+    <a href='#links-comments' data-apply>{en?'Apply in comments ↓':'留言申请 ↓'}</a>
+  </div>
+  <p class='application-status' data-copy-status role='status' aria-live='polite'></p>
+  <h3 class='application-notes-title'>{en?'Application notes':'申请说明'}</h3>
+  <ul class='application-notes'>{notes.map(note=><li>{note}</li>)}</ul>
+</roy-link-application>
+<style>
+  .application-panel{display:block;border:1px solid hsl(var(--border));border-radius:.75rem;padding:1.25rem;}
+  .application-intro{margin:0 0 1rem;color:hsl(var(--muted-foreground));font-size:.875rem;line-height:1.8;}
+  .application-fields{margin:0;display:grid;gap:.65rem;}
+  .application-fields>div{display:grid;grid-template-columns:4rem minmax(0,1fr);align-items:start;gap:.75rem;}
+  dt{padding:.6rem 0;color:hsl(var(--muted-foreground));font-size:.875rem;}
+  dd{min-width:0;margin:0;}
+  .application-fields button{display:block;width:100%;text-align:start;padding:.6rem .8rem;border:1px solid transparent;border-radius:.5rem;background:hsl(var(--muted)/.55);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.875rem;line-height:1.6;overflow-wrap:anywhere;transition:background .2s,border-color .2s;}
+  .application-fields button:hover{background:hsl(var(--muted));border-color:hsl(var(--border));}
+  .application-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem;}
+  .application-actions button,.application-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:2.5rem;border:1px solid hsl(var(--border));border-radius:.5rem;padding:.5rem .8rem;font-size:.875rem;line-height:1.5;color:hsl(var(--foreground));text-decoration:none;transition:background .2s,color .2s;}
+  .application-actions button:hover,.application-actions a:hover{background:hsl(var(--muted));color:hsl(var(--primary));}
+  button:focus-visible,a:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:3px;}
+  .application-status{margin:.6rem 0 0;min-height:1.5rem;font-size:.8125rem;line-height:1.5;color:hsl(var(--muted-foreground));}
+  .application-notes-title{margin:1rem 0 1.5rem;font-size:1rem;font-weight:500;}
+  .application-notes{list-style:none;margin:0;padding:0 0 0 .9rem;border-left:2px solid hsl(var(--border));font-size:.875rem;line-height:1.9;color:hsl(var(--muted-foreground));}
+  .application-notes li+li{margin-top:.5rem;}
+  @media(max-width:639px){.application-panel{padding:1rem;}.application-fields>div{grid-template-columns:3.25rem minmax(0,1fr);gap:.5rem;}.application-fields button{padding:.6rem;font-size:.8125rem;}}
+  @media(prefers-reduced-motion:reduce){button,a{transition:none!important;}}
+</style>
+<script>
+  class LinkApplication extends HTMLElement{
+    connectedCallback(){
+      if(this.dataset.ready)return
+      this.dataset.ready='true'
+      const en=this.dataset.en==='true'
+      const status=this.querySelector<HTMLElement>('[data-copy-status]')!
+      this.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{
+        const text=button.dataset.copy||''
+        try{
+          if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text)
+          else{
+            const field=document.createElement('textarea')
+            field.value=text;field.style.position='fixed';field.style.opacity='0';field.setAttribute('readonly','')
+            document.body.append(field);field.select()
+            let copied=false
+            try{copied=document.execCommand('copy')}finally{field.remove();button.focus({preventScroll:true})}
+            if(!copied)throw Error('Copy unavailable')
+          }
+          status.textContent=en?'Copied.':'已复制。'
+        }catch{status.textContent=en?'Could not copy. Please select and copy the text manually.':'复制未成功，请选中文字手动复制。'}
+      }))
+      this.querySelector<HTMLAnchorElement>('[data-apply]')?.addEventListener('click',event=>{
+        const heading=document.getElementById('links-comments')
+        if(!heading)return
+        event.preventDefault();history.pushState(null,'','#links-comments')
+        heading.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})
+      })
+    }
+  }
+  if(!customElements.get('roy-link-application'))customElements.define('roy-link-application',LinkApplication)
+</script>

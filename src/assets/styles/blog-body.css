@@ -1,7 +1,7 @@
-
+@import '../../../public/shared/article-fonts.css';
 
 .blog-article-body {
-  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  font-family: 'Blog Charter', 'Blog Han Serif', serif;
   font-weight: 400;
 }
 

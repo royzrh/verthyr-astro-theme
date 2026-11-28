@@ -1,0 +1,14 @@
+{
+  "name": "hands-publisher",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-14",
+  "workers_dev": true,
+  "vars": {
+    "CMS_ORIGIN": "https://example.com",
+    "CMS_ALLOWED_ORIGINS": "",
+    "ALLOWED_GITHUB_LOGIN": "your-account",
+    "SOURCE_REPO": "your-account/your-site",
+    "SUPABASE_URL": "",
+    "SUPABASE_PUBLISHABLE_KEY": ""
+  }
+}

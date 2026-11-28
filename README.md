@@ -6,7 +6,7 @@
 
 为记录生活、分享知识与表达个人风格而设计。
 
-[![Version](https://img.shields.io/badge/version-1.0.0-527260)](https://github.com/royzrh/hands-astro-theme)
+[![Version](https://img.shields.io/badge/version-1.1.0-527260)](https://github.com/royzrh/hands-astro-theme)
 [![Astro](https://img.shields.io/badge/Astro-7.4.13-FF5D01?logo=astro)](https://astro.build/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-527260)](LICENSE)
 [![Build](https://github.com/royzrh/hands-astro-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/royzrh/hands-astro-theme/actions/workflows/ci.yml)
@@ -25,8 +25,12 @@ HANDS 是一款源自 [Roy Zhao 的个人网站](https://royzhao.cn) 的独立 A
 
 | 功能 | 说明 |
 | --- | --- |
-| 编辑式设计 | 米色与森林绿配色、不对称博客网格、专注阅读的文章布局 |
+| 编辑式设计 | 米色与森林绿配色、原站玻璃导航及编辑式阅读布局 |
 | 响应式布局 | 适配桌面、平板及移动端 |
+| 动效 | 白天 Living ASCII、夜间 Fluid 背景、导航展开动效 |
+| 相册与时刻 | 全屏相册、照片灯箱、目的地与时刻卡片（示例数据） |
+| 研究 | 研究介绍、项目与成果展示 |
+| 账号与评论 | 可选 Supabase 账号登录、个人资料与独立评论路径 |
 | 明暗模式 | 跟随系统主题，也可手动切换 |
 | 双语支持 | 中文默认路径，英文使用 `/en/` |
 | 内容管理 | 基于 Astro Content Collections，支持 Markdown 和 MDX |
@@ -64,36 +68,35 @@ corepack pnpm dev
 
 | 配置项 | 用途 |
 | --- | --- |
-| `title` | 网站名称 |
-| `url` | 网站正式访问地址，可通过 `SITE_URL` 环境变量覆盖 |
-| `author` | 站点作者 |
-| `description.zh / en` | 中英文简介 |
-| `location.zh / en` | 中英文位置标签 |
-| `avatar` | 头像资源路径 |
-| `social` | 社交链接 |
-| `friends` | 友情链接 |
-| `startDate` | 站点起始日期配置 |
-| `animatedBackground` | 首页动态背景开关 |
+| `theme.title / author / author_en` | 网站名称与站长姓名 |
+| `theme.description / description_en` | 中英文站点介绍 |
+| `theme.personal.githubUsername` | GitHub 贡献日历用户名；留空展示虚构日历 |
+| `theme.personal.blogStartDate` | 建站日期 |
+| `theme.header.menu` | 导航菜单 |
+| `public/home-page.json` | 首页简介和头像 |
+| `public/about-page.json` | 关于页 |
+| `public/research-page.json` | 研究展示 |
+| `public/links.json` | 友链与朋友圈 |
+| `src/data/photography.json` | 摄影相册、图片与目的地 |
+| `SITE_URL` | 部署站点 URL |
 
 默认友链包含主题作者的网站 [royzhao.cn](https://royzhao.cn)。你可以按需增删友链、更换头像及示例封面。
 
 ### 写作与内容结构
 
-中文文章存放于 `src/content/blog/zh/`，英文文章存放于 `src/content/blog/en/`。支持 `.md` 和 `.mdx`。
+文章存放于 `src/content/blogs/<slug>/index.md`，研究内容与合集分别位于 `src/content/research/` 和 `src/content/collection/`。支持 `.md` 和 `.mdx`。
 
-新建文章，例如 `src/content/blog/zh/hello.md`：
+新建文章，例如 `src/content/blogs/hello/index.md`：
 
 ```yaml
 ---
 title: "你好，HANDS"
 description: "我的第一篇文章"
-permalink: hello
-locale: zh
 category: daily
 publishDate: 2026-01-01
 tags: [HANDS, Astro]
 heroImage:
-  src: "/images/meadow.svg"
+  src: "./cover.webp"
   alt: "文章封面"
   width: 1200
   height: 720
@@ -102,9 +105,8 @@ heroImage:
 
 正文写在第二个 `---` 之后。
 
-- `permalink` 决定文章路径，例如 `/blog/hello`。
-- 英文译文使用相同的 `permalink`、不同的 `locale: en`。
-- 每种语言内的永久链接必须唯一；避免与分类名称及保留路径 `all` 冲突。
+- 文章目录名称决定永久链接，例如 `hello/index.md` 对应 `/blog/hello`。
+- 英文界面采用原站的同一份正文；研究和合集也有独立内容集合。
 - 可选 `updatedDate`、`heroImage`、`pdfUrl` 等字段。
 - 设置 `draft: true` 可排除草稿；未来日期的文章也不会进入已发布集合。
 - 可通过 `tags` 添加多个标签，通过 `category` 指定分类。
@@ -136,7 +138,7 @@ hands-astro-theme/
 
 ### 部署
 
-HANDS 输出纯静态文件，无需环境密钥、账号服务或数据库。可以托管在 Cloudflare Pages、Vercel 或支持静态文件的服务器上。
+HANDS 输出纯静态文件，基础静态功能无需环境密钥、账号服务或数据库；账号和评论可选择接入 Supabase。可以托管在 Cloudflare Pages、Vercel 或支持静态文件的服务器上。
 
 | 设置 | 值 |
 | --- | --- |
@@ -180,7 +182,7 @@ corepack pnpm dev
 
 Use Node.js 22.23.4+ (Node 24 recommended) and pnpm 11.25.0.
 
-Customize `src/site.config.ts` for the site title, author, bilingual biography, avatar, social links and friends. Write Markdown or MDX posts in `src/content/blog/zh/` and `src/content/blog/en/`. Keep permalinks unique within each language; translations should share a permalink. Draft and future-dated posts are excluded from published collections.
+Customize `src/site.config.ts` for the site title, author, bilingual biography, avatar, social links and friends. Write Markdown or MDX posts in `src/content/blogs/` and `src/content/blogs/`. Each article directory defines its unique slug; both interface languages render the canonical article. Draft and future-dated posts are excluded from published collections.
 
 ### Highlights
 
@@ -189,14 +191,24 @@ Customize `src/site.config.ts` for the site title, author, bilingual biography, 
 - Chinese and English routing, categories, tags, archives, search and links.
 - KaTeX, Shiki, reading navigation, related articles, RSS and sitemap.
 - Static builds with experimental Astro incremental caching.
+- Original navigation and background animation engine, research page, immersive gallery and moments examples.
+- Optional Supabase account and comment integration.
 
 Run `pnpm build` and publish `dist/`. Set `SITE_URL` to your production URL. Cloudflare Pages and Vercel can build directly from GitHub; root-domain GitHub Pages hosting is also supported with an appropriate deployment workflow.
 
+## Optional account integration / 可选账号接入
+
+See [backend reference](backend-reference/README.md) for independent backend setup. Copy `.env.example` to `.env` and set your own Supabase URL and publishable key. Never use a service-role or secret key. The account components expect the compatible profile, avatar, blog and comment tables and RLS policies; a blank Supabase project is not sufficient. The hosted demo reuses the main site’s account service. Sessions remain origin-specific; the same registered account works on either site. Newsletter controls are opt-in.
+
+## Complete demo / 完整演示站
+
+演示站以虚构站长林晨（Lin Chen）的身份展示主题，示例文章、研究、相册和时刻并非真实个人经历。包含原站导航、动画、文章阅读布局、摄影及目的地页面、友链、搜索和后台编辑界面。默认后台为本地体验模式，不写入 GitHub。主站账号仅用于演示站登录与账号资料；评论路径独立，时刻、相册留言、访问统计及订阅的真实后端默认关闭，须独立配置后开启。
+
 ## Scope / 主题范围
 
-HANDS is a reusable standalone theme, not a public mirror of the original personal website. Private publishing tools, authentication, databases, comments, newsletter services and personal photography are not included.
+HANDS is a reusable standalone theme with a fictional demo, not a public mirror of the original personal website. Private data and management credentials are not included. Optional account and comment components require a compatible Supabase backend. The hosted demo uses the author’s account service, with separate comment page paths.
 
-HANDS 是面向通用个人网站的独立版本，不包含原个人站点的专用发布后台、账号数据库、评论订阅服务和私人摄影数据。
+HANDS 是面向通用个人网站的独立版本，不包含原个人站点的私人数据或管理凭据。演示站共用主站账号服务，评论以 /hands 路径前缀区分；其他用户须配置自己的兼容后端。
 
 ## Contributing / 参与贡献
 

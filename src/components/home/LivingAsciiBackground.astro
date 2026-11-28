@@ -1,0 +1,54 @@
+---
+const { variant = "grass" } = Astro.props
+---
+<div class="living-ascii-backdrop" data-ascii-variant={variant} aria-hidden="true"><canvas id="home-living-ascii" data-ascii-state="idle"></canvas></div>
+<style is:global>
+  html:not(.dark) body:has(.living-ascii-backdrop){position:relative;isolation:isolate}
+  .living-ascii-backdrop{display:none;position:absolute;inset:0 0 auto;height:clamp(680px,118svh,1180px);z-index:0;overflow:hidden;pointer-events:none}
+  html:not(.dark) .living-ascii-backdrop{display:block}
+  html:not(.dark) body:has(.living-ascii-backdrop)>.site-shell{position:relative;z-index:1}
+  .living-ascii-backdrop canvas{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(1.65) hue-rotate(-8deg) contrast(.96);opacity:0;transition:opacity .8s ease;mix-blend-mode:multiply}
+  .living-ascii-backdrop canvas[data-ascii-state="ready"]{opacity:.38}
+  @media(max-width:767px){.living-ascii-backdrop{height:clamp(640px,108svh,960px)}.living-ascii-backdrop canvas[data-ascii-state="ready"]{opacity:.30}}
+  .living-ascii-backdrop[data-ascii-variant="snow"]{height:clamp(620px,105svh,1080px)}
+  .living-ascii-backdrop[data-ascii-variant="snow"] canvas{filter:none;mix-blend-mode:normal}
+  .living-ascii-backdrop[data-ascii-variant="snow"] canvas[data-ascii-state="ready"]{opacity:.26}
+  @media(max-width:767px){.living-ascii-backdrop[data-ascii-variant="snow"]{height:clamp(580px,94svh,850px)}.living-ascii-backdrop[data-ascii-variant="snow"] canvas[data-ascii-state="ready"]{opacity:.22}}
+  /* Use a stationary fade instead of masking a changing GPU texture. */
+  .living-ascii-backdrop::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,hsl(var(--background) / 0) 0%,hsl(var(--background) / 0) 20%,hsl(var(--background) / .267) 56%,hsl(var(--background) / .733) 82%,hsl(var(--background)) 100%)}
+  .living-ascii-backdrop[data-ascii-variant="snow"]::after{background:linear-gradient(to bottom,hsl(var(--background) / 0) 0%,hsl(var(--background) / 0) 14%,hsl(var(--background) / .2) 44%,hsl(var(--background) / .667) 75%,hsl(var(--background)) 100%)}
+  .living-ascii-backdrop:has(canvas[data-ascii-state="fallback"])::before{content:'';position:absolute;inset:0;background:var(--ascii-fallback-image,none) center/cover no-repeat;opacity:.30}
+  .living-ascii-backdrop[data-ascii-variant="snow"]:has(canvas[data-ascii-state="fallback"])::before{opacity:.24}
+  .living-ascii-backdrop canvas{image-rendering:auto}
+  @media(prefers-reduced-motion:reduce){.living-ascii-backdrop canvas{transition:none}}
+</style>
+<script is:inline>
+  const canvas=document.querySelector('#home-living-ascii')
+  if(canvas){
+    let started=false
+    const start=async()=>{
+      if(started||document.documentElement.classList.contains('dark'))return
+      started=true
+      try{
+        const url='/living-ascii/home-background.js'
+        const {mount}=await import(url)
+        await mount(canvas)
+      }catch(e){canvas.dataset.asciiState='fallback';canvas.dataset.asciiError=String(e);console.warn('Optional ASCII background unavailable',e)}
+    }
+    // Let the navigation entrance finish before compiling shaders and
+    // analysing the image. Schedule startup in an idle slot afterwards.
+    const earliest=performance.now()+(matchMedia('(prefers-reduced-motion: reduce)').matches?0:760)
+    let queued=false
+    const schedule=()=>{
+      if(started||queued||document.documentElement.classList.contains('dark'))return
+      queued=true
+      setTimeout(()=>{
+        const run=()=>{queued=false;void start()}
+        if('requestIdleCallback' in window)window.requestIdleCallback(run,{timeout:800})
+        else run()
+      },Math.max(0,earliest-performance.now()))
+    }
+    schedule()
+    new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+  }
+</script>

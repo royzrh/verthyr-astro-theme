@@ -1,0 +1,11 @@
+---
+import {render} from 'astro:content'
+import {getResearch,type ResearchEntry} from '@/libs/research-content'
+import ResearchPost from '@/layouts/ResearchPost.astro'
+import { researchCacheKey } from '@/utils/incremental-content'
+export async function getStaticPaths() {return (await getResearch(true)).map(post=>({params:{id:post.id},props:{post},cacheKey:researchCacheKey(post)}))}
+interface Props {post:ResearchEntry}
+const {post}=Astro.props
+const {Content,headings}=await render(post)
+---
+<ResearchPost {post} {headings}><Content /></ResearchPost>

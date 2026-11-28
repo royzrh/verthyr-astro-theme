@@ -1,0 +1,75 @@
+---
+import { withBase } from '@/utils/paths'
+import {getBlogCollection,getBlogCollectionEn} from '@/server'
+import {getResearch} from '@/libs/research-content'
+import album from '../../data/photography.json'
+const en=Astro.currentLocale==='en'
+const prefix=en?'/en':''
+const posts=en?await getBlogCollectionEn():await getBlogCollection()
+const research=await getResearch(en)
+// The album search index is derived from the published photography model.
+const albumUrl=`${prefix}/photography/`
+const locale=en?'en':'zh'
+const albumEntries=[
+  {title:en?'Photography':'相册',url:albumUrl,description:album.hero.heading[locale],body:[album.hero.heading.zh,album.hero.heading.en,album.hero.tag.zh,album.hero.tag.en,album.hero.quote.zh,album.hero.quote.en,album.about.intro.zh,album.about.intro.en,'摄影 相册 底片册 目的地 Photography Gallery Journeys'].join(' ')},
+  ...album.destinations.map(dest=>({
+    title:en?dest.nameEn||dest.nameZh:dest.nameZh,
+    url:`${albumUrl}?destination=${encodeURIComponent(dest.id)}#destinations-section`,
+    description:`${en?'Destination':'旅行目的地'} · ${en?dest.dateEn:dest.dateZh}`,
+    body:[dest.nameZh,dest.nameEn,dest.filter,dest.dateZh,dest.dateEn].join(' ')
+  })),
+  ...album.photos.map(photo=>{
+    const location=String(photo.location||'').replace(/\s*·\s*/g,' ').trim()
+    const destinations=album.destinations.filter(dest=>dest.photoIds?.some(id=>String(id)===String(photo.id)))
+    return {
+      title:photo.title?.trim()||location||(en?'Untitled photograph':'未命名照片'),
+      url:`${albumUrl}?photo=${encodeURIComponent(String(photo.id))}#gallery-section`,
+      description:[en?'Photograph':'照片',location,photo.desc].filter(Boolean).join(' · '),
+      body:[photo.title,photo.location,location,photo.desc,photo.category,photo.date,...destinations.flatMap(dest=>[dest.nameZh,dest.nameEn,dest.filter])].filter(Boolean).join(' ')
+    }
+  })
+]
+const entries=[
+  {title:en?'About Lin Chen':'关于林晨',url:`${prefix}/about`,description:'Lin Chen · 示例大学 · Example University · 深圳'},
+  {title:en?'Links':'友情链接',url:`${prefix}/links`,description:'Cyril Fan · example.com'},
+  {title:'Moments',url:`${prefix}/moments`,description:en?'Sign in to share and reply':'登录后记录与交流'},
+  {title:en?'Inquiry':'研究',url:`${prefix}/academic`,description:'研究笔记与项目记录 · Inquiry and projects'},
+  ...albumEntries,
+  ...research.map(post=>({title:post.data.title,url:`${prefix}/academic/${post.id}`,description:post.data.description,body:post.body||''})),
+  ...posts.map(post=>({title:post.data.title,url:`${prefix}/blog/${post.id}`,description:post.data.description,body:post.body||''}))
+].map(entry=>({...entry,url:withBase(entry.url)}))
+---
+<site-search data-entries={JSON.stringify(entries)} data-en={en?'true':'false'}>
+  <label class='sr-only' for='search-query'>{en?'Search':'搜索关键字'}</label>
+  <input id='search-query' type='search' placeholder={en?'Search articles, pages and photos…':'搜索文章、页面与照片…'} class='my-5 w-full rounded-xl border-2 bg-transparent px-4 py-3 outline-none focus:border-foreground' autocomplete='off'/>
+  <p class='mb-5 text-sm text-muted-foreground' aria-live='polite'></p>
+  <ul class='flex flex-col gap-4'></ul>
+</site-search>
+<script>
+  class SiteSearch extends HTMLElement {
+    connectedCallback() {
+      const entries=JSON.parse(this.dataset.entries||'[]') as Array<{title:string;url:string;description:string;body?:string}>
+      const en=this.dataset.en==='true'
+      const input=this.querySelector('input')!
+      const list=this.querySelector('ul')!
+      const status=this.querySelector('p')!
+      const render=()=>{
+        const query=input.value.trim().toLocaleLowerCase()
+        const results=entries.filter(entry=>[entry.title,entry.description,entry.body||''].join(' ').toLocaleLowerCase().includes(query))
+        status.textContent=en?`${results.length} results`:`找到 ${results.length} 个结果`
+        list.replaceChildren()
+        for(const entry of results){
+          const li=document.createElement('li')
+          const link=document.createElement('a');link.href=entry.url
+          link.className='block rounded-xl border bg-card px-5 py-4 transition-colors hover:bg-muted/30'
+          const title=document.createElement('span');title.className='font-medium';title.textContent=entry.title
+          const desc=document.createElement('p');desc.className='mt-2 text-sm text-muted-foreground';desc.textContent=entry.description
+          link.append(title,desc);li.append(link);list.append(li)
+        }
+        if(!results.length)status.textContent=en?'No matches. Try another keyword.':'暂未找到相关内容，换个关键字试试。'
+      }
+      input.addEventListener('input',render);render()
+    }
+  }
+  customElements.define('site-search',SiteSearch)
+</script>

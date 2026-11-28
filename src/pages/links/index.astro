@@ -1,6 +1,40 @@
 ---
-import Base from '@/layouts/BaseLayout.astro'
-import {siteConfig} from '@/site-config'
+import PageLayout from '@/layouts/CommonPage.astro'
+import FriendList from '@/components/links/FriendList.astro'
+import SmallCircle from '@/components/links/SmallCircle.astro'
+import LinkApplication from '@/components/links/LinkApplication.astro'
+import ToolSection from '@/components/about/ToolSection.astro'
+import localsendIcon from '@/assets/tools/localsend.png'
+import links from '@/public/links.json'
 const en=Astro.currentLocale==='en'
+const headings=[
+  {depth:2,slug:'friend-links',text:'Links'},
+  {depth:2,slug:'tools',text:'Tools'},
+  {depth:2,slug:'small-circle',text:'Small Circle'},
+  {depth:2,slug:'apply-links',text:'Apply Links'},
+  {depth:2,slug:'links-comments',text:en?'Messages':'留言'}
+]
+const tools=[
+  {name:'Chrome',description:en?'Web Browser':'网页浏览器',href:'https://www.google.com/chrome/',icon:import('@/assets/tools/chrome.svg?raw')},
+  {name:'Ubuntu',description:en?'Linux Distribution':'Linux 发行版',href:'https://ubuntu.com/',icon:import('@/assets/tools/ubuntu.svg?raw')},
+  {name:'VS Code',description:en?'Code Editor':'代码编辑器',href:'https://code.visualstudio.com/',icon:import('@/assets/tools/vscode.svg?raw')},
+  {name:'LocalSend',description:en?'Cross-platform File Sharing':'跨平台文件传输',href:'https://localsend.org/',icon:localsendIcon.src}
+]
 ---
-<Base title={en?'Links':'友情链接'}><main class="hands-main"><h1>{en?'Links':'友情链接'}</h1><div class="grid gap-4 sm:grid-cols-2 mt-8">{siteConfig.friends.map(friend=><a class="rounded-lg border bg-card p-5 transition hover:bg-muted" href={friend.url} target="_blank" rel="noopener noreferrer"><h2 class="font-semibold">{friend.name} ↗</h2><p class="mt-2 text-sm text-muted-foreground">{friend.description[en?'en':'zh']}</p></a>)}</div></main></Base>
+<PageLayout largeTitle wide comments commentHeadingId='links-comments' {headings} title='Links'>
+  <h2 id='friend-links' class='sr-only scroll-mt-24'>Links</h2>
+  <div class='not-prose mt-8'><FriendList list={links.friends[0]}/></div>
+  <section aria-labelledby='tools' class='mt-10'>
+    <h2 id='tools' class='scroll-mt-24'>Tools</h2>
+    <ToolSection title='Productivity' {tools}/>
+  </section>
+  <section aria-labelledby='small-circle' class='mt-10'>
+    <h2 id='small-circle' class='scroll-mt-24'>Small Circle</h2>
+    <p>{en?'See what everyone is writing':'自留地，常来逛～'}</p>
+    <SmallCircle {en}/>
+  </section>
+  <section aria-labelledby='apply-links' class='mt-10'>
+    <h2 id='apply-links' class='scroll-mt-24'>Apply Links</h2>
+    <LinkApplication {en}/>
+  </section>
+</PageLayout>

@@ -1,0 +1,37 @@
+---
+const en=Astro.currentLocale==='en'
+---
+<section class='not-prose visit-calendar my-8' data-visit-calendar data-en={en} aria-label={en?'Website visits':'网站访问量'}>
+  <h2 class='mb-5 text-xl font-medium'>{en?'Website visits':'访问量'}</h2>
+  <p class='text-sm text-muted-foreground' data-visit-status role='status'>{en?'Loading…':'正在加载…'}</p>
+  <div data-visit-chart hidden>
+    <div class='visit-scroll' data-visit-scroll>
+      <div class='visit-grid visit-months text-sm' data-visit-months aria-hidden='true'></div>
+      <div class='visit-grid visit-days' data-visit-days role='group' aria-label={en?'Daily page views, past year':'过去一年的每日访问量'}></div>
+    </div>
+    <div class='mt-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm'>
+      <span data-visit-total></span>
+      <span class='flex items-center gap-1.5' aria-hidden='true'>Less{[0,1,2,3,4].map(level=><span class='visit-day' data-level={level}></span>)}More</span>
+    </div>
+  </div>
+</section>
+<style is:global>
+  .visit-calendar [hidden] {display:none!important;}
+  .visit-scroll {overflow-x:auto;padding-block:2px 6px;scrollbar-width:thin;}
+  .visit-grid {display:grid;grid-template-columns:repeat(53,minmax(10px,1fr));gap:4px;min-width:738px;}
+  .visit-months {height:1.25rem;margin-bottom:6px;white-space:nowrap;}
+  .visit-days {grid-template-rows:repeat(7,1fr);}
+  .visit-day {display:block;aspect-ratio:1;border-radius:2px;background:#ebedf0;min-width:10px;min-height:10px;}
+  .visit-day[data-level='1'] {background:#c6e48b;}
+  .visit-day[data-level='2'] {background:#7bc96f;}
+  .visit-day[data-level='3'] {background:#239a3b;}
+  .visit-day[data-level='4'] {background:#196127;}
+  .dark .visit-day {background:#161b22;}
+  .dark .visit-day[data-level='1'] {background:#0e4429;}
+  .dark .visit-day[data-level='2'] {background:#006d32;}
+  .dark .visit-day[data-level='3'] {background:#26a641;}
+  .dark .visit-day[data-level='4'] {background:#39d353;}
+  .visit-calendar [aria-hidden] > .visit-day {width:12px;height:12px;}
+  .visit-future {visibility:hidden;}
+  @media(max-width:639px) {.visit-grid {gap:3px;min-width:686px;}}
+</style>

@@ -1,0 +1,53 @@
+---
+import { withBase } from '@/utils/paths'
+import { Svg } from '@/components/user'
+import { cn } from '@/utils'
+
+interface Props {
+  class?: string
+  title: string
+  tools: {
+    name: string
+    description: string
+    href: string
+    icon: Promise<typeof import('*.svg?raw')> | string
+  }[]
+}
+
+const { class: className, title, tools, ...props } = Astro.props
+---
+
+<div
+  class={cn(
+    'not-prose flex flex-col rounded-xl border border-border py-3 px-3 gap-y-3 sm:gap-y-4',
+    className
+  )}
+  {...props}
+>
+  <div class='m-0 px-2 text-lg font-medium'>{title}</div>
+  <div class='grid grid-cols-1 gap-x-2 gap-y-2 sm:grid-cols-2'>
+    {
+      tools.map((tool) => (
+        <a
+          class='group relative text-sm leading-normal no-underline'
+          href={withBase(tool.href)}
+          id={tool.name}
+          target='_blank'
+          rel='noopener noreferrer'
+        >
+          <div class='flex items-center gap-x-3 rounded-lg border border-transparent px-1.5 py-1 transition-colors hover:border-border hover:bg-muted'>
+            {typeof tool.icon === 'string' ? <img src={withBase(tool.icon)} alt='' width='40' height='40' loading='lazy' class='size-10 shrink-0 rounded-lg bg-primary-foreground object-contain p-2' /> : <Svg
+              src={tool.icon}
+              aria-hidden='true'
+              class='size-10 shrink-0 rounded-lg bg-primary-foreground fill-foreground p-2'
+            />}
+            <div class='z-20 flex flex-col'>
+              <div class='font-medium text-foreground'>{tool.name}</div>
+              <div class='font-normal'>{tool.description}</div>
+            </div>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</div>

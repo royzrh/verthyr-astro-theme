@@ -1,0 +1,91 @@
+---
+import { withBase } from '@/utils/paths'
+import type { Page } from 'astro'
+import type { CollectionEntry } from 'astro:content'
+
+import { Paginator } from '@/components/pages'
+import { Icon } from '@/components/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import EditorialBlogGrid from './EditorialBlogGrid.astro'
+
+
+
+interface Props {
+  page: Page<CollectionEntry<'blog'>>
+  uniqueTags: string[]
+  collectionsCount: number
+  category: string
+  prevCategory: string
+  nextCategory: string
+  categoryMap: Record<string, string>
+}
+
+const { page, collectionsCount, category, prevCategory, nextCategory, categoryMap: categoryMapProp } = Astro.props
+
+const en = Astro.currentLocale === 'en'
+const prefix = en ? '/en' : ''
+const labels: Record<string,string> = en ? {all:'All',daily:'Writing',research:'Academic',tech:'Technical',travel:'Travel'} : categoryMapProp
+const categoryDisplayName = labels[category] || category
+
+const meta = {
+  description: `Posts in category: ${categoryDisplayName}`,
+  title: `${categoryDisplayName} - ${en?'Blog':'博客'}`
+}
+---
+
+<PageLayout {meta}>
+  <main class='editorial-blog-page mt-6 lg:mt-10'>
+    <div id='content-header' class='animate'>
+      <div class='category-nav-wrapper mb-6 mt-6 sm:mt-10'>
+        <h1 class='inline-block text-3xl font-medium'>{categoryDisplayName}</h1>
+        <div class='category-nav-arrows ml-3 inline-flex gap-1 align-middle'>
+          <a
+            href={withBase(`${prefix}/blog/${prevCategory}`)}
+            class='flex h-8 w-8 items-center justify-center transition-colors hover:text-primary'
+            title={`Previous: ${labels[prevCategory]}`}
+            aria-label={`Go to ${labels[prevCategory]}`}
+          >
+            <Icon name='up' class='size-5' />
+          </a>
+          <a
+            href={withBase(`${prefix}/blog/${nextCategory}`)}
+            class='flex h-8 w-8 items-center justify-center transition-colors hover:text-primary'
+            title={`Next: ${labels[nextCategory]}`}
+            aria-label={`Go to ${labels[nextCategory]}`}
+          >
+            <Icon name='chevron-down' class='size-5' />
+          </a>
+        </div>
+      </div>
+    </div>
+        <div class='blog-list-layout'>
+          <section aria-label='Blog posts list' class='animate' id='content'>
+            {/* header */}
+            <div class='blog-list-summary mb-3 flex flex-col justify-between text-sm sm:mb-5 sm:flex-row'>
+              <span class='text-muted-foreground'>
+                Page {page.currentPage} - Showing {page.data.length} of {collectionsCount} posts
+              </span>
+              <a aria-label='View all blog by years' href={withBase(`${prefix}/archives`)} data-astro-prefetch>
+                View by year →
+              </a>
+            </div>
+            {/* posts */}
+            <EditorialBlogGrid posts={page.data} />
+            <Paginator currentPage={page.currentPage} lastPage={page.lastPage} url={page.url} />
+          </section>
+
+        </div>
+  </main>
+</PageLayout>
+
+<style>
+  @media (max-width:767.98px) {
+    .blog-list-summary { border-bottom:1px solid hsl(var(--border)); padding-bottom:12px; margin-bottom:0; flex-direction:row; flex-wrap:wrap; gap:6px 12px; align-items:baseline; font-size:12px; line-height:1.5; }
+    .category-nav-wrapper { margin-bottom:24px; }
+  }
+  @media (min-width: 768px) {
+    .blog-list-layout { display: block; }
+    .blog-list-summary { border-bottom:1px solid hsl(var(--border)); padding-bottom:16px; margin-bottom:0; font-size:13px; line-height:1.54; }
+    .category-nav-wrapper { margin-bottom:32px; }
+  }
+</style>

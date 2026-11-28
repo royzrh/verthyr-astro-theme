@@ -1,0 +1,101 @@
+---
+import { getBlogCollection } from '@/utils/server'
+import { render } from 'astro:content'
+import { Icon } from '@/components/user'
+import RecentPosts from './RecentPosts.astro'
+import { withBase } from '@/utils/paths'
+import { latestPublishedDate } from '@/libs/post-statistics.mjs'
+
+
+interface BlogStatsProps {
+  blogStartDate: Date
+}
+
+const en=Astro.currentLocale==='en'
+const { blogStartDate } = Astro.props as BlogStatsProps
+const startDate = blogStartDate
+
+const today = new Date()
+const allPosts = (await getBlogCollection()).filter(({data})=>!data.draft&&data.publishDate.getTime()<=today.getTime())
+const daysDiff = Math.max(1, 1 + Math.floor((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)))
+
+const lastUpdated = latestPublishedDate(allPosts,today.getTime())
+
+// Use the article renderer's count, so Markdown syntax and resource URLs are not counted.
+const totalWords = (await Promise.all(allPosts.map(async post => {
+  const {remarkPluginFrontmatter} = await render(post)
+  return Number(remarkPluginFrontmatter.words) || 0
+}))).reduce((total,words)=>total+words,0)
+
+const formatNumber = (num: number) => {
+  if (num >= 10000) {
+    return Math.round(num / 1000) / 10 + 'w'
+  } else if (num >= 1000) {
+    return Math.round(num / 100) / 10 + 'k'
+  }
+  return num.toString()
+}
+
+const formatDate = (date: Date) => date.toLocaleDateString(en ? 'en-US' : 'zh-CN', {
+  year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Shanghai'
+})
+const latestMonthDay = lastUpdated?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Asia/Shanghai' })
+const latestYear = lastUpdated?.toLocaleDateString('en-US', {year:'numeric',timeZone:'Asia/Shanghai'})
+---
+
+<div class="flex flex-col gap-y-5">
+  <div class="stats-overview grid grid-cols-3 gap-2 sm:gap-4">
+    <div class="stat-card group rounded-lg border border-border bg-card px-2 py-4 shadow-sm transition-all hover:border-foreground/25 hover:shadow-lg sm:px-4">
+      <Icon name="time" class="size-5 text-muted-foreground group-hover:text-primary transition-colors" />
+        <div class="stat-value text-2xl font-bold text-foreground group-hover:text-primary transition-colors">{daysDiff}</div>
+        <div class="stat-label text-sm text-muted-foreground">{en?'Days since created':'建站天数'}</div>
+
+    </div>
+
+    <div class="stat-card group rounded-lg border border-border bg-card px-2 py-4 shadow-sm transition-all hover:border-foreground/25 hover:shadow-lg sm:px-4">
+      <Icon name="calendar" class="size-5 text-muted-foreground group-hover:text-primary transition-colors" />
+        <div class="stat-value text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+          {lastUpdated ? en ? formatDate(lastUpdated) : (
+            <time class="stat-date" datetime={lastUpdated.toISOString()}>
+              <span class="stat-date-day">{latestMonthDay}</span>
+              <span class="stat-date-year">{latestYear}</span>
+            </time>
+          ) : en?'No posts yet':'暂无文章'}
+        </div>
+        <div class="stat-label text-sm text-muted-foreground">{en?'Latest update':'最近更新'}</div>
+
+    </div>
+
+    <div class="stat-card group rounded-lg border border-border bg-card px-2 py-4 shadow-sm transition-all hover:border-foreground/25 hover:shadow-lg sm:px-4">
+      <Icon name="document" class="size-5 text-muted-foreground group-hover:text-primary transition-colors" />
+        <div class="stat-value text-2xl font-bold text-foreground group-hover:text-primary transition-colors">{formatNumber(totalWords)}</div>
+        <div class="stat-label text-sm text-muted-foreground">{en?'Total words':'文章字数'}</div>
+
+    </div>
+  </div>
+
+  <RecentPosts />
+  <a href={withBase(en?'/en/blog':'/blog')} class="total-posts-link group -mt-5 flex items-center justify-between text-sm border-t border-border pt-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+    <span class="text-muted-foreground transition-colors">{en?'Total posts':'文章总数'}</span>
+    <span class="font-medium text-foreground transition-colors">{allPosts.length}</span>
+  </a>
+
+</div>
+
+<style>
+  .total-posts-link:is(:hover, :focus-visible) > span { color: hsl(var(--primary)); }
+  .stat-card {
+    display: grid;
+    grid-template-rows: 1.25rem 2.5rem auto;
+    gap: .5rem;
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+  }
+  .stats-overview { margin-bottom: -1.25rem; }
+  .stat-label { align-self: end; }
+  .stat-value { min-width: 0; overflow-wrap: anywhere; }
+  .stat-date { display: flex; flex-direction: column; align-items: center; gap: .25rem; white-space: nowrap; overflow-wrap: normal; font-variant-numeric: tabular-nums; line-height: 1; }
+  .stat-date-day { font-size: 1rem; font-weight: 600; }
+  .stat-date-year { font-size: .75rem; color: hsl(var(--muted-foreground)); }
+</style>

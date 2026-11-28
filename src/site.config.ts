@@ -1,13 +1,27 @@
-// Edit this file to personalize HANDS. Never put private credentials here.
-export const siteConfig = {
-  title: 'HANDS',
-  url: process.env.SITE_URL || 'https://example.com',
-  author: 'Your Name',
-  description: { zh: '记录生活、思考与创造。', en: 'Notes on life, ideas and making things.' },
-  location: { zh: '你的城市', en: 'Your city' },
-  avatar: '/images/avatar.svg',
-  social: [] as {label:string;url:string}[],
-  friends: [{name: 'Roy Zhao', url: 'https://royzhao.cn', description: {zh: 'HANDS 主题作者的个人网站', en: 'Personal website of the HANDS theme author'}}],
-  startDate: '2026-01-01',
-  animatedBackground: true
+import type { CardListData, Config, IntegrationUserConfig, ThemeUserConfig } from './types'
+export const theme: ThemeUserConfig = {
+  title: 'HANDS', author: 'Lin Chen', author_en: 'Lin Chen',
+  description: '林晨的示例网站 · 阅读、研究与摄影',
+  description_en: 'Lin Chen · Notes, research and photography',
+  favicon: '/images/avatar.svg',
+  locale: { lang: 'zh-CN', attrs: 'zh_CN', dateLocale: 'zh-CN', dateOptions: {year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Shanghai'} },
+  logo: { src: 'src/assets/avatar.webp', alt: 'Lin Chen 的头像' },
+  titleDelimiter: '', prerender: true, npmCDN: 'https://cdn.jsdelivr.net/npm', head: [], customCss: [],
+  header: { menu: [
+    {title:'博客',link:'/blog/all'}, {title:'研究',link:'/academic'},
+    {title:'相册',link:'/photography'},
+    {title:'时刻',link:'/moments'}, {title:'友链',link:'/links'}, {title:'关于',link:'/about'}
+  ] },
+  footer: {registration: {}, credits: true, social: {github:'https://github.com/royzrh/hands-astro-theme'}},
+  content: {externalLinksContent:' ↗', blogPageSize:15, externalLinkArrow:true, share:[]},
+  personal: { location:'Example City', githubUsername:'', email:'',
+    blogStartDate:'2026-01-01T00:00:00+08:00', domains:{main:new URL(process.env.SITE_URL||'https://example.com').host} }
 }
+export const integ: IntegrationUserConfig = {
+  links: {logbook:[],applyTip:[]},
+  typography:{class:'break-words prose prose-axi dark:prose-invert dark:prose-axi prose-headings:font-medium'},
+  mediumZoom:{enable:true,selector:'.prose .zoomable',options:{className:'zoomable'}}
+}
+export const terms: CardListData = {title:'站点说明',list:[]}
+export const siteURL=process.env.SITE_URL || 'https://example.com'
+export default {...theme,integ} as Config

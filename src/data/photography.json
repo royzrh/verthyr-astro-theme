@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "hero": {
+    "src": "images/meadow.webp",
+    "tag": {
+      "zh": "摄影",
+      "en": "Photography"
+    },
+    "heading": {
+      "zh": "光影与时刻",
+      "en": "Light and moments"
+    },
+    "quote": {
+      "zh": "收藏自然的光影。",
+      "en": "A collection of light and moments."
+    },
+    "location": "Example location",
+    "gear": "Camera"
+  },
+  "photos": [
+    {
+      "id": 1,
+      "title": "Meadow",
+      "category": "landscape",
+      "src": "images/meadow.webp",
+      "film": "",
+      "camera": "",
+      "aperture": "",
+      "shutter": "",
+      "focal": "",
+      "location": "",
+      "date": "2026-01-01",
+      "desc": "Sample illustration"
+    },
+    {
+      "id": 2,
+      "title": "Horizon",
+      "category": "landscape",
+      "src": "images/horizon.webp",
+      "film": "",
+      "camera": "",
+      "aperture": "",
+      "shutter": "",
+      "focal": "",
+      "location": "",
+      "date": "2026-01-01",
+      "desc": "Sample illustration"
+    }
+  ],
+  "destinations": [
+    {
+      "id": "example",
+      "nameZh": "示例旅途",
+      "nameEn": "Example journey",
+      "dateZh": "2026 年 1 月",
+      "dateEn": "January 2026",
+      "cover": "images/horizon.webp",
+      "photoIds": [
+        1,
+        2
+      ],
+      "filter": "all"
+    }
+  ],
+  "about": {
+    "portrait": "images/meadow.webp",
+    "label": "Example portrait",
+    "intro": {
+      "zh": "喜欢用镜头记录自然。",
+      "en": "I enjoy recording nature through the lens."
+    }
+  }
+}

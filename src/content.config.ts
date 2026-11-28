@@ -1,14 +1,65 @@
 import { defineCollection } from 'astro:content'
-import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
-const blog=defineCollection({
- loader:glob({pattern:'**/*.{md,mdx}',base:'./src/content/blog'}),
- schema:({image})=>z.object({
- title:z.string(),description:z.string().default(''),publishDate:z.coerce.date(),updatedDate:z.coerce.date().optional(),
- category:z.string().default('daily'),tags:z.array(z.string()).default([]),draft:z.boolean().default(false),
- locale:z.enum(['zh','en']).default('zh'),permalink:z.string().regex(/^[a-z0-9-]+$/),
- heroImage:z.object({src:z.union([z.string().startsWith("/"),image(),z.url()]),alt:z.string().optional(),width:z.number().optional(),height:z.number().optional(),color:z.string().optional()}).optional(),
- pixivLink:z.string().optional(),pdfUrl:z.string().optional()
- })
+import { glob } from 'astro/loaders'
+import { existsSync } from 'node:fs'
+
+// Astro 5's glob loader returns early for an empty folder, leaving cached entries.
+// Prune removed sources first so withdrawing the last article also removes its pages.
+const articleGlob: typeof glob = options => {
+  const loader = glob(options)
+  return {...loader, load: async context => {
+    for (const [id, entry] of context.store.entries()) {
+      if (entry.filePath && !existsSync(new URL(entry.filePath, context.config.root))) {
+        context.store.delete(id)
+      }
+    }
+    await loader.load(context)
+  }}
+}
+
+import { contentSchemas } from './libs/content-schema.mjs'
+
+const articleID = ({entry}: {entry:string}) => entry.replace(/\\/g,'/').replace(/\/index(?:-en)?\.(md|mdx)$/,'')
+const blog = defineCollection({
+  loader: articleGlob({base:'./src/content/blogs',pattern:'**/index.{md,mdx}',generateId:articleID}),
+  schema:({image})=>contentSchemas(z,image).blog
 })
-export const collections={blog}
+const blogEn = defineCollection({
+  loader: articleGlob({base:'./src/content/blogs',pattern:'**/index-en.{md,mdx}',generateId:articleID}),
+  schema:({image})=>contentSchemas(z,image).blog
+})
+const research = defineCollection({
+  loader: articleGlob({base:'./src/content/research',pattern:'**/index.{md,mdx}',generateId:articleID}),
+  schema:({image})=>contentSchemas(z,image).research
+})
+const researchEn = defineCollection({
+  loader: articleGlob({base:'./src/content/research',pattern:'**/index-en.{md,mdx}',generateId:articleID}),
+  schema:({image})=>contentSchemas(z,image).research
+})
+
+const collectionSchema = ({ image }: { image: () => any }) =>
+  z.object({
+    title: z.string(),
+    /** Optional English title used on /en routes */
+    title_en: z.string().optional(),
+    description: z.string().optional(),
+    /** Optional English description used on /en routes */
+    description_en: z.string().optional(),
+    heroImage: z
+      .object({
+        src: image(),
+        alt: z.string().optional(),
+        inferSize: z.boolean().optional(),
+        width: z.number().optional(),
+        height: z.number().optional()
+      })
+      .optional(),
+    bloglist: z.array(z.string()).default([])
+  })
+
+const postCollections = defineCollection({
+  loader: articleGlob({ base: './src/content/collection', pattern: '**/*.{md,mdx}' }),
+  schema: collectionSchema
+})
+
+export const collections = { blog, blogEn, research, researchEn, postCollections }

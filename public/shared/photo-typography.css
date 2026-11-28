@@ -1,0 +1,11 @@
+/* Latin type follows the main site's font stack; Chinese keeps the album's serif face. */
+@font-face{font-family:'Outfit';src:url('/fonts/Outfit-Variable.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF}
+
+
+
+:root{--photo-text-font:'Outfit','ComicShannsMono','Satoshi','Noto Serif SC','SimSun','Songti SC',serif}
+body,body :is(button,input,textarea,select,.font-mono,.font-serif,.roy-rich-count,.roy-rich-body code,.holiday-poster .poster-title,.photo-cover-caption [data-admin=hero-gear]){font-family:var(--photo-text-font)!important}
+/* Preserve the photographic wordmark as a mark, independently of body typography. */
+#loginBtn>span,.identity .logo{font-family:'Times New Roman',serif!important}
+/* The header name uses sans-serif in both Chinese and Latin. */
+.identity span{font-family:'Outfit','Satoshi',system-ui,sans-serif!important}

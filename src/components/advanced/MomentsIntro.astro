@@ -1,0 +1,9 @@
+---
+const en=Astro.currentLocale==='en'
+---
+<header class='moments-intro'>
+  <h1><button type='button' data-moments-title disabled class='moments-title-button text-left' title={en?'Refresh entries':'刷新记录'} aria-label={en?'Moments, refresh entries':'Moments，刷新记录'} aria-busy='false'>Moments</button></h1>
+</header>
+<style>
+.moments-intro{padding:8px 0 24px;margin-bottom:16px;border-bottom:1px solid hsl(var(--border))}.moments-intro h1{margin:0;font-size:1.875rem;font-weight:600;line-height:1.4;letter-spacing:normal}.moments-title-button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;transition:opacity .18s}.moments-title-button:hover{opacity:.65}.moments-title-button:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:6px;border-radius:.25rem}.moments-title-button:disabled{opacity:.5;cursor:progress}@media(prefers-reduced-motion:reduce){.moments-title-button{transition:none}}
+</style>

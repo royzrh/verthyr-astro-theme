@@ -1,0 +1,44 @@
+---
+import type { MarkdownHeading } from 'astro'
+
+import { TOC } from '@/components/pages'
+import PageLayout from '@/layouts/ContentLayout.astro'
+import Comment from '@/components/advanced/Comment.astro'
+
+interface Props {
+  title: string
+  largeTitle?: boolean
+  comments?: boolean
+  commentHeadingId?: string
+  wide?: boolean
+  headings?: MarkdownHeading[]
+}
+
+const { title, largeTitle = false, headings, comments = false, commentHeadingId, wide = false, ...props } = Astro.props
+---
+
+<PageLayout {wide} floatingHeadings={headings} meta={{ title }} {...props}>
+  {!!headings?.length && <TOC headings={headings} slot='sidebar' />}
+
+  <Fragment slot='header'>
+    <div class='page-heading-row'>
+    <h1 class={largeTitle ? 'text-3xl font-medium sm:mb-2' : 'text-2xl font-medium sm:mb-2 sm:text-3xl'}>
+      {title}
+    </h1>
+    </div>
+  </Fragment>
+
+  <slot />
+  {comments && commentHeadingId && <Comment class='mt-8' headingId={commentHeadingId} />}
+
+  <Fragment slot='bottom'>
+    <slot name='bottom' />
+    {comments && !commentHeadingId && <Comment class='mt-8' />}
+  </Fragment>
+
+  <slot name='bottom-sidebar' slot='bottom-sidebar' />
+</PageLayout>
+
+<style>
+  .page-heading-row { position:relative; display:flex; align-items:center; gap:.5rem; }
+</style>

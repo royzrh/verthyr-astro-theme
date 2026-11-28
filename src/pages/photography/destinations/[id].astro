@@ -1,0 +1,15 @@
+---
+import {getBlogCollection} from '@/server'
+import { contentCacheKey } from '@/utils/incremental-content'
+import album from '../../../data/photography.json'
+import Destination from '@/components/photography/Destination.astro'
+export async function getStaticPaths(){
+ const posts=await getBlogCollection()
+ return album.destinations.flatMap(d=>{
+  const post=posts.find(p=>p.data.albumDestination===d.id&&!p.data.draft&&p.data.publishDate.getTime()<=Date.now())
+  return post?[{params:{id:d.id},props:{post,destinationId:d.id},cacheKey:contentCacheKey(post,d)}]:[]
+ })
+}
+const {post,destinationId}=Astro.props
+---
+<Destination {post} {destinationId}/>

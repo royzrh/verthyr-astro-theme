@@ -1,0 +1,39 @@
+---
+import PageLayout from '@/layouts/BaseLayout.astro'
+const en=Astro.currentLocale==='en'
+---
+<PageLayout meta={{title:en?'Email subscriptions':'邮件订阅'}}>
+  <main class='mx-auto max-w-lg py-10 sm:py-16' data-unsubscribe-page data-en={String(en)}>
+    <h1 class='text-2xl font-medium'>{en?'Email subscriptions':'邮件订阅'}</h1>
+    <p class='mt-5 text-sm leading-7' data-unsubscribe-status role='status' aria-live='polite'>{en?'Confirm that you want to stop new content emails.':'确认关闭新内容的邮件提醒？'}</p>
+    <form class='mt-6' data-unsubscribe-form hidden>
+      <button type='submit' class='rounded-lg border border-primary bg-primary px-5 py-3 text-sm text-primary-foreground disabled:opacity-50'>{en?'Unsubscribe':'取消订阅'}</button>
+    </form>
+    <a class='mt-8 inline-block text-sm underline underline-offset-4' href={en?'/en':'/'}>{en?'Return home':'返回首页'}</a>
+  </main>
+</PageLayout>
+<script>
+  import {commentConfig} from '@/libs/comment-config'
+  const page=document.querySelector<HTMLElement>('[data-unsubscribe-page]')!
+  const en=page.dataset.en==='true'
+  const status=page.querySelector<HTMLElement>('[data-unsubscribe-status]')!
+  const form=page.querySelector<HTMLFormElement>('form')!
+  const button=form.querySelector<HTMLButtonElement>('button')!
+  const token=new URLSearchParams(location.hash.slice(1)).get('token')||''
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)){
+    status.textContent=en?'This link is invalid. Use the unsubscribe link in your subscription email.':'链接无效，请使用订阅邮件中的退订链接。'
+  }else{
+    form.hidden=false
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();if(button.disabled)return;button.disabled=true
+      status.textContent=en?'Updating…':'正在取消订阅…'
+      try{
+        if(!commentConfig.configured)throw Error('Unavailable')
+        const response=await fetch(`${commentConfig.url}/functions/v1/article-notifications/unsubscribe?token=${encodeURIComponent(token)}`,{method:'POST',body:'List-Unsubscribe=One-Click',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)})
+        if(!response.ok)throw Error('Unable to unsubscribe')
+        status.textContent=en?'You are unsubscribed and will no longer receive new content emails.':'已取消订阅，不会再收到新内容提醒。'
+        form.hidden=true;history.replaceState(null,'',location.pathname)
+      }catch{status.textContent=en?'Unable to unsubscribe right now. Please try again.':'暂时无法取消订阅，请稍后重试。';button.disabled=false}
+    })
+  }
+</script>

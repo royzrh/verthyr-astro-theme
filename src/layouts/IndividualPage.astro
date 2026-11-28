@@ -1,0 +1,78 @@
+---
+import type { MarkdownHeading, MarkdownLayoutProps } from 'astro'
+
+import MobileToc from '@/components/pages/MobileToc.astro'
+import { BackToTop, TOC } from '@/components/pages'
+import { Button, Icon } from '@/components/user'
+import { cn } from '@/utils'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import { integ } from '@/site-config'
+
+type Props = MarkdownLayoutProps<{
+  title: string
+  description: string
+  heroImage?: { src: string }
+  language?: string
+  back?: string
+  tocDesktopAt?: number
+}> & {
+  headings: MarkdownHeading[]
+}
+
+const { frontmatter, headings } = Astro.props
+const { title, description, heroImage, language, back, tocDesktopAt } = frontmatter
+const tocHeadings = headings.filter(heading => heading.depth > 1)
+const socialImage = heroImage?.src ?? '/images/social-card.svg'
+---
+
+<PageLayout meta={{ title, description, ogImage: socialImage }}>
+  <Button title='Back' href={back ?? '/'} style='back' />
+  <main class='mt-6 items-start gap-x-10 md:flex lg:mt-10'>
+    {
+      !!tocHeadings.length && (
+        <TOC
+          class='animate top-24 min-w-48 basis-60 max-md:hidden md:sticky md:order-2 lg:shrink-0'
+          headings={tocHeadings}
+          desktopAt={tocDesktopAt}
+        />
+      )
+    }
+
+    <article class='min-w-0 grow'>
+      <div id='content-header' class='animate'>
+        <h1 class='text-2xl font-medium sm:mb-2 sm:text-3xl'>
+          {title}
+        </h1>
+        <div class='mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs leading-6 text-muted-foreground'>
+          {
+            // Language
+            language && (
+              <span class='flex items-center gap-1'>
+                <Icon name='earth' />
+                {language}
+              </span>
+            )
+          }
+          {
+            // Description
+            description && (
+              <blockquote class='text-sm italic text-muted-foreground'>
+                <q>{description}</q>
+              </blockquote>
+            )
+          }
+        </div>
+      </div>
+
+      <div
+        id='content'
+        class={cn('animate mt-8 max-w-none md:min-w-[45ch]', integ.typography.class)}
+      >
+        <slot />
+      </div>
+    </article>
+  </main>
+
+  <BackToTop header='content-header' content='content' />
+  {!!tocHeadings.length && <MobileToc headings={tocHeadings} desktopAt={768} />}
+</PageLayout>

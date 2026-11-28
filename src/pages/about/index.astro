@@ -1,6 +1,16 @@
 ---
-import Base from '@/layouts/BaseLayout.astro'
-import {siteConfig as config} from '@/site-config'
+import PageLayout from '@/layouts/CommonPage.astro'
+import data from '@/public/about-page.json'
+import {z} from 'astro/zod'
+import {pageSchema,pagePresentation} from '@/libs/editable-page.mjs'
+import '@/assets/styles/editable-page.css'
+import '@/assets/styles/distribution.css'
+import {siteDistribution} from '@/libs/site-distribution.mjs'
 const en=Astro.currentLocale==='en'
+const {headings,html:profileHTML}=pagePresentation(pageSchema(z).parse(data),'about',en,v=>v,siteDistribution[en?'en':'zh'])
+const html=profileHTML
+const introduction=headings.find(heading=>heading.slug==='introduction')
+if(introduction)introduction.text=en?'Introduction':'介绍'
+headings.push({depth:2,slug:'about-comments',text:en?'Messages':'留言'})
 ---
-<Base title={en?'About':'关于'}><main class="hands-main"><h1>{en?'About':'关于'}</h1><div class="prose prose-hands dark:prose-invert mt-8"><p>{config.description[en?'en':'zh']}</p><h2>HANDS</h2><p>{en?'An editorial Astro theme, derived from Axi Theme and adapted for independent personal websites.':'HANDS 是基于 Axi Theme 二次开发的编辑式 Astro 个人网站主题。'}</p><p><a href="https://axi404.top/">Axi Theme</a> · Apache-2.0</p></div></main></Base>
+<PageLayout largeTitle wide comments commentHeadingId='about-comments' title={en?'About':'关于'} {headings}><Fragment set:html={html}/></PageLayout>

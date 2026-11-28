@@ -1,0 +1,102 @@
+---
+import type {CircleSnapshot,CircleSource} from '@/libs/friend-feed-types'
+import {withBase} from '@/utils/paths'
+import {feedSources} from '@/libs/friend-feed.mjs'
+import friends from '@/public/links.json'
+import initialSnapshot from '@/public/small-circle.json'
+const snapshot=initialSnapshot as CircleSnapshot
+const {en=false}=Astro.props
+const sources:CircleSource[]=feedSources(friends)
+const posts=snapshot.posts.filter(post=>sources.some(source=>source.id===post.sourceId))
+const data={...snapshot,sources:sources.map(source=>({...snapshot.sources.find(old=>old.id===source.id),...source,feed:source.feed||snapshot.sources.find(old=>old.id===source.id)?.feed||''})),posts}
+const payload=JSON.stringify(data).replace(/</g,'\\u003c')
+const date=(value:string)=>new Intl.DateTimeFormat(en?'en-GB':'zh-CN',{year:'numeric',month:'short',day:'numeric',timeZone:'Asia/Shanghai'}).format(new Date(value))
+---
+<roy-small-circle class='not-prose circle-panel' data-en={en?'true':'false'} data-snapshot={withBase('/small-circle.json')}>
+  <script is:inline type='application/json' data-circle-data set:html={payload}/>
+  <div class='circle-toolbar'>
+    <span>{en?'Latest posts':'最近文章'}</span>
+    <div class='circle-actions'><button type='button' data-random>{en?'Read something random':'随便读读'}</button><button type='button' data-refresh>{en?'Refresh':'刷新'}</button></div>
+  </div>
+  <div class='circle-random' data-random-panel hidden>
+    <div><span class='circle-eyebrow'>{en?'A little discovery':'偶然发现'}</span><a data-random-link target='_blank' rel='noopener noreferrer'></a><span class='circle-meta' data-random-meta></span></div>
+    <button type='button' data-random-again>{en?'Another ↻':'换一篇 ↻'}</button>
+  </div>
+  <ol class='circle-list' data-posts>
+    {posts.slice(0,8).map(post=>{
+      const source=sources.find(source=>source.id===post.sourceId)!
+      return <li class='circle-row'><button type='button' class='circle-author' data-author={source.id} aria-label={en?`Recent posts by ${source.name}`:`查看 ${source.name} 的近期文章`}><img src={withBase(source.avatar)} width='36' height='36' alt='' loading='lazy'/><span>{source.name}</span></button><a class='circle-post-title' href={post.url} target='_blank' rel='noopener noreferrer'>{post.title}</a><time datetime={post.publishedAt}>{date(post.publishedAt)}</time></li>
+    })}
+  </ol>
+  <p class='circle-empty' data-empty hidden={posts.length>0}>{en?'No posts available yet.':'暂时还没有可显示的文章。'}</p>
+  <button type='button' class='circle-more' data-more hidden={posts.length<=8}>{en?'Load more':'加载更多'}</button>
+  <div class='circle-footer'><p data-summary>{en?`${sources.length} friends - ${posts.length} posts`:`${sources.length} 位朋友 - ${posts.length} 篇文章`}</p><p data-status role='status' aria-live='polite'></p></div>
+  <dialog class='circle-dialog' aria-labelledby='circle-author-title'>
+    <div class='circle-dialog-surface'>
+      <header class='circle-dialog-header'><img data-author-avatar width='48' height='48' alt=''/><div><h3 id='circle-author-title'></h3><a data-author-home target='_blank' rel='noopener noreferrer'>{en?'Visit blog ↗':'访问博客 ↗'}</a></div><button type='button' class='circle-close' data-close aria-label={en?'Close':'关闭'}>×</button></header>
+      <div class='circle-dialog-scroll'><p class='circle-dialog-caption'>{en?'Recent posts':'近期文章'}</p><ol class='circle-author-posts' data-author-posts></ol><p class='circle-empty' data-author-empty hidden>{en?'No recent posts in this feed yet.':'这个订阅暂时没有近期文章。'}</p></div>
+    </div>
+  </dialog>
+</roy-small-circle>
+<style>
+  .circle-panel{display:block;border:1px solid hsl(var(--border));border-radius:.85rem;background:hsl(var(--background));overflow:hidden;}
+  .circle-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:1rem 1.25rem;border-bottom:1px solid hsl(var(--border));font-size:.875rem;font-weight:500;}
+  .circle-actions{display:flex;align-items:center;gap:.4rem;}
+  .circle-actions button,.circle-random button{border-radius:.4rem;padding:.4rem .6rem;font-size:.8125rem;line-height:1.5;color:hsl(var(--muted-foreground));transition:background .2s,color .2s;}
+  .circle-actions button:hover,.circle-random button:hover{background:hsl(var(--muted));color:hsl(var(--primary));}
+  .circle-actions button:disabled{opacity:.5;cursor:wait;}
+  .circle-list{list-style:none;margin:0;padding:0 1.25rem;}
+  .circle-panel :global(.circle-row){display:grid;grid-template-columns:9.5rem minmax(0,1fr) 6.7rem;align-items:center;gap:1rem;margin:0;padding:1rem 0;border-bottom:1px solid hsl(var(--border)/.65);}
+  .circle-panel :global(.circle-row:last-child){border-bottom:0;}
+  .circle-panel :global(.circle-author){display:flex;align-items:center;gap:.65rem;min-width:0;text-align:start;font-size:.8125rem;color:hsl(var(--muted-foreground));border-radius:.5rem;transition:color .2s;}
+  .circle-panel :global(.circle-author:hover){color:hsl(var(--primary));}
+  .circle-panel :global(.circle-author img){width:2.25rem;height:2.25rem;flex-shrink:0;border-radius:50%;object-fit:cover;background:hsl(var(--muted));transition:transform .2s;}
+  .circle-panel :global(.circle-author:hover img){transform:scale(1.06);}
+  .circle-panel :global(.circle-author span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .circle-panel :global(.circle-post-title){min-width:0;font-size:.95rem;line-height:1.65;font-weight:500;color:hsl(var(--foreground));text-decoration:none;overflow-wrap:anywhere;transition:color .2s;}
+  .circle-panel :global(.circle-post-title:hover){color:hsl(var(--primary));}
+  .circle-panel :global(time){font-size:.75rem;line-height:1.5;color:hsl(var(--muted-foreground));text-align:end;font-variant-numeric:tabular-nums;}
+  .circle-more{display:block;width:calc(100% - 2.5rem);margin:0 1.25rem;padding:.85rem;border-top:1px solid hsl(var(--border));font-size:.8125rem;color:hsl(var(--muted-foreground));transition:color .2s;}
+  .circle-more:hover{color:hsl(var(--primary));}
+  .circle-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.25rem 1rem;padding:.85rem 1.25rem;border-top:1px solid hsl(var(--border));background:hsl(var(--muted)/.2);font-size:.75rem;line-height:1.7;color:hsl(var(--muted-foreground));}
+  .circle-footer p{margin:0;}
+  .circle-empty{margin:0;padding:2rem 1.25rem;text-align:center;color:hsl(var(--muted-foreground));font-size:.875rem;line-height:1.8;}
+  .circle-random{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;background:hsl(var(--primary)/.045);border-bottom:1px solid hsl(var(--border));}
+  .circle-random>div{display:grid;gap:.35rem;min-width:0;}
+  .circle-random a{color:hsl(var(--foreground));text-decoration:none;font-size:.95rem;line-height:1.6;overflow-wrap:anywhere;}
+  .circle-random a:hover{color:hsl(var(--primary));}
+  .circle-eyebrow,.circle-meta{font-size:.75rem;color:hsl(var(--muted-foreground));}
+  .circle-random button{flex-shrink:0;}
+  .circle-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(40rem,calc(100vw - 2rem));max-width:none;max-height:calc(100dvh - 3rem);border:1px solid hsl(var(--border));border-radius:1rem;background:hsl(var(--background));color:hsl(var(--foreground));box-shadow:0 24px 100px #0003;overflow:hidden;--circle-backdrop:1;}
+  .circle-dialog::backdrop{background:rgb(12 16 14 / .48);backdrop-filter:blur(5px);animation:circle-backdrop-in .26s ease-out both;}
+  .circle-dialog.is-closing::backdrop{animation:circle-backdrop-out .18s ease-in both;}
+  @keyframes circle-backdrop-in{from{opacity:0}to{opacity:1}}
+  @keyframes circle-backdrop-out{from{opacity:1}to{opacity:0}}
+  .circle-dialog-surface{display:flex;flex-direction:column;max-height:calc(100dvh - 3rem);}
+  .circle-dialog-header{display:flex;align-items:center;gap:.85rem;padding:1.25rem;border-bottom:1px solid hsl(var(--border));flex-shrink:0;}
+  .circle-dialog-header img{width:3rem;height:3rem;border-radius:50%;object-fit:cover;background:hsl(var(--muted));}
+  .circle-dialog-header>div{min-width:0;flex:1;}
+  .circle-dialog-header h3{margin:0 0 .3rem;font-size:1rem;line-height:1.5;font-weight:500;overflow-wrap:anywhere;}
+  .circle-dialog-header a{font-size:.8125rem;color:hsl(var(--muted-foreground));text-decoration:none;}
+  .circle-dialog-header a:hover{color:hsl(var(--primary));}
+  .circle-close{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:2.5rem;height:2.5rem;border-radius:50%;font-size:1.5rem;font-weight:300;color:hsl(var(--muted-foreground));}
+  .circle-close:hover{background:hsl(var(--muted));}
+  .circle-dialog-scroll{overflow-y:auto;overscroll-behavior:contain;padding:0 1.25rem 1.25rem;}
+  .circle-dialog-caption{margin:1rem 0 .25rem;font-size:.75rem;color:hsl(var(--muted-foreground));}
+  .circle-author-posts{list-style:none;margin:0;padding:0;}
+  .circle-panel :global(.circle-author-posts li){display:grid;gap:.5rem;padding:1rem 0;border-bottom:1px solid hsl(var(--border)/.65);}
+  .circle-panel :global(.circle-author-posts li:last-child){border:0;}
+  .circle-panel :global(.circle-author-posts time){text-align:start;}
+  .circle-panel :global(button:focus-visible),.circle-panel :global(a:focus-visible){outline:2px solid hsl(var(--primary));outline-offset:4px;}
+  [hidden]{display:none!important;}
+  @media(max-width:639px){
+    .circle-toolbar{padding:.85rem 1rem;gap:.4rem;}.circle-toolbar>span{font-size:.8125rem;}.circle-actions{gap:0;}.circle-actions button{padding:.4rem .45rem;}
+    .circle-list{padding:0 1rem;}.circle-panel :global(.circle-row){grid-template-columns:minmax(0,1fr) auto;gap:.5rem .75rem;padding:1rem 0;}.circle-panel :global(.circle-author){grid-column:1;grid-row:1;}.circle-panel :global(.circle-row>time){grid-column:2;grid-row:1;}.circle-panel :global(.circle-row>.circle-post-title){grid-column:1/-1;grid-row:2;}.circle-panel :global(.circle-author img){width:1.75rem;height:1.75rem;}.circle-panel :global(.circle-post-title){font-size:.9rem;}
+    .circle-footer{padding:.75rem 1rem;}.circle-random{padding:1rem;}.circle-more{width:calc(100% - 2rem);margin-inline:1rem;}
+    .circle-dialog{width:calc(100vw - 1.5rem);max-height:calc(100dvh - 2rem);border-radius:.85rem;}.circle-dialog-surface{max-height:calc(100dvh - 2rem);}.circle-dialog-header{padding:1rem;}.circle-dialog-scroll{padding:0 1rem 1rem;}
+  }
+  @media(prefers-reduced-motion:reduce){.circle-panel :global(*){transition:none!important;}.circle-dialog::backdrop{animation:none!important;}}
+</style>
+<script>
+  import '@/libs/small-circle-client'
+</script>

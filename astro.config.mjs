@@ -3,8 +3,7 @@
 import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark'
 // Adapters
 // Integrations
-import mdx from '@astrojs/mdx'
-import sitemap from '@astrojs/sitemap'
+import HandsIntegration from './src/site-integration.ts'
 import { defineConfig } from 'astro/config'
 // Rehype & remark packages
 import rehypeKatex from 'rehype-katex'
@@ -27,18 +26,18 @@ import {
   transformerNotationHighlight,
   updateStyle
 } from './src/plugins/shiki-transformers.ts'
-import { siteConfig } from './src/site.config.ts'
+import config from './src/site.config.ts'
 
 /** @type {import('@astrojs/markdown-remark').RemarkPlugins} */
 const siteRemarkPlugins = [remarkMath, remarkGfm]
-siteRemarkPlugins.push([remarkAddZoomable, {className:'zoomable'}])
+if (config.integ.mediumZoom.enable) siteRemarkPlugins.push([remarkAddZoomable, config.integ.mediumZoom.options ?? {}])
 siteRemarkPlugins.push(remarkReadingTime)
 
-// Deploy HANDS at the root of your domain.
+// Main site at the domain root; the photography archive lives at /zz/.
 // https://astro.build/config
 export default defineConfig({
   // Top-Level Options
-  site: siteConfig.url,
+  site: process.env.SITE_URL || 'https://example.com',
   base: '/',
   build: { assets: 'assets' },
   devToolbar: { enabled: false },
@@ -62,8 +61,17 @@ export default defineConfig({
     }
   },
 
-  integrations: [mdx({optimize:true}), sitemap()],
-  scopedStyleStrategy: 'where',
+  integrations: [
+    // royzhao-site will automatically add sitemap and mdx
+    // sitemap(),
+    // mdx(),
+    // tailwind({ applyBaseStyles: false }),
+    HandsIntegration(config),
+
+    // Temporary fix vercel adapter
+    // static build method is not needed
+
+  ],
   // root: './my-project-directory',
 
   // Prefetch Options
@@ -87,7 +95,7 @@ export default defineConfig({
           content: { type: 'text', value: '#' }
         }
       ],
-      [rehypeExternalLinks, {content: {type: 'text', value: ' ↗'}, target: '_blank', rel: ['nofollow', 'noopener', 'noreferrer']}]
+      [rehypeExternalLinks, {content: {type: 'text', value: config.content?.externalLinksContent || ' ↗'}, target: '_blank', rel: ['nofollow', 'noopener', 'noreferrer']}]
     ],
     remarkRehype: {
       footnoteLabel: '脚注',

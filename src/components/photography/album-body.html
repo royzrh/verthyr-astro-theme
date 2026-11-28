@@ -1,0 +1,1496 @@
+
+<script id="album-content-escape">function albumContentEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}</script>
+<script id="album-photo-format">function formatCamera(value){
+ return String(value||'').replace(/NIKON\s+CORPORATION\s*/gi,'').replace(/\bNIKON\b/gi,'Nikon').replace(/Ⅲ/g,'III').replace(/Ⅱ/g,'II').replace(/\bZ\s*(\d+)_2\b/gi,'Z$1II').replace(/\bZ\s*(\d+)\s*(III|II)\b/gi,'Z$1$2').trim()
+}
+function formatPhotoDate(value){
+ return String(value||'').replace(/(\d{1,2}:\d{2}):\d{2}(?:\.\d+)?(?=$|[ Z+-])/g,'$1')
+}</script>
+<script id="album-photo-coordinates">function albumPhotoCoordinates(photo){const node=document.getElementById('lightboxCoordinates'),g=photo.gps;if(!node)return;const valid=g&&Number.isFinite(g.latitude)&&Number.isFinite(g.longitude)&&Math.abs(g.latitude)<=90&&Math.abs(g.longitude)<=180;node.hidden=!valid;node.textContent=valid?'纬度 '+Math.abs(g.latitude).toFixed(2)+'° '+(g.latitude<0?'S':'N')+', 经度 '+Math.abs(g.longitude).toFixed(2)+'° '+(g.longitude<0?'W':'E'):'';}</script>
+<script id="album-location-format">function formatPhotoLocation(value){
+ return String(value??'').replace(/\s*·\s*/g,' ').trim()
+}</script>
+
+
+
+    <div class="vignette"></div>
+
+    <!-- 节日遮罩层 -->
+    <div id="holidayOverlay" class="holiday-overlay">
+        <div class="holiday-poster" onclick="event.stopPropagation()">
+            <div class="poster-emoji">
+                <svg width="72" height="80" viewBox="0 0 72 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 蜡烛 -->
+                    <line x1="36" y1="8" x2="36" y2="24" stroke="#2c2a27" stroke-width="1.6" stroke-linecap="round"/>
+                    <!-- 火焰外焰 -->
+                    <path d="M36 2 C33 6 34 8 36 8 C38 8 39 6 36 2Z" fill="#f0d89c" stroke="#c4a96a" stroke-width="0.9" stroke-linejoin="round"/>
+                    <!-- 火焰内焰 -->
+                    <path d="M36 4 C35 6.5 35.5 8 36 8 C36.5 8 37 6.5 36 4Z" fill="#fff8e8" stroke="none"/>
+                    <!-- 第一层 -->
+                    <rect x="18" y="24" width="36" height="12" rx="3" stroke="#2c2a27" stroke-width="1.6" fill="none"/>
+                    <!-- 第一层上沿奶油 -->
+                    <path d="M18 28 C24 24 30 26 36 24 C42 22 48 26 54 28" stroke="#2c2a27" stroke-width="1.4" fill="none"/>
+                    <!-- 第二层 -->
+                    <rect x="12" y="36" width="48" height="14" rx="3" stroke="#2c2a27" stroke-width="1.6" fill="none"/>
+                    <!-- 第二层上沿奶油 -->
+                    <path d="M12 40 C20 35 28 42 36 36 C44 30 52 42 60 40" stroke="#2c2a27" stroke-width="1.4" fill="none"/>
+                    <!-- 底座 -->
+                    <rect x="10" y="50" width="52" height="5" rx="2" stroke="#2c2a27" stroke-width="1.6" fill="none"/>
+                    <!-- 底座线 -->
+                    <line x1="14" y1="52.5" x2="58" y2="52.5" stroke="#2c2a27" stroke-width="0.8"/>
+                    <!-- 樱桃 -->
+                    <circle cx="28" cy="21" r="3" stroke="#2c2a27" stroke-width="1.1" fill="none"/>
+                    <circle cx="44" cy="21" r="3" stroke="#2c2a27" stroke-width="1.1" fill="none"/>
+                </svg>
+            </div>
+            <div class="poster-title" id="posterTitle">今天是我的生日</div>
+            <div class="poster-sub" id="posterSub">Thanks for passing by my twenties</div>
+            <div class="poster-line"></div>
+            <div class="poster-hint">— 点击任意处进入 —</div>
+        </div>
+    </div>
+
+    <!-- 瀑布 Emoji 容器 -->
+    <div id="waterfallEmojis" class="waterfall-emojis"></div>
+
+    <!-- ===== 目的地详情遮罩 ===== -->
+    <div id="destDetail" role="dialog" aria-modal="true" aria-labelledby="albumDestinationTitle" class="fixed inset-0 bg-[#7c7c7c] z-50 hidden opacity-0 transition-opacity duration-300" onclick="if(event.target===this)closeDestination()">
+      <button class="album-destination-close" aria-label="关闭目的地" onclick="closeDestination()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <div class="album-destination-dialog"><div class="album-destination-viewer"><button class="album-destination-prev" aria-label="上一张照片" onclick="albumDestinationStep(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><div id="destCollage" tabindex="0" aria-label="目的地照片，左右滑动浏览"></div><button class="album-destination-next" aria-label="下一张照片" onclick="albumDestinationStep(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="destContent"></div></div>
+    </div>
+
+    <div hidden id="photoHeaderIdentity"><span id="photoHeaderAvatar"></span><span id="loginIndicator"></span></div>
+
+
+
+    <!-- 正常 Hero：全屏摄影封面，保留相册编辑器内容定位点 -->
+    <div id="normalHero">
+    <section class="photo-cover" aria-labelledby="photo-cover-title">
+        <img src="/zz/images/meadow.webp" alt="Photography" data-admin="hero-img" class="photo-cover-image" width="1920" height="1280" fetchpriority="high" loading="eager" decoding="async">
+        <div class="photo-cover-shade" aria-hidden="true"></div>
+        <div class="photo-cover-copy">
+            <span class="photo-cover-tag" data-i18n="hero.tag">Photography</span>
+            <h1 id="photo-cover-title" data-i18n="hero.heading">光影与时刻</h1>
+            <p class="photo-cover-quote" data-i18n="hero.quote">在这里收藏你的摄影作品。</p>
+        </div>
+        <div class="photo-cover-footer">
+            <div class="photo-cover-caption"><span data-admin="hero-location">#01 摄影</span><span data-admin="hero-gear">Nikon Z7Ⅱ 24-200mm F4-6.3</span></div>
+            <button class="photo-cover-explore" onclick="scrollToSection('gallery-section')"><span data-cover-explore>向下探索</span><span aria-hidden="true">↓</span></button>
+        </div>
+    </section>
+    </div>
+
+    <!-- 生日版 Hero -->
+    <div id="birthdayHero" class="birthday-hero">
+    <section class="max-w-7xl mx-auto px-6 pt-12 pb-20 md:px-12 md:py-20">
+        <div class="text-center space-y-4 mb-8">
+            <span class="text-xs uppercase tracking-[0.5em] text-[#8c8273]"><span id="birthdayDayEn">Today</span> · <span id="birthdayDayLabel">今日</span></span>
+            <h2 class="text-3xl md:text-4xl font-light tracking-[0.12em] text-[#2c2a27]">贰拾岁</h2>
+            <div class="w-8 h-[1px] bg-[#2c2a27]/50 mx-auto"></div>
+        </div>
+        <div class="film-strip-wrap">
+            <div class="film-strip" id="filmStrip">
+                <div class="film-frame"><div class="film-frame-inner" onclick="openBirthdayLightbox('/zz/images/meadow.webp')"><img src="/zz/images/meadow.webp" alt="" loading="lazy"></div></div>
+                <div class="film-frame"><div class="film-frame-inner" onclick="openBirthdayLightbox('/zz/images/meadow.webp')"><img src="/zz/images/meadow.webp" alt="" loading="lazy"></div></div>
+                <div class="film-frame"><div class="film-frame-inner" onclick="openBirthdayLightbox('/zz/images/meadow.webp')"><img src="/zz/images/meadow.webp" alt="" loading="lazy"></div></div>
+                <div class="film-frame"><div class="film-frame-inner" onclick="openBirthdayLightbox('/zz/images/meadow.webp')"><img src="/zz/images/meadow.webp" alt="" loading="lazy"></div></div>
+                <div class="film-frame"><div class="film-frame-inner" onclick="openBirthdayLightbox('/zz/images/meadow.webp')"><img src="/zz/images/meadow.webp" alt="" loading="lazy"></div></div>
+                <div class="film-frame"><div class="film-frame-inner" onclick="openBirthdayLightbox('/zz/images/meadow.webp')"><img src="/zz/images/meadow.webp" alt="" loading="lazy"></div></div>
+                <div class="film-frame"><div class="film-frame-inner" onclick="openBirthdayLightbox('/zz/images/meadow.webp')"><img src="/zz/images/meadow.webp" alt="" loading="lazy"></div></div>
+                <div class="film-frame"><div class="film-frame-inner" onclick="openBirthdayLightbox('/zz/images/meadow.webp')"><img src="/zz/images/meadow.webp" alt="" loading="lazy"></div></div>
+            </div>
+        </div>
+    </section>
+    </div>
+
+    <!-- 生日卡片灯箱 -->    <!-- 生日卡片灯箱 -->
+    <div id="birthdayLightbox" onclick="this.classList.remove('active')">
+        <div class="lb-emoji-bg" id="lbEmojiBg"></div>
+        <div class="lb-photo-wrap" onclick="event.stopPropagation()">
+            <img id="birthdayLightboxImg" src="" alt="">
+        </div>
+    </div>
+
+    <section id="gallery-section" class="bg-[#f5f4f0] py-20 border-y border-[#e2dcd0] vintage-transition">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+
+            <!-- Section Title -->
+            <div class="text-center space-y-3 mb-6">
+                <span class="text-xs uppercase tracking-[0.5em] text-[#8c8273]" data-i18n="gallery.tag">我的</span>
+                <h3 class="text-2xl md:text-3xl font-light tracking-[0.15em] text-[#2c2a27]" data-i18n="gallery.heading">底片册</h3>
+                <div class="w-8 h-[1px] bg-[#2c2a27]/50 mx-auto"></div>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="flex justify-center gap-3 mb-10" id="filterBar">
+                <button class="filter-btn px-5 py-2.5 rounded border border-[#2c2a27] bg-[#2c2a27] text-white transition-all font-medium" data-filter="all" onclick="filterGallery('all')" data-i18n="filter.all">全部</button>
+                <button class="filter-btn px-5 py-2.5 rounded border border-[#c5beb4] text-[#5c554a] hover:border-[#2c2a27] hover:text-[#2c2a27] transition-all" data-filter="digital" onclick="filterGallery('digital')" data-i18n="filter.digital">数码</button>
+                <button class="filter-btn px-5 py-2.5 rounded border border-[#c5beb4] text-[#5c554a] hover:border-[#2c2a27] hover:text-[#2c2a27] transition-all" data-filter="film" onclick="filterGallery('film')" data-i18n="filter.film">胶片</button>
+            </div>
+
+            <!-- Photo Grid -->
+            <div id="photoGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <!-- Javascript renders custom polaroid assets here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 目的地 / 横向方波时间轴 ===== -->
+    <section id="destinations-section" class="bg-[#f7f5f0] py-20 border-b border-[#e2dcd0] vintage-transition">
+        <div class="max-w-full mx-auto px-6 md:px-12">
+            <div class="text-center space-y-3 mb-8">
+                <span class="text-xs uppercase tracking-[0.5em] text-[#8c8273]" data-i18n="destinations.tag">旅途</span>
+                <h3 class="text-2xl md:text-3xl font-light tracking-[0.15em] text-[#2c2a27]" data-i18n="destinations.heading">目的地</h3>
+                <div class="w-8 h-[1px] bg-[#2c2a27]/50 mx-auto"></div>
+            </div>
+
+            <!-- 横向滚动时间轴 -->
+            <div id="timelineScroll" class="overflow-x-auto pb-4">
+                <div id="timelineTrack" class="timeline-track">
+                    <!-- JS renders segments here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="guestbook-section" class="py-20 bg-[#fafaf9] border-b border-[#e2dcd0]">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <!-- Section Title -->
+            <div class="text-center space-y-3 mb-16">
+                <span class="text-xs uppercase tracking-[0.5em] text-[#8c8273]" data-i18n="guestbook.tag">有什么想对我说的吗</span>
+                <h3 class="text-2xl md:text-3xl font-light tracking-[0.15em] text-[#2c2a27]" data-i18n="guestbook.heading">留言簿</h3>
+                <div class="w-8 h-[1px] bg-[#2c2a27]/50 mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                <!-- Left Column: Input Form -->
+                <div class="lg:col-span-4 bg-white p-6 md:p-8 rounded-sm border border-[#e2dcd0] shadow-xl space-y-6">
+                    <h4 class="text-lg font-light tracking-wider text-[#2c2a27] border-b border-[#e2dcd0] pb-3" data-i18n="guestbook.title">留下墨迹</h4>
+
+
+                    <form id="guestbookForm" onsubmit="handleGuestbookSubmit(event)" class="space-y-4">
+                        <input type="hidden" id="visitorName" value="">
+                        <div>
+                            <label class="block text-xs uppercase tracking-widest text-[#5c554a] mb-2" data-i18n="guestbook.theme">选择相纸颜色</label>
+                            <div class="grid grid-cols-3 gap-2 text-[#2c2a27]">
+                                <label class="cursor-pointer border border-[#8c8e91]/30 bg-white rounded p-2 text-center text-xs flex flex-col items-center gap-1 hover:bg-[#faf8f5] transition-all">
+                                    <input type="radio" name="noteTheme" value="classic" checked class="accent-[#2c2a27]">
+                                    <span class="text-[10px] tracking-wide font-medium" data-i18n="guestbook.warm">暖白</span>
+                                </label>
+                                <label class="cursor-pointer border border-[#8c8e91]/30 bg-[#faf0dc] rounded p-2 text-center text-xs flex flex-col items-center gap-1 hover:bg-[#fdf7eb] transition-all">
+                                    <input type="radio" name="noteTheme" value="vintage" class="accent-[#2c2a27]">
+                                    <span class="text-[10px] tracking-wide font-medium" data-i18n="guestbook.sepia">焦糖</span>
+                                </label>
+                                <label class="cursor-pointer border border-[#8c8e91]/30 bg-[#e8edf2] rounded p-2 text-center text-xs flex flex-col items-center gap-1 hover:bg-[#f0f4f8] transition-all">
+                                    <input type="radio" name="noteTheme" value="cyanotype" class="accent-[#2c2a27]">
+                                    <span class="text-[10px] tracking-wide font-medium" data-i18n="guestbook.blue">蓝晒</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs uppercase tracking-widest text-[#5c554a] mb-2" data-i18n="guestbook.msg">留言</label>
+                            <textarea id="visitorMessage" required rows="4" data-i18n-placeholder="guestbook.msg_ph" placeholder="光影流转，写下你想说的话..."
+                                class="w-full px-4 py-2.5 bg-[#fafaf9] border border-[#d6cfc2] rounded-sm focus:outline-none focus:border-[#2c2a27] text-sm tracking-wide text-[#2c2a27] placeholder-[#a39b90] transition-colors resize-none"></textarea>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="visitorPrivate" checked class="accent-[#2c2a27]">
+                            <label for="visitorPrivate" class="text-xs text-[#8c8273] cursor-pointer select-none">他人可见</label>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-[#2c2a27] text-white text-xs uppercase tracking-[0.2em] hover:bg-[#5c554a] transition-colors rounded-sm flex items-center justify-center space-x-2 font-medium shadow-md">
+                            <i class="fa-solid fa-flask"></i>
+                            <span data-i18n="guestbook.submit">放入显影池</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Column: Polaroid Message Wall -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="flex justify-between items-center border-b border-[#e2dcd0] pb-3">
+                        <span class="text-xs uppercase tracking-[0.2em] text-[#5c554a]" data-i18n="guestbook.wall">note</span>
+                        <div class="flex items-center gap-3">
+                            <button id="photoRefreshMessages" onclick="refreshPhotoMessages()" class="text-[10px] uppercase tracking-wider text-[#a39b90] hover:text-[#2c2a27] transition-colors"><i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>刷新</button>
+                            <button onclick="filterByName()" class="text-[10px] uppercase tracking-wider text-[#a39b90] hover:text-[#2c2a27] transition-colors">
+                                🔍 <span id="nameFilterLabel">查找留言</span>
+                            </button>
+                            <button onclick="clearNameFilter()" id="clearNameFilterBtn" class="text-[10px] uppercase tracking-wider text-[#a39b90] hover:text-[#2c2a27] transition-colors hidden">
+                                <i class="fa-solid fa-xmark mr-1"></i> 清除筛选
+                            </button>
+                            <button onclick="toggleAdmin()" class="text-[10px] uppercase tracking-wider text-[#a39b90] hover:text-[#2c2a27] transition-colors">
+                                <i class="fa-solid fa-lock mr-1"></i> <span id="adminBtnLabel">ROYZHAO</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Polaroid Grid -->
+                    <div id="messageBoard" class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                        <!-- Dynamically populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about-section" class="max-w-7xl mx-auto px-6 py-24 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+        <!-- Profile Portrait Left -->
+        <div class="lg:col-span-5 relative">
+            <div class="relative max-w-sm mx-auto">
+                <div class="absolute inset-0 bg-white p-3 pb-12 shadow-xl rounded-sm transform -rotate-6 border border-[#e2dcd0]">
+                    <div class="w-full h-80 bg-stone-300"></div>
+                </div>
+                <div class="relative bg-white p-3 pb-12 shadow-2xl rounded-sm transform rotate-3 border border-[#e2dcd0] z-10 hover:rotate-0 transition-transform duration-500">
+                    <button type="button" data-about-portrait-switch aria-label="切换头像" title="点击切换头像" disabled>
+                        <img src="/zz/images/horizon.webp"
+                             alt="Photographer Portrait"
+                             data-admin="about-portrait"
+                             class="object-cover w-full h-80"
+                             loading="lazy"
+                             onerror="this.src='https://placehold.co/600x800/d6cfc2/2c2a27?text=Lin+Chen'">
+                    </button>
+                    <div class="mt-4 text-center">
+                        <span class="text-xs text-[#5c554a] tracking-[0.2em] font-mono" data-admin="about-portrait-label">Self Portrait / Nikon Z7<strong>Ⅱ</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editorial Info & Contact Details -->
+        <div class="lg:col-span-7 space-y-8">
+            <div class="space-y-4">
+                <h3 class="text-3xl font-light tracking-wide text-[#2c2a27]" data-i18n="about.heading">关于我</h3>
+                <div class="w-12 h-[1px] bg-[#2c2a27]/50"></div>
+            </div>
+
+            <div class="space-y-4 text-[#3d3326] text-sm md:text-base leading-relaxed tracking-wider font-light">
+                <p data-i18n="about.intro">
+                    大家好，我是<span class="text-[#2c2a27] font-semibold">林晨</span>。
+                </p>
+            </div>
+
+            <!-- Contact details live on the main site's about page. -->
+            <div class="photo-about-actions" style="display:flex;align-items:center;flex-wrap:wrap;gap:1.5rem"><a href="/about" class="photo-find-me"><span data-photo-find>找到我</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://pan.baidu.com/s/5ZoW1Y9CIVdlBE6AAzT1RXw" target="_blank" rel="noopener noreferrer" class="photo-find-me"><span data-i18n="gallery.originals">获取原图</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-[#737578] z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300" onclick="if(event.target===this)closeLoginModal()">
+        <button onclick="closeLoginModal()" class="absolute top-6 right-6 text-white/60 hover:text-white text-3xl font-light transition-colors z-50">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="text-center space-y-5 max-w-sm w-full mx-auto px-6">
+            <div>
+                <span class="text-3xl font-light text-white tracking-[0.05em]">zᶻ</span>
+                <p id="loginTitle" class="text-white/50 text-xs mt-3 tracking-wider">邮箱登录</p>
+            </div>
+
+            <roy-account-auth id="photoAccountAuth" data-variant="photo"></roy-account-auth>
+            <form id="photoProfileForm" class="space-y-3" hidden onsubmit="event.preventDefault();doLogin()">
+                <input type="text" id="loginNickname" placeholder="设置账号昵称（保存后固定）" autocomplete="nickname" maxlength="40" required class="w-full px-5 py-3 bg-white/10 border border-white/20 rounded-sm text-white text-center text-lg placeholder-white/30 focus:outline-none focus:border-white/50 transition-colors">
+                <button id="loginSubmitBtn" type="submit" class="w-full py-3 bg-white text-[#2c2a27] text-sm tracking-wider rounded-sm hover:bg-gray-200 transition-colors font-medium">保存昵称</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Message Detail Modal -->
+    <div id="messageModal" class="fixed inset-0 bg-[#737578] z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300" onclick="if(event.target===this)closeMessageModal()">
+        <button onclick="closeMessageModal()" class="absolute top-6 right-6 text-white/60 hover:text-white text-3xl font-light transition-colors z-50">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="max-w-2xl w-full mx-auto px-6 max-h-[90vh] overflow-y-auto">
+            <!-- Main Message -->
+            <div id="modalMainCard" class="bg-white p-8 shadow-2xl rounded-sm border border-[#e2dcd0]">
+                <!-- Filled by JS -->
+            </div>
+            <!-- Replies -->
+            <div class="mt-6 space-y-3" id="modalReplies">
+                <!-- Filled by JS -->
+            </div>
+            <!-- Reply Form -->
+            <div class="mt-6 bg-white/10 backdrop-blur p-5 rounded-sm border border-white/10" id="modalReplyForm">
+                <h5 class="text-xs text-white/70 mb-3 tracking-wider uppercase">回复 Reply</h5>
+                <div class="flex gap-3">
+                    <input type="hidden" id="modalReplyName">
+                    <button type="button" data-submit-photo-reply onclick="submitModalReply()" class="px-5 py-2 bg-white text-[#2c2a27] text-xs tracking-wider rounded-sm hover:bg-gray-200 transition">
+                        回复
+                    </button>
+                </div>
+                <textarea id="modalReplyMsg" placeholder="想说点什么..." rows="2" class="w-full mt-2 px-3 py-2 bg-white/90 rounded-sm text-sm text-[#2c2a27] placeholder-[#a39b90] focus:outline-none resize-none"></textarea>
+                <div class="mt-2 flex items-center gap-2">
+                    <input type="checkbox" id="modalReplyPublic" checked class="accent-[#2c2a27]">
+                    <label for="modalReplyPublic" class="text-xs text-white/60 cursor-pointer select-none">所有人可见</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastNotification" class="fixed bottom-6 right-6 bg-white text-[#2c2a27] px-6 py-4 rounded-sm shadow-2xl z-50 text-xs tracking-wider transform translate-y-20 opacity-0 transition-all duration-500 pointer-events-none flex items-center space-x-3 border border-[#8c8e91]/30">
+        <i class="fa-solid fa-flask-bubble text-[#a39b90] text-base animate-bounce"></i>
+        <span id="toastText">底片已入显影池，正在暗房成像...</span>
+    </div>
+
+
+
+    <div id="lightbox" class="fixed inset-0 z-50 hidden opacity-0 transition-opacity duration-300" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+        <!-- Close Button -->
+        <button onclick="closeLightbox()" class="album-lightbox-close" aria-label="关闭照片预览">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Main Modal Content -->
+        <div class="album-lightbox-layout">
+            <!-- Left: Zoomed Photo Box -->
+            <div class="album-lightbox-photo">
+                <button aria-label="上一张照片" onclick="prevPhoto()" class="lightbox-page-control absolute left-2 text-white/60 hover:text-white text-2xl bg-black/30 hover:bg-black/50 p-3 rounded-full transition-all">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+
+                <img id="lightboxImg" src="" alt="Zoomed View" class="max-h-[75vh] max-w-full object-contain shadow-2xl transition-transform duration-300">
+
+                <button aria-label="下一张照片" onclick="nextPhoto()" class="lightbox-page-control absolute right-2 text-white/60 hover:text-white text-2xl bg-black/30 hover:bg-black/50 p-3 rounded-full transition-all">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Right: EXIF & Narrative Panel -->
+            <div class="album-lightbox-info" tabindex="0" role="region" aria-label="照片信息与摄影手记">
+                <div>
+                    <span id="lightboxFilm" class="inline-block px-3 py-1 bg-white/15 text-[10px] tracking-[0.3em] uppercase rounded-sm text-white/80 mb-3">
+                        KODAK PORTRA 400
+                    </span>
+                    <h4 id="lightboxTitle" class="text-2xl font-light tracking-[0.1em] text-white">照片标题 Title</h4>
+                    <p id="lightboxLocation" class="text-xs text-white/60 mt-1 tracking-wider">
+                        <i class="fa-solid fa-location-dot mr-1 text-white/40"></i> Tokyo, Japan
+                    </p><p id="lightboxCoordinates" hidden class="text-xs text-white/50 mt-2 font-mono leading-relaxed"></p>
+                </div>
+
+                <div class="h-[1px] bg-white/15"></div>
+
+                <!-- EXIF Details -->
+                <div class="album-lightbox-exif">
+                    <div>
+                        <span class="block text-white/40 uppercase tracking-wider text-[10px] mb-1">Camera Body</span>
+                        <span id="exifCamera" class="font-mono text-white">Leica M6</span>
+                    </div>
+                    <div>
+                        <span class="block text-white/40 uppercase tracking-wider text-[10px] mb-1">Aperture</span>
+                        <span id="exifAperture" class="font-mono text-white">f/2.8</span>
+                    </div>
+                    <div>
+                        <span class="block text-white/40 uppercase tracking-wider text-[10px] mb-1">Shutter Speed</span>
+                        <span id="exifShutter" class="font-mono text-white">1/125s</span>
+                    </div>
+                    <div>
+                        <span class="block text-white/40 uppercase tracking-wider text-[10px] mb-1">Focal Length</span>
+                        <span id="exifFocal" class="font-mono text-white">35mm Summicron</span>
+                    </div>
+                </div>
+
+
+
+                <div class="album-lightbox-story">
+                    <span class="text-xs uppercase block text-white/40 mb-1">Story / 摄影手记</span>
+                    <p id="lightboxDesc">手记心声...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== i18n Language System ==========
+        let currentLang = document.documentElement.lang.startsWith('en')?'en':'zh';
+        let currentFilter = 'all';
+
+        const i18n = {
+  "nav.gallery": {
+    "zh": "底片册",
+    "en": "Gallery"
+  },
+  "nav.guestbook": {
+    "zh": "留言",
+    "en": "Guestbook"
+  },
+  "nav.destinations": {
+    "zh": "目的地",
+    "en": "Journeys"
+  },
+  "nav.about": {
+    "zh": "关于",
+    "en": "About"
+  },
+  "nav.lang": {
+    "zh": "EN",
+    "en": "中"
+  },
+  "hero.tag": {
+    "zh": "摄影",
+    "en": "Photography"
+  },
+  "hero.heading": {
+    "zh": "光影与时刻",
+    "en": "Light and moments"
+  },
+  "hero.quote": {
+    "zh": "在这里收藏你的摄影作品。",
+    "en": "A collection of light and moments."
+  },
+  "gallery.tag": {
+    "zh": "我的",
+    "en": "My Works"
+  },
+  "gallery.heading": {
+    "zh": "底片册",
+    "en": "Archive"
+  },
+  "destinations.tag": {
+    "zh": "旅途",
+    "en": "Itinerary"
+  },
+  "destinations.heading": {
+    "zh": "目的地",
+    "en": "Destinations"
+  },
+  "destinations.view": {
+    "zh": "查看照片",
+    "en": "View Photos"
+  },
+  "guestbook.tag": {
+    "zh": "有什么想对我说的吗",
+    "en": "Leave me a note"
+  },
+  "guestbook.heading": {
+    "zh": "留言簿",
+    "en": "Guestbook"
+  },
+  "guestbook.title": {
+    "zh": "留下墨迹",
+    "en": "Add Message"
+  },
+  "guestbook.name": {
+    "zh": "昵称",
+    "en": "Name"
+  },
+  "guestbook.name_ph": {
+    "zh": "e.g. 拾光者",
+    "en": "e.g. Light Chaser"
+  },
+  "guestbook.theme": {
+    "zh": "选择相纸颜色",
+    "en": "Choose Paper Tone"
+  },
+  "guestbook.warm": {
+    "zh": "暖白",
+    "en": "Warm"
+  },
+  "guestbook.sepia": {
+    "zh": "焦糖",
+    "en": "Sepia"
+  },
+  "guestbook.blue": {
+    "zh": "蓝晒",
+    "en": "Cyan"
+  },
+  "guestbook.msg": {
+    "zh": "留言",
+    "en": "Message"
+  },
+  "guestbook.msg_ph": {
+    "zh": "写点东西吧！...",
+    "en": "Write something..."
+  },
+  "guestbook.submit": {
+    "zh": "放入显影池",
+    "en": "Develop Note"
+  },
+  "guestbook.wall": {
+    "zh": "note",
+    "en": "Wall of Shadows"
+  },
+  "guestbook.clear": {
+    "zh": "清空留言",
+    "en": "Clear Messages"
+  },
+  "card.view": {
+    "zh": "浏览",
+    "en": "View"
+  },
+  "about.heading": {
+    "zh": "关于我",
+    "en": "About"
+  },
+  "about.intro": {
+    "zh": "你好，我是林晨。",
+    "en": "Hi, I&#39;m Lin Chen."
+  },
+  "about.equip": {
+    "zh": "设备",
+    "en": "Equipment"
+  },
+  "about.film": {
+    "zh": "底片",
+    "en": "Preferred Stock"
+  },
+  "about.location": {
+    "zh": "地区",
+    "en": "Location"
+  },
+  "footer.copy": {
+    "zh": "© 2026 Lin Chen / 林晨. 保留所有权利。",
+    "en": "© 2026 Lin Chen / 林晨. All Rights Reserved."
+  },
+  "toast.sent": {
+    "zh": "底片已入显影池，正在暗房成像...",
+    "en": "Note in the developer bath, imaging in progress..."
+  },
+  "toast.cleared": {
+    "zh": "已恢复预设留言簿。",
+    "en": "Guestbook restored to defaults."
+  },
+  "confirm.clear": {
+    "zh": "确定要清空所有留言吗？",
+    "en": "Clear all messages? This cannot be undone."
+  },
+  "filter.all": {
+    "zh": "全部",
+    "en": "All"
+  },
+  "filter.digital": {
+    "zh": "数码",
+    "en": "Digital"
+  },
+  "filter.film": {
+    "zh": "胶片",
+    "en": "Film"
+  },
+  "pagination.prev": {
+    "zh": "‹ 上一页",
+    "en": "‹ Prev"
+  },
+  "pagination.next": {
+    "zh": "下一页 ›",
+    "en": "Next ›"
+  },
+  "pagination.photos": {
+    "zh": "张照片",
+    "en": " photos"
+  },
+  "pagination.pages": {
+    "zh": "页",
+    "en": " pages"
+  },
+  "gallery.originals": {
+    "zh": "获取原图",
+    "en": "Get originals"
+  }
+};
+
+        function t(key) {
+            return (i18n[key] && i18n[key][currentLang]) || key;
+        }
+
+        function applyLang() {
+            const findMe=document.querySelector('[data-photo-find]');
+            if(findMe){findMe.textContent=currentLang==='en'?'Find me':'找到我';findMe.closest('a').href=currentLang==='en'?'/en/about':'/about';}
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[key] && i18n[key][currentLang]) {
+                    el.innerHTML = i18n[key][currentLang];
+                }
+            });
+            // Update placeholder attributes
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (i18n[key] && i18n[key][currentLang]) {
+                    el.placeholder = i18n[key][currentLang];
+                }
+            });
+            // Re-render gallery + destinations with current lang
+            if (typeof renderGallery === 'function') {
+                renderGallery(currentFilter, galleryCurrentPage);
+            }
+            if (typeof renderDestinations === 'function') {
+                renderDestinations();
+            }
+        }
+
+        function loadLang() {
+            currentLang = document.documentElement.lang.startsWith('en')?'en':'zh';
+            applyLang();
+        }
+
+        // ========== Photography Database ==========
+        const photos = /* PHOTOGRAPHY_PHOTOS */;
+
+        // ========== Legacy local content overrides ==========
+        /* Legacy content overrides disabled by the local album editor. */
+
+        // Default Messages Array
+        const defaultMessages = [
+            {
+                id: 1,
+                name: "雨中的旅人",
+                message: "在《东京暮色》里看到了久违的胶片颗粒质感，涩谷的雨仿佛也落在我的肩膀。真的太有空气感了！",
+                theme: "vintage",
+                date: "2026.05.20",
+                developing: false
+            },
+            {
+                id: 2,
+                name: "沐光者",
+                message: "作品里的情绪捕捉得极其温柔，能在如今像素堆砌的年代坚持自己冲印和打磨，真的是一种非常高级的奢侈。",
+                theme: "classic",
+                date: "2026.06.01",
+                developing: false
+            },
+            {
+                id: 3,
+                name: "深蓝的海",
+                message: "蓝晒工艺非常有腔调！看到你对银盐的不妥协，很受启发。期待下一次在画廊与你交流暗房工艺。",
+                theme: "cyanotype",
+                date: "2026.06.04",
+                developing: false
+            }
+        ];
+
+        let currentActiveId = 1;
+        let messages = [];
+
+        // Pagination & pin
+        function messagePageSize(){return matchMedia('(max-width:767px)').matches?4:6;}
+        let currentPage = 1;
+
+        // Name-based filter state
+        let nameFilter = null; // null = show all public, string = show that name's all messages
+
+        // Load guestbook from Firestore
+
+        // Init: load once, then poll every 5 seconds
+
+        // One-time sync: count replies for all messages
+
+        // Get filtered messages for display (pinned first)
+
+        function filterByName() {
+            const name = prompt(currentLang === 'zh' ? '叫什么名字呀~ 👀' : 'What\'s the name? 👀');
+            if (!name || !name.trim()) return;
+            nameFilter = name.trim();
+            currentPage = 1;
+            document.getElementById('nameFilterLabel').textContent = nameFilter;
+            document.getElementById('clearNameFilterBtn').classList.remove('hidden');
+            renderMessages();
+        }
+
+        function clearNameFilter() {
+            nameFilter = null;
+            currentPage = 1;
+            document.getElementById('nameFilterLabel').textContent = currentLang === 'zh' ? '查找留言' : 'Search messages';
+            document.getElementById('clearNameFilterBtn').classList.add('hidden');
+            renderMessages();
+        }
+
+        // Gallery Pagination
+        function galleryPageSize(){return matchMedia('(max-width:767px)').matches?2:6;}
+        let galleryCurrentPage = 1;
+
+        // 原图存档链接（百度网盘）
+        const ORIGINAL_ARCHIVE_URL = "https://pan.baidu.com/s/5ZoW1Y9CIVdlBE6AAzT1RXw";
+
+        // Render Portfolio Grid
+        function renderGallery(filter = 'all', page = 1) {
+            const grid = document.getElementById('photoGrid');
+            grid.innerHTML = '';
+
+            // Filter by film type
+            let filtered;
+            if (filter === 'digital') {
+                filtered = photos.filter(p => p.film === 'Digital');
+            } else if (filter === 'film') {
+                filtered = photos.filter(p => p.film !== 'Digital');
+            } else {
+                filtered = photos;
+            }
+
+            // Layer location filter (from destination click)
+            if (currentLocationFilter) {
+                filtered = filtered.filter(p => p.location.includes(currentLocationFilter));
+            }
+
+            // Pagination
+            const totalPages = Math.ceil(filtered.length / galleryPageSize()) || 1;
+            if (page > totalPages) page = totalPages;
+            galleryCurrentPage = page;
+            const start = (page - 1) * galleryPageSize();
+            const pagePhotos = filtered.slice(start, start + galleryPageSize());
+
+            // Render cards
+            let galleryPage;
+            filtered.forEach((photo,index) => {
+                if(index%galleryPageSize()===0){galleryPage=document.createElement('div');galleryPage.className='gallery-page';galleryPage.setAttribute('role','group');galleryPage.setAttribute('aria-label',`第 ${Math.floor(index/galleryPageSize())+1} 页`);grid.appendChild(galleryPage);}
+                const card = document.createElement('div');
+                card.className = "gallery-card group bg-white px-4 pt-3 pb-4 shadow-xl hover:shadow-2xl transition-all duration-300 rounded-sm border border-[#e2dcd0] transform hover:-translate-y-1 cursor-pointer";
+                card.onclick = () => openLightbox(photo.id);
+
+                card.innerHTML = `
+                    <div class="overflow-hidden bg-stone-100 relative">
+                        <img src="${photo.src}"
+                             alt="${albumContentEscape(photo.title)}"
+                             class="object-cover w-full filter grayscale-[5%] sepia-[10%] group-hover:scale-105 duration-700 ease-in-out"
+                             loading="lazy"
+                             onerror="this.src='https://placehold.co/600x450/d6cfc2/2c2a27?text=Film+Photo'">
+                        <div class="absolute inset-0 bg-[#2c2a27]/15 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span class="text-xs bg-white/95 text-[#2c2a27] px-4 py-2 uppercase tracking-[0.2em] rounded-sm shadow-md font-medium">
+                                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> ${t('card.view')}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center">
+                        <span class="text-sm text-[#2c2a27] tracking-wider font-light group-hover:text-[#8c8273] transition-colors">
+                            ${albumContentEscape(formatPhotoLocation(photo.location))}
+                        </span>
+                        <span class="inline-block px-3 py-1 bg-[#9c9c9c]/85 text-[10px] tracking-[0.3em] uppercase rounded-sm text-white whitespace-nowrap">
+                            ${albumContentEscape(photo.film)}
+                        </span>
+                    </div>
+                `;
+                galleryPage.appendChild(card);
+            });
+
+            // Pagination controls
+            grid.dataset.totalPages=String(totalPages);grid.dataset.totalPhotos=String(filtered.length);
+            renderGalleryPagination(totalPages, page, filtered.length);
+            requestAnimationFrame(()=>{grid.scrollLeft=(page-1)*grid.clientWidth;});
+        }
+
+        // Gallery Pagination UI
+        function renderGalleryPagination(totalPages,currentPage,totalPhotos){
+            const grid=document.getElementById('photoGrid'),section=grid.parentElement;
+            section.querySelector('.gallery-pagination')?.remove();
+            if(totalPages<=1)return;
+            const bar=document.createElement('div');bar.className='gallery-pagination';
+            bar.innerHTML=`<button type="button" aria-label="上一页照片" onclick="goToGalleryPage(${currentPage-1},event)" ${currentPage<=1?'disabled':''}>‹</button><span class="gallery-page-indicator" aria-live="polite"><strong>${String(currentPage).padStart(2,'0')}</strong><span>/</span><span>${String(totalPages).padStart(2,'0')}</span></span><button type="button" aria-label="下一页照片" onclick="goToGalleryPage(${currentPage+1},event)" ${currentPage>=totalPages?'disabled':''}>›</button>`;
+            section.appendChild(bar);
+        }
+
+        function goToGalleryPage(page,event){
+            if(event){event.preventDefault();event.stopPropagation();}
+            const grid=document.getElementById('photoGrid');
+            page=Math.max(1,Math.min(page,Number(grid.dataset.totalPages)||1));
+            grid.scrollTo({left:(page-1)*grid.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+        }
+
+        // Film Type Filter
+        function filterGallery(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-5 py-2.5 rounded border border-[#c5beb4] text-[#5c554a] hover:border-[#2c2a27] hover:text-[#2c2a27] transition-all";
+            });
+
+            const activeBtn = document.querySelector(`.filter-btn[data-filter="${category}"]`);
+            if(activeBtn) {
+                activeBtn.className = "filter-btn px-5 py-2.5 rounded border-[#2c2a27] bg-[#2c2a27] text-white transition-all font-medium";
+            }
+
+            currentFilter = category;
+            currentLocationFilter = null;
+            galleryCurrentPage = 1;
+            renderGallery(category, 1);
+        }
+
+        // Lightbox Functions
+        function openLightbox(id) {
+            currentActiveId = id;
+            const photo = photos.find(p => p.id === id);
+            if (!photo) return;
+
+            document.getElementById('lightboxImg').src = photo.src;document.querySelector('.album-lightbox-info').scrollTop=0;document.getElementById('lightbox').scrollTop=0;
+            document.getElementById('lightboxTitle').innerText = photo.title;
+            document.getElementById('lightboxFilm').innerText = photo.film;
+            document.getElementById('lightboxLocation').innerHTML = `<i class="fa-solid fa-location-dot mr-1 text-[#8c8273]"></i> ${albumContentEscape(formatPhotoLocation(photo.location))}${photo.date ? ' ' + albumContentEscape(formatPhotoDate(photo.date)) : ''}`;
+            albumPhotoCoordinates(photo);
+            document.getElementById('lightboxDesc').innerText = photo.desc;document.getElementById('lightboxDesc').parentNode.hidden=!String(photo.desc||'').trim();
+
+            document.getElementById('exifCamera').innerText = formatCamera(photo.camera);
+            document.getElementById('exifAperture').innerText = photo.aperture;
+            document.getElementById('exifShutter').innerText = photo.shutter;
+            document.getElementById('exifFocal').innerText = photo.focal;
+
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('hidden');
+            setTimeout(() => {
+                lightbox.classList.remove('opacity-0');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+            revealPhotoControls();albumAnimatePhoto();
+        }
+
+        function closeLightbox() {
+            clearTimeout(photoControlsTimer);
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.add('opacity-0');
+            setTimeout(() => {
+                lightbox.classList.add('hidden');
+            }, 300);
+            document.body.style.overflow = '';
+        }
+
+        function nextPhoto() {
+            let nextIndex = photos.findIndex(p => p.id === currentActiveId) + 1;
+            if (nextIndex >= photos.length) nextIndex = 0;
+            openLightbox(photos[nextIndex].id);
+        }
+
+        function prevPhoto() {
+            let prevIndex = photos.findIndex(p => p.id === currentActiveId) - 1;
+            if (prevIndex < 0) prevIndex = photos.length - 1;
+            openLightbox(photos[prevIndex].id);
+        }
+
+        // Guestbook Submit and Polaroid Chemical Developing Simulation
+        // Fetch weather info for the message
+        async function fetchWeatherInfo() {
+            try {
+                const ipRes = await fetch('https://ipapi.co/json/');
+                const ipData = await ipRes.json();
+                const city = ipData.city || ipData.region || '';
+                const lat = ipData.latitude;
+                const lon = ipData.longitude;
+                if (!lat || !lon) return { city, weather: '', temp: null };
+
+                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+                const weatherData = await weatherRes.json();
+                const code = weatherData.current_weather?.weathercode;
+                const temp = weatherData.current_weather?.temperature;
+                // Map WMO weather codes to emoji
+                const weatherMap = { 0:'☀️', 1:'🌤️', 2:'⛅', 3:'☁️', 45:'🌫️', 48:'🌫️', 51:'🌦️', 53:'🌧️', 55:'🌧️', 61:'🌧️', 63:'🌧️', 65:'🌧️', 71:'🌨️', 73:'🌨️', 75:'🌨️', 77:'🌨️', 80:'🌦️', 81:'🌧️', 82:'🌧️', 85:'🌨️', 86:'🌨️', 95:'⛈️', 96:'⛈️', 99:'⛈️' };
+                const weather = weatherMap[code] || '';
+                return { city, weather, temp };
+            } catch (e) {
+                return { city: '', weather: '', temp: null };
+            }
+        }
+
+
+        // Render Guestbook Cards (Contrast nicely on the gray wall)
+        function renderMessages() {
+            const container = document.getElementById('messageBoard');
+            container.innerHTML = '';
+            // Remove old pagination
+            const oldPag = container.parentElement.querySelector('.pagination-row');
+            if (oldPag) oldPag.remove();
+            const displayMessages = isAdminMode ? messages : getFilteredMessages();
+
+            // Pagination
+            const totalPages = Math.ceil(displayMessages.length / messagePageSize()) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            const start = (currentPage - 1) * messagePageSize();
+            const pageMessages = displayMessages.slice(start, start + messagePageSize());
+
+            pageMessages.forEach(msg => {
+                const card = document.createElement('div');
+
+                let themeClasses = "bg-[#fffdf9] border-[#e2dcd0] text-[#2c2a27]";
+                let headerIndicator = "text-[#8c8273]";
+
+                if (msg.theme === 'vintage') {
+                    themeClasses = "bg-[#faf0dc] border-[#d8cbb5] text-[#3d3326]";
+                    headerIndicator = "text-[#a38b6c]";
+                } else if (msg.theme === 'cyanotype') {
+                    themeClasses = "bg-[#e8edf2] border-[#c5d0db] text-[#1c2e42]";
+                    headerIndicator = "text-[#4b6a8a]";
+                }
+
+                let devStyleClass = "";
+                let indicatorMarkup = "";
+                if (msg.developing) {
+                    devStyleClass = "developing-card relative overflow-hidden";
+                    indicatorMarkup = `
+                        <div class="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center text-xs tracking-widest text-[#2c2a27] font-mono animate-pulse z-20">
+                            <i class="fa-solid fa-spinner animate-spin text-[#737578] mb-2 text-sm"></i>
+                            <span>显影成像中...</span>
+                        </div>
+                    `;
+                }
+
+                // Weather + time footer
+                let weatherLine = msg.date + ' ' + msg.time;
+                if (msg.weather) weatherLine += ' · ' + msg.weather;
+                if (msg.temp != null) weatherLine += ' ' + msg.temp + '°C';
+                if (msg.city) weatherLine += ' · ' + msg.city;
+                if (msg.private) weatherLine += ' · 🔒';
+
+                card.className = `message-card p-5 pb-8 shadow-xl rounded-sm border ${themeClasses} hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 relative ${devStyleClass} cursor-pointer`;
+
+                card.innerHTML = `
+                    ${indicatorMarkup}
+                    <div class="flex justify-between items-start border-b border-black/5 pb-3 mb-3 text-xs" onclick="openMessageModal('${msg.id}')">
+                        <span class="font-semibold tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-quote-left text-[10px] opacity-40"></i>
+                            <span data-photo-avatar="${escapeHtml(msg.userId||'')}" data-avatar-name="${escapeHtml(msg.name)}"></span>${escapeHtml(msg.name)}
+                        </span>
+                        <span class="font-mono text-[10px] ${headerIndicator} shrink-0 ml-2">${msg.pinned ? '📌 ' : ''}${msg.date}</span>
+                    </div>
+                    <div class="roy-rich-body text-xs md:text-sm leading-relaxed tracking-wide font-light min-h-[4rem] text-left" onclick="if(!event.target.closest('a'))openMessageModal('${msg.id}')">${window.RoyRichComments?window.RoyRichComments.bodyHTML(msg.message,{markdown:false}):escapeHtml(msg.message)}</div>
+                    <div class="mt-4 pt-3 border-t border-black/5 flex justify-between items-end text-[9px] ${headerIndicator}">
+                        <span class="tracking-wider flex items-center gap-3">
+                            <span>${msg.time || ''}</span>
+                            <button onclick="event.stopPropagation(); toggleLike('${msg.id}')" class="hover:text-red-400 transition-colors ${isLiked('${msg.id}') ? 'text-red-400' : ''}">
+                                <i class="${isLiked('${msg.id}') ? 'fa-solid' : 'fa-regular'} fa-heart mr-0.5"></i>${msg.likes || 0}
+                            </button>
+                            <span onclick="event.stopPropagation(); openMessageModal('${msg.id}')" class="cursor-pointer hover:text-[#2c2a27] transition-colors">
+                                <i class="fa-regular fa-comment-dots mr-0.5"></i>${msg.replyCount || 0}
+                            </span>
+                        </span>
+                        <span class="tracking-wider text-right">${msg.weather ? msg.weather + ' ' : ''}${msg.temp != null ? msg.temp + '°C' : ''}${msg.city ? ' · ' + msg.city : ''}${msg.private ? ' 🔒' : ''}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Compact page controls; guestbook keeps its existing click-to-page behavior.
+            if(totalPages>1){
+                const bar=document.createElement('div');bar.className='pagination-row gallery-pagination';
+                bar.innerHTML=`<button type="button" aria-label="上一页留言" onclick="goToPage(${currentPage-1})" ${currentPage<=1?'disabled':''}>‹</button><span class="gallery-page-indicator" aria-live="polite"><strong>${String(currentPage).padStart(2,'0')}</strong><span>/</span><span>${String(totalPages).padStart(2,'0')}</span></span><button type="button" aria-label="下一页留言" onclick="goToPage(${currentPage+1})" ${currentPage>=totalPages?'disabled':''}>›</button>`;
+                container.parentElement.appendChild(bar);
+            }
+        }
+
+        // Like tracking (localStorage to prevent double-liking)
+        function isLiked(msgId) { return getLikedMessages().includes(msgId); }
+
+
+        function goToPage(page) {
+            const board = document.getElementById('messageBoard');
+            board.classList.add('transitioning');
+            setTimeout(() => {
+                currentPage = page;
+                renderMessages();
+                board.classList.remove('transitioning');
+                requestAnimationFrame(()=>{const first=board.firstElementChild;if(first)first.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});});
+            }, 200);
+        }
+
+        // Simple string hash for consistent rotation
+        function hashCode(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash |= 0; }
+            return Math.abs(hash);
+        }
+
+        // ========== Message Modal & Reply System ==========
+        let currentModalMsgId = null;
+
+        function openMessageModal(msgId) {
+            currentModalMsgId = msgId;
+            const msg = messages.find(m => m.id === msgId);
+            if (!msg) return;
+
+            // Build main card
+            let themeClasses = 'bg-[#fffdf9] border-[#e2dcd0] text-[#2c2a27]';
+            if (msg.theme === 'vintage') themeClasses = 'bg-[#faf0dc] border-[#d8cbb5] text-[#3d3326]';
+            if (msg.theme === 'cyanotype') themeClasses = 'bg-[#e8edf2] border-[#c5d0db] text-[#1c2e42]';
+
+            let weatherLine = msg.date + ' ' + msg.time;
+            if (msg.weather) weatherLine += ' · ' + msg.weather;
+            if (msg.temp != null) weatherLine += ' ' + msg.temp + '°C';
+            if (msg.city) weatherLine += ' · ' + msg.city;
+
+            document.getElementById('modalMainCard').innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <span class="text-lg font-semibold tracking-wider"><span data-photo-avatar="${escapeHtml(msg.userId||'')}" data-avatar-name="${escapeHtml(msg.name)}"></span>${escapeHtml(msg.name)}</span>
+                        ${msg.private ? '<span class="text-[10px] text-red-400 ml-2">🔒 仅我可见</span>' : ''}
+                        ${msg.pinned ? '<span class="text-[10px] text-amber-500 ml-2">📌 置顶</span>' : ''}
+                    </div>
+                    <span class="text-xs text-gray-400 font-mono">${weatherLine}</span>
+                </div>
+                <div class="roy-rich-body text-sm md:text-base leading-relaxed">${window.RoyRichComments?window.RoyRichComments.bodyHTML(msg.message,{markdown:false}):escapeHtml(msg.message)}</div>
+                <div class="mt-4 flex gap-3">
+                    ${isAdminMode ? `<button onclick="togglePin('${msg.id}')" class="text-xs text-amber-500 hover:text-amber-600 transition-colors">${msg.pinned ? '📌 取消置顶' : '📌 置顶'}</button>` : ''}
+                    ${photoSessionUser && (photoSessionUser.id === msg.userId || (photoAdmin && isAdminMode)) ? `<button onclick="deleteOwnMessage('${msg.id}')" class="text-xs text-red-400 hover:text-red-600 transition-colors"><i class="fa-regular fa-trash-can mr-1"></i>删除</button>` : ''}
+                </div>
+            `;
+
+            // Clear reply form
+            document.getElementById('modalReplyName').value = currentUser || '';
+            document.getElementById('modalReplyMsg').value = '';replyComposer?.clear();
+
+            // Load replies
+            loadReplies(msgId);
+
+            // Show modal
+            const modal = document.getElementById('messageModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+
+
+
+        function closeMessageModal() {
+            const modal = document.getElementById('messageModal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+            document.body.style.overflow = '';
+            currentModalMsgId = null;
+        }
+
+
+
+        // Keyboard: ESC to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('messageModal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    closeMessageModal();
+                }
+            }
+        });
+
+        // Admin toggle
+
+        // Clear messages from Firestore
+
+        // Simple HTML escape
+        function escapeHtml(str) { return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+        // Custom Toast Notification
+        function showToast(text) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastText').innerText = text;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 4000);
+        }
+
+        // Keyboard Actions
+        document.addEventListener('keydown', (e) => {
+            const lightbox = document.getElementById('lightbox');
+            if (lightbox && !lightbox.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowRight') nextPhoto();
+                if (e.key === 'ArrowLeft') prevPhoto();
+            }
+        });
+
+        // Swipe Gestures for Mobile Lightbox
+        let albumTouchStartY=0,albumTouchEndY=0;
+        let touchstartX = 0;
+        let touchendX = 0;
+        const gestureZone = document.querySelector('#lightbox .album-lightbox-photo');
+
+        gestureZone.addEventListener('touchstart', function(event) {
+            touchstartX = event.changedTouches[0].screenX;albumTouchStartY=event.changedTouches[0].screenY;
+        }, false);
+
+        gestureZone.addEventListener('touchend', function(event) {
+            touchendX = event.changedTouches[0].screenX;albumTouchEndY=event.changedTouches[0].screenY;
+            handleGesture();
+        }, false);
+
+        function handleGesture() {
+            if(Math.abs(touchendX-touchstartX)<=Math.abs(albumTouchEndY-albumTouchStartY)*1.25)return;
+            if (touchendX < touchstartX - 50) nextPhoto();
+            if (touchendX > touchstartX + 50) prevPhoto();
+        }
+
+        // Smooth Scrolling Anchor
+        function scrollToSection(id) {
+            const target = document.getElementById(id);
+            if (!target) return;
+
+            const start = window.scrollY;
+            const end = target.getBoundingClientRect().top + start - (document.querySelector('#photo-site-header')?.getBoundingClientRect().height||0) - 16;
+            const duration = 900;
+            const startTime = performance.now();
+
+            function easeInOutCubic(t) {
+                return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            }
+
+            function step(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                window.scrollTo(0, start + (end - start) * easeInOutCubic(progress));
+                if (progress < 1) requestAnimationFrame(step);
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        // ===== 目的地数据 =====
+        const destinations = /* PHOTOGRAPHY_DESTINATIONS */;
+
+        // ===== 目的地详情遮罩 =====
+        function openDestination(id) {
+ const dest=destinations.find(d=>d.id===id);if(!dest)return;
+ const zh=currentLang==='zh';const selected=Array.isArray(dest.photoIds)?dest.photoIds.map(id=>photos.find(p=>String(p.id)===String(id))).filter(Boolean):photos.filter(p=>p.location.includes(dest.filter));
+ clearTimeout(albumDestinationCloseTimer);albumDestinationIndex=0;
+ const track=document.getElementById('destCollage');track.replaceChildren();
+ document.querySelectorAll('.album-destination-prev,.album-destination-next').forEach(button=>button.hidden=selected.length<2);
+ for(const p of selected){const frame=document.createElement('figure'),image=document.createElement('img');image.src=p.src;image.alt=p.title||'';image.loading='lazy';frame.append(image);track.append(frame);}
+ if(!selected.length){const empty=document.createElement('p');empty.textContent=zh?'照片即将更新':'Photos coming soon';track.append(empty);}
+ const content=document.getElementById('destContent');content.replaceChildren();
+ const title=document.createElement('h2');title.id='albumDestinationTitle';title.textContent=zh?dest.nameZh:dest.nameEn||dest.nameZh;
+ const date=document.createElement('p');date.className='dest-date';date.textContent=zh?dest.dateZh:dest.dateEn||dest.dateZh;
+ const link=document.createElement('a');link.textContent=zh?'查看此目的地 →':'Explore this destination →';const journal=JSON.parse(document.getElementById('photo-journal-links').textContent)[dest.id];if(journal){link.href=journal}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true')}content.append(title,date,link);
+ const overlay=document.getElementById('destDetail');window.albumDestinationFocus=document.activeElement;overlay.classList.remove('hidden');setTimeout(()=>{overlay.classList.remove('opacity-0');track.scrollLeft=0;overlay.querySelector('button').focus();},10);document.body.style.overflow='hidden';
+}
+
+        function closeDestination(){const overlay=document.getElementById('destDetail');if(overlay.classList.contains('hidden'))return;overlay.classList.add('opacity-0');clearTimeout(albumDestinationCloseTimer);albumDestinationCloseTimer=setTimeout(()=>{overlay.classList.add('hidden');document.body.style.overflow='';window.albumDestinationFocus?.focus();},matchMedia('(prefers-reduced-motion: reduce)').matches?0:200);}
+
+        // ESC key for destination overlay
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const overlay = document.getElementById('destDetail');
+                if (overlay && !overlay.classList.contains('hidden')) {
+                    closeDestination();
+                }
+            }
+        });
+
+        // ===== 目的地渲染 =====
+        function renderDestinations() {
+            const track = document.getElementById('timelineTrack');
+            if (!track) return;
+            track.innerHTML = '';
+
+            const isZh = currentLang === 'zh';
+
+            destinations.forEach((dest, i) => {
+                const isTop = i % 2 === 1; // 偶数在底部，奇数在顶部
+
+                // Segment wrapper
+                const seg = document.createElement('div');
+                seg.className = 'tl-segment ' + (isTop ? 'top' : 'bottom');
+
+                // Card
+                const card = document.createElement('div');
+                card.className = 'tl-card';
+                card.dataset.destinationId = dest.id;
+                card.onclick = () => openDestination(dest.id);
+                card.innerHTML = `
+                    <img src="${dest.cover}" alt="${albumContentEscape(isZh ? dest.nameZh : dest.nameEn)}" class="tl-img" loading="lazy" onerror="this.src='https://placehold.co/400x280/d6cfc2/2c2a27?text=Destination'">
+                    <div class="tl-info">
+                        <div class="tl-name">${albumContentEscape(isZh ? dest.nameZh : dest.nameEn)}</div>
+                        <div class="tl-date">${albumContentEscape(isZh ? dest.dateZh : dest.dateEn)}</div>
+                        <div class="tl-hint">${t('destinations.view')} →</div>
+                    </div>
+                `;
+                seg.appendChild(card);
+                track.appendChild(seg);
+
+                // Connector (between this card and next)
+                if (i < destinations.length - 1) {
+                    const conn = document.createElement('div');
+                    conn.className = 'tl-connector';
+                    conn.innerHTML = buildConnectorSVG(isTop);
+                    track.appendChild(conn);
+                }
+            });
+        }
+
+        function buildConnectorSVG(fromTop) {
+            // fromTop: true = connector starts from top card, goes down to next
+            // fromTop: false = connector starts from bottom card, goes up to next
+            const h = 340;
+            const w = 70;
+            const cardW = 220;
+            const cy = 160;
+
+            if (fromTop) {
+                // Top card → down → next bottom card
+                return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
+                    <path class="tl-line" d="M0,70 H35 V${h - 60} H${w}"/>
+                    <circle class="tl-dot" cx="0" cy="70" r="3.5"/>
+                    <circle class="tl-dot" cx="${w}" cy="${h - 60}" r="3.5"/>
+                </svg>`;
+            } else {
+                // Bottom card → up → next top card
+                return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
+                    <path class="tl-line" d="M0,${h - 70} H35 V60 H${w}"/>
+                    <circle class="tl-dot" cx="0" cy="${h - 70}" r="3.5"/>
+                    <circle class="tl-dot" cx="${w}" cy="60" r="3.5"/>
+                </svg>`;
+            }
+        }
+
+        // ===== 点击目的地 → 筛选底片册 =====
+        let currentLocationFilter = null;
+
+        function filterByDestination(keyword) {
+            currentLocationFilter = keyword;
+            currentFilter = 'all';
+            galleryCurrentPage = 1;
+
+            // Reset filter buttons to "全部" active
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-5 py-2.5 rounded border border-[#c5beb4] text-[#5c554a] hover:border-[#2c2a27] hover:text-[#2c2a27] transition-all";
+            });
+            const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+            if (allBtn) {
+                allBtn.className = "filter-btn px-5 py-2.5 rounded border-[#2c2a27] bg-[#2c2a27] text-white transition-all font-medium";
+            }
+
+            renderGallery('all', 1);
+            document.getElementById('gallery-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ===== 生日卡片灯箱 =====
+        function openBirthdayLightbox(src) {
+            const lb = document.getElementById('birthdayLightbox');
+            const img = document.getElementById('birthdayLightboxImg');
+            const bg = document.getElementById('lbEmojiBg');
+            if (!lb || !img) return;
+
+            img.src = src;
+
+            // 生成彩色emoji背景
+            const emojis = ['🎂','🎉','🎈','🎁','✨','🥳','🎊','💫','🌟','💝','🎀','🧁','🍰','🎵','💖','🌈','🎆','🎇'];
+            let html = '';
+            for (let i = 0; i < 120; i++) {
+                const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+                const delay = (Math.random() * 3).toFixed(1);
+                const size = (30 + Math.random() * 50).toFixed(0);
+                html += `<span style="font-size:${size}px; animation-delay:${delay}s;">${emoji}</span>`;
+            }
+            bg.innerHTML = html;
+            lb.classList.add('active');
+        }
+
+        // ===== 生日 Hero 切换 =====
+        function checkBirthdayHero() {
+            const today = new Date();
+            const month = today.getMonth() + 1;
+            const day = today.getDate();
+
+            // 7月27-29日显示
+            if (month === 1 && day >= 1 && day <= 3) {
+                const normal = document.getElementById('normalHero');
+                const birthday = document.getElementById('birthdayHero');
+                if (normal) normal.style.display = 'none';
+                if (birthday) {
+                    birthday.classList.add('active');
+
+                    // 日期文案
+                    const dayLabel = document.getElementById('birthdayDayLabel');
+                    const dayEn = document.getElementById('birthdayDayEn');
+                    const labels = { 27: '今日', 28: '昨日', 29: '前日' };
+                    const labelsEn = { 27: 'Today', 28: 'Yesterday', 29: 'Day Before' };
+                    if (dayLabel) dayLabel.textContent = labels[day] || '今日';
+                    if (dayEn) dayEn.textContent = labelsEn[day] || 'Today';
+
+                    const frames = birthday.querySelectorAll('.film-frame');
+                    frames.forEach((frame, i) => {
+                        setTimeout(() => {
+                            frame.classList.add('reveal');
+                        }, 300 + i * 250);
+                    });
+                }
+            }
+        }
+
+        // ===== 节日动画系统 =====
+
+        const HOLIDAY_CONFIG = [
+            {
+                type: 'birthday',
+                month: 1, day: 1,
+                emoji: '🎂',
+                titleZh: '今天是我的生日',
+                titleEn: "Today Is My Birthday",
+                subZh: '感谢来访',
+                subEn: 'Thanks for passing by my twenties',
+                floatEmojis: ['🎂', '🎉', '🎈', '🎁', '✨', '🥳', '🎊', '💫']
+            }
+        ];
+
+        function getTodaysHoliday() {
+            const today = new Date();
+            const month = today.getMonth() + 1;
+            const day = today.getDate();
+
+            // 7月27-29日
+            if (month === 1 && day >= 1 && day <= 3) {
+                return HOLIDAY_CONFIG[0];
+            }
+            return null;
+        }
+
+        function checkHoliday() {
+            const holiday = getTodaysHoliday();
+            if (!holiday) return;
+            showHolidayOverlay(holiday);
+        }
+
+        function showHolidayOverlay(holiday) {
+            const overlay = document.getElementById('holidayOverlay');
+            if (!overlay) return;
+
+            const today = new Date();
+            const day = today.getDate();
+            const currentLang = document.documentElement.lang.startsWith('en')?'en':'zh';
+
+            // 日期文案映射
+            const prefixZh = { 27: '今天', 28: '昨天', 29: '前天' };
+            const prefixEn = { 27: 'Today', 28: 'Yesterday', 29: 'The Day Before' };
+            const pZh = prefixZh[day] || '今天';
+            const pEn = prefixEn[day] || 'Today';
+
+            const title = currentLang === 'zh' ? (pZh + '是我的生日') : (pEn + ' Is My Birthday');
+            const sub = currentLang === 'zh' ? ('感谢来访') : ('Thanks for passing by my twenties');
+
+            overlay.querySelector('.poster-title').textContent = title;
+            overlay.querySelector('.poster-sub').textContent = sub;
+
+            // 两帧 RAF 确保浏览器先渲染初始状态再触发过渡
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    overlay.classList.add('active');
+                });
+            });
+
+            overlay.onclick = function () {
+                dismissOverlay(holiday);
+            };
+        }
+
+        function dismissOverlay(holiday) {
+            const overlay = document.getElementById('holidayOverlay');
+            if (!overlay) return;
+
+            overlay.classList.remove('active');
+            overlay.classList.add('fade-out');
+
+            // 过渡结束后隐藏并启动瀑布 emoji
+            overlay.addEventListener('transitionend', function handler() {
+                overlay.removeEventListener('transitionend', handler);
+                overlay.classList.remove('fade-out');
+                overlay.classList.remove('active');
+                spawnWaterfallEmojis(holiday.floatEmojis);
+            }, { once: true });
+
+            // fallback: 850ms 后强制触发
+            setTimeout(() => {
+                if (overlay.classList.contains('fade-out')) {
+                    overlay.classList.remove('fade-out', 'active');
+                    spawnWaterfallEmojis(holiday.floatEmojis);
+                }
+            }, 850);
+        }
+
+        function spawnWaterfallEmojis(emojis) {
+            const container = document.getElementById('waterfallEmojis');
+            if (!container) return;
+            container.innerHTML = '';
+
+            // 瀑布流：稀疏分布，持续流动
+            const count = 22;
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('span');
+                el.className = 'waterfall-emoji';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = (Math.random() * 94) + '%';
+                // 持续时间 8~16s，快慢不一
+                el.style.setProperty('--dur', (8 + Math.random() * 10) + 's');
+                // 延迟错开：0~12s
+                el.style.setProperty('--delay', (Math.random() * 12) + 's');
+                // 水平漂移 -60~60px
+                el.style.setProperty('--drift', (Math.random() - 0.5) * 120 + 'px');
+                // 旋转 -180~180deg
+                el.style.setProperty('--spin', (Math.random() - 0.5) * 360 + 'deg');
+                // 大小 14~26px
+                el.style.fontSize = (14 + Math.random() * 14) + 'px';
+                container.appendChild(el);
+            }
+        }
+
+        // Open search targets using the existing gallery and destination overlays.
+        function openAlbumSearchTarget() {
+            const params = new URLSearchParams(window.location.search);
+            const photoId = params.get('photo');
+            const destinationId = params.get('destination');
+            const photoIndex = photoId === null ? -1 : photos.findIndex(p => String(p.id) === photoId);
+            if (photoIndex !== -1) {
+                renderGallery('all', Math.floor(photoIndex / galleryPageSize()) + 1);
+                document.getElementById('gallery-section').scrollIntoView({behavior:'instant',block:'start'});
+                openLightbox(photos[photoIndex].id);
+                return;
+            }
+            const destination = destinations.find(d => d.id === destinationId);
+            if (!destination) return;
+            const card = Array.from(document.querySelectorAll('[data-destination-id]')).find(el => el.dataset.destinationId === destination.id);
+            document.getElementById('destinations-section').scrollIntoView({behavior:'instant',block:'start'});
+            if (card) {
+                const track = document.getElementById('timelineTrack');
+                track.scrollLeft += card.getBoundingClientRect().left - track.getBoundingClientRect().left - (track.clientWidth - card.clientWidth) / 2;
+            }
+            openDestination(destination.id);
+        }
+
+        // On Load Execution
+        function initializeAlbum() {
+            loadLang();
+            renderGallery('all',1);
+            loadUser();
+            renderDestinations();
+            openAlbumSearchTarget();
+            if(window.HANDS_DEMO_GUESTBOOK && !messages.length){messages=[{id:'demo-note-1',userId:null,name:'A reader',message:'很喜欢这里温暖的色调与摄影作品。',theme:'vintage',private:false,pinned:true,likes:3,date:'2026-01-01',time:'09:00',city:'',weather:'',temp:null,createdAt:Date.UTC(2026,0,1),replyCount:0,developing:false}];renderMessages();}
+            initGuestbook();
+            checkBirthdayHero();
+            checkHoliday();
+        }
+        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initializeAlbum,{once:true});else setTimeout(initializeAlbum,0);
+    </script>
+
+<script>
+let photoControlsTimer;
+function revealPhotoControls(){
+ const box=document.getElementById('lightbox');if(box.classList.contains('hidden'))return;
+ box.classList.remove('photo-controls-hidden');clearTimeout(photoControlsTimer);
+ photoControlsTimer=setTimeout(()=>box.classList.add('photo-controls-hidden'),1400);
+}
+const photoBox=document.getElementById('lightbox');
+photoBox.addEventListener('pointermove',revealPhotoControls,{passive:true});
+photoBox.addEventListener('pointerdown',revealPhotoControls,{passive:true});
+const photoTrack=document.getElementById('photoGrid');let photoScrollFrame=0;
+photoTrack.addEventListener('scroll',()=>{cancelAnimationFrame(photoScrollFrame);photoScrollFrame=requestAnimationFrame(()=>{
+ const page=Math.round(photoTrack.scrollLeft/Math.max(1,photoTrack.clientWidth))+1;
+ if(page!==galleryCurrentPage){galleryCurrentPage=page;renderGalleryPagination(Number(photoTrack.dataset.totalPages)||1,page,Number(photoTrack.dataset.totalPhotos)||0);}
+});},{passive:true});
+let dragStart=null,dragged=false;
+photoTrack.addEventListener('pointerdown',event=>{if(event.pointerType!=='mouse'||event.button!==0)return;dragStart={x:event.clientX,left:photoTrack.scrollLeft,id:event.pointerId};dragged=false;});
+photoTrack.addEventListener('pointermove',event=>{if(!dragStart)return;const delta=event.clientX-dragStart.x;if(Math.abs(delta)>8&&!dragged){dragged=true;photoTrack.setPointerCapture(event.pointerId);photoTrack.classList.add('photo-dragging');}if(dragged){event.preventDefault();photoTrack.scrollLeft=dragStart.left-delta;}});
+function endPhotoDrag(){if(!dragStart)return;const hadDrag=dragged;dragStart=null;photoTrack.classList.remove('photo-dragging');if(hadDrag)goToGalleryPage(Math.round(photoTrack.scrollLeft/photoTrack.clientWidth)+1);}
+photoTrack.addEventListener('pointerup',endPhotoDrag);photoTrack.addEventListener('pointercancel',endPhotoDrag);
+photoTrack.addEventListener('click',event=>{if(dragged){event.preventDefault();event.stopImmediatePropagation();dragged=false;}},true);
+photoTrack.addEventListener('dragstart',event=>event.preventDefault());
+matchMedia('(max-width:767px)').addEventListener('change',()=>{renderGallery(currentFilter,1);currentPage=1;renderMessages();});
+</script>
+
+<script src="/shared/photo-guestbook-ui.js"></script>
+<script type="module" src="/shared/photo-client.js"></script>
+<script id="album-lightbox-motion">
+let albumPhotoMotionGeneration=0;
+function albumAnimatePhoto(){
+ const generation=++albumPhotoMotionGeneration,img=document.getElementById('lightboxImg'),info=document.querySelector('.album-lightbox-info');
+ for(const node of [img,info])for(const animation of node.getAnimations())animation.cancel();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const enter=()=>{if(generation!==albumPhotoMotionGeneration||document.getElementById('lightbox').classList.contains('hidden'))return;img.animate([{opacity:0,transform:'translateX(14px) scale(.985)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.7,.2,1)'});info.animate([{opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});};
+ img.decode().then(enter,enter);
+}
+</script><script id="album-destination-script">
+let albumDestinationCloseTimer,albumDestinationIndex=0;
+function albumDestinationStep(delta){const track=document.getElementById('destCollage'),count=track.querySelectorAll('figure').length;if(count<2)return;albumDestinationIndex=Math.max(0,Math.min(count-1,albumDestinationIndex+delta));track.scrollTo({left:albumDestinationIndex*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+const albumDestinationTrack=document.getElementById('destCollage');
+albumDestinationTrack.addEventListener('scroll',()=>{clearTimeout(albumDestinationTrack.settleTimer);albumDestinationTrack.settleTimer=setTimeout(()=>{albumDestinationIndex=Math.round(albumDestinationTrack.scrollLeft/albumDestinationTrack.clientWidth);},150);},{passive:true});
+window.addEventListener('resize',()=>{if(!document.getElementById('destDetail').classList.contains('hidden'))albumDestinationTrack.scrollTo({left:albumDestinationIndex*albumDestinationTrack.clientWidth,behavior:'instant'});});
+document.addEventListener('keydown',event=>{const overlay=document.getElementById('destDetail');if(overlay.classList.contains('hidden'))return;if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();albumDestinationStep(event.key==='ArrowLeft'?-1:1);}if(event.key==='Tab'){const nodes=[...overlay.querySelectorAll('button,a,[tabindex]')];const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+</script>
+<script src="/zz/about-portraits.js" defer></script>

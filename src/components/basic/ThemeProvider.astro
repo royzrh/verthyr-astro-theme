@@ -1,0 +1,40 @@
+---
+
+---
+
+{/* Use inline mode to quick load color, which can avoid splash */}
+<script is:inline>
+  function simpleSetTheme() {
+    let preference='system';try{preference=localStorage.getItem('hands-theme')||'system'}catch{}
+    const theme = preference==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'):preference
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#181818' : '#f3efe7')
+  }
+  simpleSetTheme()
+  if (!window.__roySystemThemeListening) {
+    window.__roySystemThemeListening = true
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    if (media.addEventListener) media.addEventListener('change', simpleSetTheme)
+    else media.addListener(simpleSetTheme)
+    document.addEventListener('astro:page-load', simpleSetTheme)
+  }
+</script>
+
+<script>
+  import { Icons } from '@/libs/icons'
+
+  // Listen for toast event
+  document.addEventListener('toast', (e) => {
+    const { message } = (e as CustomEvent).detail
+    const toast = document.createElement('div')
+    toast.className =
+      'animate fixed bottom-8 z-20 px-4 py-2 bg-muted text-foreground rounded-lg border border-border shadow-lg flex items-center gap-2'
+    toast.innerHTML = `<svg width='22' height='22' viewBox='0 0 24 24' fill='currentColor'>${Icons.info}</svg> <span>${message}</span>`
+    document.body.appendChild(toast)
+    setTimeout(() => {
+      toast.remove()
+    }, 3000)
+  })
+</script>

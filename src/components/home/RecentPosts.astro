@@ -1,0 +1,79 @@
+---
+import { withBase } from '@/utils/paths'
+const en=Astro.currentLocale==='en'
+---
+<roy-home-posts class="home-posts" data-feed={withBase('/rss.xml')} data-en={String(en)}>
+  <ol class="home-post-list" data-posts aria-label={en?'Recent articles':'最近文章'} hidden></ol>
+  <p class="home-post-status" data-status role="status">{en?'Loading recent articles…':'正在加载最近文章…'}</p>
+</roy-home-posts>
+
+<style>
+  .home-posts{display:block;border:0;background:transparent;min-width:0}
+  .home-posts [hidden]{display:none!important}
+  .home-post-list{list-style:none;margin:0;padding:0 1.25rem}
+  .home-post-list :global(li){margin:0;border-bottom:1px solid hsl(var(--border)/.65)}
+  .home-post-list :global(li:first-child){position:relative;border-top:1px solid transparent}
+  .home-post-list :global(li:first-child)::before{content:"";position:absolute;inset-inline:-1.25rem;top:-1px;border-top:1px solid hsl(var(--border));pointer-events:none}
+  .home-post-list :global(li:last-child){border-bottom:0}
+  .home-post-list :global(a){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.8rem;padding:.75rem 0;color:hsl(var(--foreground));text-decoration:none;transition:color .2s}
+  .home-post-list :global(a:hover){color:hsl(var(--primary))}
+  .home-post-list :global(a:focus-visible){outline:2px solid hsl(var(--primary));outline-offset:2px;border-radius:.25rem}
+  .home-post-list :global(.home-post-title){min-width:0;font-size:.95rem;line-height:1.65;font-weight:500;overflow-wrap:anywhere}
+  .home-post-list :global(time){font-size:.75rem;line-height:1.5;color:hsl(var(--muted-foreground));text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .home-post-status{display:block;margin:0;padding:.75rem 1.25rem;font-size:.8125rem;line-height:1.6;color:hsl(var(--muted-foreground))}
+  @media(max-width:639px){.home-post-list{padding:0 .85rem}.home-post-list :global(li:first-child)::before{inset-inline:-.85rem}.home-post-list :global(a){gap:.55rem;padding:.65rem 0}.home-post-list :global(.home-post-title){font-size:.875rem}.home-post-list :global(time){font-size:.7rem}}
+</style>
+
+<script>
+  class HomePosts extends HTMLElement {
+    private loaded=false
+    connectedCallback(){
+      if(this.loaded)return
+      this.loaded=true
+      void this.load()
+    }
+    private async load(){
+      const list=this.querySelector<HTMLOListElement>('[data-posts]')!
+      const status=this.querySelector<HTMLElement>('[data-status]')!
+      const en=this.dataset.en==='true'
+      try{
+        const feed=new URL(this.dataset.feed!,location.href)
+        const response=await fetch(feed,{cache:'no-cache',signal:AbortSignal.timeout(12000),headers:{Accept:'application/rss+xml, application/xml, text/xml'}})
+        if(!response.ok)throw Error('RSS unavailable')
+        const xml=new DOMParser().parseFromString(await response.text(),'application/xml')
+        if(xml.querySelector('parsererror')||!xml.querySelector('rss > channel'))throw Error('Invalid RSS')
+        const seen=new Set<string>()
+        const posts=[...xml.querySelectorAll('rss > channel > item')].flatMap(item=>{
+          const title=item.querySelector('title')?.textContent?.trim()
+          const rawLink=item.querySelector('link')?.textContent?.trim()
+          const date=Date.parse(item.querySelector('pubDate')?.textContent??'')
+          if(!title||!rawLink||!Number.isFinite(date)||date>Date.now())return []
+          let url:URL
+          try{url=new URL(rawLink,feed)}catch{return []}
+          if(!['http:','https:'].includes(url.protocol)||url.username||url.password)return []
+          // The same feed may contain canonical URLs when served on the mirror.
+          if(url.origin!==feed.origin&&!['example.com','www.example.com','example.net','www.example.net'].includes(url.hostname))return []
+          const href=url.pathname+url.search+url.hash
+          if(!href.startsWith('/')||href.startsWith('//')||seen.has(href))return []
+          seen.add(href)
+          return [{title,href,date}]
+        }).sort((a,b)=>b.date-a.date).slice(0,5)
+        if(!this.isConnected)return
+        if(!posts.length){status.textContent=en?'No recent articles yet.':'暂无近期文章。';return}
+        const dateFormat=new Intl.DateTimeFormat(en?'en-GB':'zh-CN',{year:'numeric',month:'short',day:'numeric',timeZone:'Asia/Shanghai'})
+        const fragment=document.createDocumentFragment()
+        for(const post of posts){
+          const row=document.createElement('li')
+          const link=document.createElement('a');link.href=post.href
+          const title=document.createElement('span');title.className='home-post-title';title.textContent=post.title
+          const time=document.createElement('time');time.dateTime=new Date(post.date).toISOString();time.textContent=dateFormat.format(post.date)
+          link.append(title,time);row.append(link);fragment.append(row)
+        }
+        list.replaceChildren(fragment);list.hidden=false;status.hidden=true
+      }catch{
+        if(this.isConnected){status.textContent=en?'Recent articles are temporarily unavailable.':'暂时无法加载近期文章。'}
+      }
+    }
+  }
+  if(!customElements.get('roy-home-posts'))customElements.define('roy-home-posts',HomePosts)
+</script>

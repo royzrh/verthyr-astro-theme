@@ -1,7 +1,8 @@
 ---
-import Base from '@/layouts/BaseLayout.astro'
-import {getBlogCollection} from '@/server'
-const en=Astro.currentLocale==='en',prefix=en?'/en':''
-const posts=await getBlogCollection(en)
+import {SiteSearch} from '@/components/pages'
+import PageLayout from '@/layouts/BaseLayout.astro'
+const en=Astro.currentLocale==='en'
 ---
-<Base title={en?'Search':'搜索'}><main class="hands-main"><h1>{en?'Search':'搜索'}</h1><label class="block mt-6" for="query">{en?'Search articles':'搜索文章'}</label><input id="query" type="search" class="w-full rounded border bg-card px-4 py-3 mt-2"/><ul id="results" class="mt-5">{posts.map(p=><li data-text={[p.data.title,p.data.description,p.body,p.data.tags.join(' ')].join(' ').toLowerCase()} class="border-b py-4"><a href={prefix+'/blog/'+p.id}>{p.data.title}</a><p class="text-sm text-muted-foreground">{p.data.description}</p></li>)}</ul></main><script>const q=document.querySelector<HTMLInputElement>('#query')!;q.addEventListener('input',()=>document.querySelectorAll<HTMLElement>('#results li').forEach(el=>el.hidden=!(el.dataset.text||'').includes(q.value.trim().toLowerCase())))</script></Base>
+<PageLayout meta={{title:en?'Search':'站内搜索'}}>
+  <main class='min-h-[45vh]'><h1 class='text-3xl font-medium'>{en?'Search':'站内搜索'}</h1><SiteSearch/></main>
+</PageLayout>

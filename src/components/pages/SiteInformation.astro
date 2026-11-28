@@ -1,0 +1,93 @@
+---
+import VisitCalendar from '@/components/advanced/VisitCalendar.astro'
+import { withBase } from '@/utils/paths'
+import sitePackage from '../../../package.json'
+const en = Astro.currentLocale === 'en'
+const stack = [
+  {label:en?'Site version':'网站版本',value:'v'+sitePackage.version},
+  {label:en?'Frontend':'前端框架',value:'Astro · Tailwind CSS · TypeScript'},
+  {label:en?'Data & authentication':'数据与认证',value:'Supabase'},
+  {label:en?'Serverless backend':'无服务器后端',value:'Cloudflare Workers'},
+  {label:en?'Deployment':'站点部署',value:'Vercel · GitHub Pages'},
+]
+const credits = [
+  {name:'Astro',url:'https://astro.build/',role:en?'Site framework':'网站框架',license:'MIT'},
+  {name:'Axi Theme',url:'https://github.com/Axi404/Axi-Theme',role:en?'Original theme':'基础主题',license:'Apache-2.0'},
+  {name:'Living ASCII',url:'https://github.com/yusen-dev/living-ascii',role:en?'Animated background':'动态背景',license:'MIT'},
+  {name:'Three.js',url:'https://threejs.org/',role:en?'Graphics rendering':'图形渲染',license:'MIT'},
+]
+---
+<div class='not-prose site-information'>
+  <section class='site-info-section' aria-labelledby='site-copyright-heading'>
+    <div class='site-info-label'><h2 id='site-copyright-heading'>{en?'Copyright':'版权信息'}</h2></div>
+    <div class='site-info-body'>
+      <p class='site-owner'>© {new Date().getFullYear()} {en?'Lin Chen':'Lin Chen'}</p>
+      <p class='site-reserved'>All rights reserved.</p>
+      <p class='site-info-description'>{en?'Copyright in original content remains with its author, unless otherwise noted. Third-party materials and open-source code retain their respective rights and licenses.':'除另有注明外，本站原创内容的著作权归作者所有。第三方素材与开源代码保留其原有权利及许可。'}</p>
+      <a class='site-info-link' href={withBase(en?'/en/terms/copyright':'/terms/copyright')}>{en?'Full copyright notice':'完整版权说明'} <span aria-hidden='true'>→</span></a>
+    </div>
+  </section>
+  <section class='site-info-section' aria-labelledby='site-stack-heading'>
+    <div class='site-info-label'><h2 id='site-stack-heading'>{en?'Architecture':'技术架构'}</h2></div>
+    <div class='site-info-body'>
+      <p class='site-info-description'>{en?'Built on the Astro framework, this website incorporates extensive modifications to the open-source Axi Theme, including page design, component restructuring, and functional extensions. Backend services rely on Supabase and Cloudflare Workers to support content management and publishing, unified authentication, user interaction, and email subscriptions. The website features a multilingual design and responsive layout, with automated builds and deployment across multiple platforms.':'本站基于 Astro 框架，在 Axi Theme 开源主题的基础上进行了大量修改，包括页面设计、组件重构、功能拓展等。后端服务依托 Supabase 与 Cloudflare Workers，支持内容管理与发布、统一身份认证、用户互动及邮件订阅。网站采用多语言设计与响应式布局，通过自动化构建流程部署至多个平台。'}</p>
+      <dl class='site-stack'>
+        {stack.map(item=><div class='site-stack-row'><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+      </dl>
+      <div class='site-privacy'>
+        <h3>{en?'Privacy':'隐私说明'}</h3>
+        <p class='site-info-description'>{en?'Public content is available without signing in. Account, interaction and visit statistics data are processed to support the corresponding site features. For details about data handling and your choices, see the privacy policy.':'公开内容无需登录即可浏览。本站为提供账号认证、互动及访问统计等功能处理必要的数据。有关数据的收集、使用、保存及个人信息管理方式，请参阅完整隐私说明。'}</p>
+        <a class='site-info-link' href={withBase(en?'/en/terms/privacy-policy':'/terms/privacy-policy')}>{en?'Privacy policy':'完整隐私说明'} <span aria-hidden='true'>→</span></a>
+      </div>
+    </div>
+  </section>
+  <section class='site-info-section' aria-labelledby='site-credits-heading'>
+    <div class='site-info-label'><h2 id='site-credits-heading'>{en?'Credits':'开源致谢'}</h2></div>
+    <div class='site-info-body'>
+      <p class='site-info-description'>{en?'The following open-source projects were referenced or used in building this website. Sincere thanks to their authors and all contributors!':'本站搭建过程中参考或使用了以下开源项目，谨向其作者及所有贡献者致以谢意！'}</p>
+      <div class='site-credits'>
+        {credits.map(item=>
+          <a href={item.url} target='_blank' rel='noopener noreferrer' class='site-credit-row'>
+            <span class='site-credit-name'>{item.name}<span class='site-credit-role'>{item.role}</span></span>
+            <span class='site-credit-license'>{item.license}</span>
+            <span class='site-credit-arrow' aria-hidden='true'>↗</span>
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+  <div class='site-info-visits'><VisitCalendar /></div>
+  <div class='site-info-admin'><a class='site-info-link' href={withBase('/admin')}>{en?'Admin':'发布后台'} <span aria-hidden='true'>↗</span></a></div>
+</div>
+<style>
+  .site-information{width:100%;max-width:64rem;margin:0 auto;min-width:0}
+  .site-info-section{display:grid;grid-template-columns:minmax(0,10rem) minmax(0,1fr);gap:2rem;border-top:1px solid hsl(var(--border));padding:1.75rem 0 2rem}
+  .site-info-label h2{font-size:1.05rem;font-weight:600;line-height:1.65;letter-spacing:.015em;margin:0}
+  .site-info-body{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.75rem}
+  .site-information p{margin:0}
+  .site-owner{font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.5}
+  .site-reserved{font-size:.8rem;color:hsl(var(--muted-foreground));line-height:1.5;margin-top:-.45rem!important}
+  .site-info-description{color:hsl(var(--muted-foreground));font-size:.95rem;line-height:1.8}
+  .site-info-link{display:inline-flex;gap:.6rem;align-items:center;line-height:1.65;font-size:.875rem;color:hsl(var(--foreground));text-decoration:none;transition:color .18s}
+  .site-info-link:hover,.site-info-link:focus-visible,.site-credit-row:hover .site-credit-name,.site-credit-row:focus-visible .site-credit-name{color:hsl(var(--primary))}
+  .site-privacy{display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;width:100%;padding-top:.65rem}
+  .site-privacy h3{margin:0;font-size:.95rem;font-weight:600;line-height:1.6}
+  .site-stack{width:100%;margin:.25rem 0 0;border-top:1px solid hsl(var(--border))}
+  .site-stack-row{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr);align-items:baseline;gap:1rem;padding:.85rem 0;border-bottom:1px solid hsl(var(--border));font-size:.875rem}
+  .site-stack-row dt{color:hsl(var(--muted-foreground));line-height:1.6}
+  .site-stack-row dd{margin:0;font-weight:500;line-height:1.6;overflow-wrap:anywhere}
+  .site-credits{width:100%;margin-top:.25rem;border-top:1px solid hsl(var(--border))}
+  .site-credit-row{display:grid;grid-template-columns:minmax(0,1fr) auto 1rem;gap:1rem;align-items:center;padding:.85rem 0;border-bottom:1px solid hsl(var(--border));text-decoration:none;color:hsl(var(--foreground))}
+  .site-credit-name{font-size:.95rem;font-weight:600;min-width:0;display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;transition:color .18s}
+  .site-credit-role{color:hsl(var(--muted-foreground));font-weight:400;font-size:.8rem}
+  .site-credit-license,.site-credit-arrow{font-size:.8rem;color:hsl(var(--muted-foreground))}
+  .site-credit-arrow{text-align:right}
+  .site-info-visits{border-top:1px solid hsl(var(--border));padding:1.75rem 0 2rem;min-width:0}
+  .site-info-visits :global(.visit-calendar){margin:0;min-width:0}
+  .site-info-visits :global(.visit-calendar h2){font-size:1.05rem;font-weight:600;margin-bottom:1.25rem}
+  .site-info-visits :global(.visit-scroll){max-width:100%}
+  .site-info-admin{display:flex;justify-content:flex-end;border-top:1px solid hsl(var(--border));padding-top:1rem}
+  .site-info-admin .site-info-link{color:hsl(var(--muted-foreground));font-size:.8rem}
+  @media(max-width:767px){.site-info-section{grid-template-columns:minmax(0,1fr);gap:.85rem;padding:1.4rem 0 1.6rem}.site-info-visits{padding:1.4rem 0 1.6rem}.site-credit-row{gap:.65rem}.site-credit-name{gap:.25rem .65rem}.site-credit-role{font-size:.75rem}}
+  @media(max-width:390px){.site-stack-row{grid-template-columns:minmax(0,6.5rem) minmax(0,1fr);gap:.65rem}.site-credit-name{flex-direction:column;align-items:flex-start;gap:.15rem}}
+</style>

@@ -1,0 +1,44 @@
+.photo-brand-account{display:flex;align-items:center;gap:16px;min-width:0}.photo-header-identity{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.75);font-size:12px;letter-spacing:.06em;max-width:180px}.photo-header-identity.hidden{display:none}.photo-header-identity #loginIndicator{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.photo-header-identity .roy-account-avatar{width:28px;height:28px;background-color:rgba(255,255,255,.14);color:white;font-size:11px}.photo-social-link svg{flex:none}#photoGrid{display:flex!important;gap:0!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#c5beb4 transparent;align-items:flex-start;touch-action:pan-x pan-y;cursor:grab}#photoGrid.photo-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}#photoGrid .gallery-page{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;flex:0 0 100%;min-width:0;box-sizing:border-box;padding:12px 5px 30px;scroll-snap-align:start;scroll-snap-stop:always}#photoGrid .gallery-card{min-width:0;animation:none}#photoGrid .gallery-card img{aspect-ratio:3/2;object-fit:cover}#photoGrid .gallery-card img{user-select:none;-webkit-user-drag:none}.lightbox-page-control{z-index:10;opacity:1;transition:opacity .25s,background-color .2s}#lightbox.photo-controls-hidden .lightbox-page-control{opacity:0;pointer-events:none}#lightbox .lightbox-page-control:focus-visible{opacity:1;pointer-events:auto;outline:2px solid white;outline-offset:3px}.message-card{scroll-margin-top:155px}.pagination-row{flex-wrap:wrap}
+@media(min-width:768px) and (max-width:1023px){#photoGrid .gallery-page{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}}
+@media(max-width:767px){#gallery-section{padding-top:1.5rem;padding-bottom:1.5rem}#gallery-section .text-center.space-y-3{margin-bottom:1rem}#photoGrid .gallery-page{grid-template-columns:minmax(0,1fr);gap:1rem;padding:8px 4px 18px}#photoGrid .gallery-card{padding:10px 12px 12px}#photoGrid .gallery-card img{width:100%;height:clamp(120px,calc((100svh - 460px)/2),260px);aspect-ratio:auto}#photoGrid .gallery-card .mt-4{margin-top:10px}.gallery-pagination{margin-top:10px;padding-top:12px}.photo-header-identity{max-width:170px}.photo-social-links{gap:12px}.message-card{scroll-margin-top:145px}}
+@media(prefers-reduced-motion:reduce){.lightbox-page-control{transition:none}#photoGrid{scroll-behavior:auto}}
+.photo-social-links{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:480px;gap:14px}.photo-social-link{aspect-ratio:1;flex-direction:column;padding:14px 6px;gap:12px;letter-spacing:.05em}.photo-social-link svg{width:23px;height:23px}@media(max-width:767px){.photo-social-links{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px;max-width:360px}.photo-social-link{font-size:11px;gap:10px}}
+.gallery-pagination{display:flex;align-items:center;justify-content:center;gap:22px;padding:12px 0 2px;margin-top:0;border:0}.gallery-pagination button{width:32px;height:32px;display:grid;place-items:center;font-size:22px;line-height:1;color:inherit;border:1px solid #c5beb4;border-radius:2px;transition:opacity .2s,background .2s}.gallery-pagination button:disabled{opacity:.25;cursor:default}.gallery-pagination button:not(:disabled):hover{background:#8c82731a}.gallery-page-indicator{display:inline-flex;gap:10px;align-items:baseline;font-size:11px;letter-spacing:.12em;font-variant-numeric:tabular-nums}.gallery-page-indicator strong{font-size:13px;font-weight:500}.gallery-page-indicator>span{opacity:.5}@media(max-width:767px){#gallery-section{padding-top:16px;padding-bottom:16px}#filterBar{margin-bottom:16px}#photoGrid .gallery-card img{height:clamp(110px,calc((100svh - 540px)/2),240px)}.message-card{scroll-margin-top:145px}}
+/* Gallery thumbnails keep a consistent 4:3 frame on every screen. */
+#photoGrid .gallery-card img{aspect-ratio:4/3;height:auto!important;object-fit:cover}
+
+/* Flat album cards avoid shadows being clipped into dark bands at carousel edges. */
+#photoGrid .gallery-card,#photoGrid .gallery-card:hover{box-shadow:none!important}
+
+/* Guestbook: compact paper notes, with a single quiet divider for the actions. */
+#messageBoard{gap:16px;padding-top:16px;align-items:stretch}
+#messageBoard .photo-message-card{--note-paper:#fffdf9;--note-ink:#2c2a27;--note-muted:#8c8273;--note-line:#e2dcd0;display:flex;flex-direction:column;min-width:0;padding:20px;background:var(--note-paper);color:var(--note-ink);border:1px solid var(--note-line);border-radius:4px;box-shadow:none;position:relative;transition:border-color .2s}
+#messageBoard .photo-message-card[data-paper=vintage]{--note-paper:#faf0dc;--note-ink:#3d3326;--note-muted:#8b7558;--note-line:#d8cbb5}
+#messageBoard .photo-message-card[data-paper=cyanotype]{--note-paper:#e8edf2;--note-ink:#1c2e42;--note-muted:#4b6a8a;--note-line:#c5d0db}
+#messageBoard .photo-message-card:hover{border-color:color-mix(in srgb,var(--note-muted) 65%,var(--note-line));transform:none;box-shadow:none}
+#messageBoard .photo-message-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
+#messageBoard .photo-message-author{display:flex;align-items:center;gap:9px;min-width:0;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+#messageBoard .photo-message-name{font-size:14px;font-weight:600;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}
+#messageBoard [data-photo-avatar]{display:flex;flex:none}
+#messageBoard .roy-photo-avatar{width:30px;height:30px;font-size:12px;margin:0;--roy-avatar-bg:color-mix(in srgb,var(--note-muted) 9%,transparent);--roy-avatar-fg:var(--note-muted)}
+#messageBoard .photo-message-date{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;flex:none;max-width:50%;font-size:11px;line-height:1.5;color:var(--note-muted);font-variant-numeric:tabular-nums;letter-spacing:0}
+#messageBoard .photo-message-date i{font-size:10px}
+#messageBoard .photo-message-time{opacity:.8}
+#messageBoard .photo-message-body{font-size:15px;line-height:1.8;font-weight:400;letter-spacing:.01em;overflow-wrap:anywhere;white-space:pre-wrap;margin:16px 0 18px;min-height:0;max-height:220px;overflow:hidden;cursor:pointer}
+#messageBoard .photo-message-body>:first-child{margin-top:0}
+#messageBoard .photo-message-body>:last-child{margin-bottom:0}
+#messageBoard .photo-message-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:auto;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--note-muted) 14%,transparent);color:var(--note-muted);font-size:11px;line-height:1.5;letter-spacing:0}
+#messageBoard .photo-message-actions{display:flex;align-items:center;gap:8px;flex:none}
+#messageBoard .photo-message-actions button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:32px;min-height:32px;padding:4px;border:0;border-radius:3px;background:none;color:inherit;font-size:11px;line-height:1;cursor:pointer;font-variant-numeric:tabular-nums}
+#messageBoard .photo-message-actions i{font-size:13px}
+#messageBoard .photo-message-actions button:hover{background:color-mix(in srgb,var(--note-muted) 8%,transparent);color:var(--note-ink)}
+#messageBoard .photo-message-actions .is-liked{color:#a64b47}
+#messageBoard .photo-message-place{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0;text-align:right;overflow-wrap:anywhere;flex:1}
+#messageBoard .photo-message-place svg{flex:none}
+#modalMainCard>div:first-child{gap:16px;flex-wrap:wrap}
+#modalMainCard .photo-message-metadata{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;font-size:11px;line-height:1.7}
+#modalMainCard .photo-message-metadata svg{flex:none}
+#messageBoard button:focus-visible{outline:2px solid var(--note-muted);outline-offset:4px}
+#messageBoard .photo-message-developing{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--note-paper) 90%,transparent);border-radius:inherit;font-size:12px;color:var(--note-muted);backdrop-filter:blur(4px)}
+@media(max-width:767px){#messageBoard{gap:12px;padding-top:12px}#messageBoard .photo-message-card{padding:16px}#messageBoard .photo-message-body{margin:14px 0 16px;font-size:15px}#messageBoard .photo-message-date{max-width:45%;gap:3px 6px}#messageBoard .photo-message-actions button{min-width:36px;min-height:36px}#messageBoard .photo-message-place{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#messageBoard .photo-message-card{animation:none!important;transition:none}}

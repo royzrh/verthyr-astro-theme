@@ -1,0 +1,31 @@
+---
+import '@/assets/styles/header-account.css'
+const en = Astro.currentLocale === 'en'
+---
+<roy-header-account data-en={en ? 'true' : 'false'}>
+  <button type='button' id='header-account-button' aria-label={en ? 'Sign in' : '登录'} aria-haspopup='dialog' aria-controls='header-account-dialog' aria-expanded='false'>
+    <span data-header-avatar aria-hidden='true'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='9.5'/><circle cx='12' cy='9' r='3'/><path d='M5.5 19a6.5 6.5 0 0 1 13 0'/></svg></span>
+  </button>
+  <dialog id='header-account-dialog' class='header-account-dialog' aria-labelledby='header-account-title'>
+    <div class='header-account-panel'>
+      <header class='header-account-heading'>
+        <h2 id='header-account-title'>{en ? 'Account' : '账号'}</h2>
+        <button type='button' data-account-close aria-label={en ? 'Close account' : '关闭账号窗口'}>
+          <svg width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'>
+            <path d='M4 4l8 8M12 4l-8 8' />
+          </svg>
+        </button>
+      </header>
+      <p data-account-status role='status' hidden></p>
+      <div data-account-login></div>
+      <section data-account-user hidden>
+        <p class='header-account-name' data-account-name></p>
+        <p class='header-account-email' data-account-email></p>
+        <div data-newsletter-settings></div>
+        <div data-account-settings></div>
+        <button type='button' class='header-account-logout' data-account-logout>{en ? 'Sign out' : '退出登录'}</button>
+      </section>
+    </div>
+  </dialog>
+</roy-header-account>
+<script>import '@/libs/header-account'</script>

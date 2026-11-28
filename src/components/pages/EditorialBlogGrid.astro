@@ -8,7 +8,7 @@ import { sameCategoryRelated } from '@/utils/related-posts'
 
 interface Props { posts: CollectionEntry<'blog'>[] }
 const { posts } = Astro.props
-const allPosts = await getBlogCollection(Astro.currentLocale === 'en')
+const allPosts = await getBlogCollection()
 const en = Astro.currentLocale === 'en'
 const locale = en ? 'en' : 'zh-CN'
 const dateFormat = new Intl.DateTimeFormat(locale, {year:'numeric',month:'short',day:'numeric',timeZone:'Asia/Shanghai'})
@@ -121,7 +121,7 @@ const rows=Array.from({length:Math.ceil(posts.length/2)},(_,i)=>{
             <time datetime={data.publishDate.toISOString()}>{dateFormat.format(data.publishDate)}</time>
           </header>
           <a class="editorial-blog-link" href={href} data-astro-prefetch>
-            {hero && <div class="editorial-blog-cover">{typeof hero.src==='string'?<img src={withBase(hero.src)} width={hero.width||1200} height={hero.height||630} alt={hero.alt||data.title} loading={i===0?'eager':'lazy'}/>:<Image src={hero.src} width={hero.width||1200} height={hero.height||630} alt={hero.alt||data.title} loading={i===0?'eager':'lazy'}/>}</div>}
+            {hero && <div class="editorial-blog-cover"><Image {...(typeof hero.src==='string'?{src:withBase(hero.src),width:hero.width||1200,height:hero.height||630}:{src:hero.src,width:hero.width||1200,height:hero.height||630})} alt={hero.alt||data.title} loading={i===0?'eager':'lazy'} /></div>}
             <h2>{data.title}</h2>
             {data.description && <p>{data.description}</p>}
           </a>

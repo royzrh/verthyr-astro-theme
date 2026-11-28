@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import MobileToc from '@/components/pages/MobileToc.astro'
+import BackToTop from '@/components/pages/BackToTop.astro'
+import { getBlogCollection } from '@/server'
+import album from '../../data/photography.json'
+import template from './album-body.html?raw'
+import {renderAlbum} from './render-album.mjs'
+const en=Astro.currentLocale==='en'
+const prefix=en?'/en':''
+const posts=await getBlogCollection()
+const links=Object.fromEntries(album.destinations.flatMap(d=>{
+ const post=posts.find(p=>p.data.albumDestination===d.id&&!p.data.draft&&p.data.publishDate.getTime()<=Date.now())
+ return post?[[d.id,prefix+'/photography/destinations/'+d.id]]:[]
+}))
+const headings=[
+ {depth:2,slug:'gallery-section',text:en?'Gallery':'底片册'},
+ {depth:2,slug:'destinations-section',text:en?'Journeys':'目的地'},
+ {depth:2,slug:'guestbook-section',text:en?'Guestbook':'留言'},
+ {depth:2,slug:'about-section',text:en?'About':'关于'}
+]
+const legacyHtml=renderAlbum(template,album).replace('<script src="/shared/photo-guestbook-ui.js"></script>',import.meta.env.PUBLIC_ENABLE_PHOTO_GUESTBOOK==='true'?'<script src="/shared/photo-guestbook-ui.js"></script>':'<script>window.HANDS_DEMO_GUESTBOOK=true;</script><script src="/shared/photo-guestbook-ui.js"></script>')
+const journalJSON=JSON.stringify(links).replace(/</g,'\\u003c')
+---
+<BaseLayout immersivePhotography meta={{title:en?'Photography':'相册'}}>
+  <link rel="stylesheet" href="/shared/merged-photography.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <main id="photography-content" class="photo-legacy">
+    <script id="photo-journal-links" type="application/json" set:html={journalJSON} />
+    <Fragment set:html={legacyHtml}/>
+  </main>
+  <BackToTop header="normalHero" content="photography-content" />
+  <MobileToc {headings} />
+</BaseLayout>
+<script>
+  const shell=document.querySelector<HTMLElement>('.photography-shell')
+  const cover=document.querySelector<HTMLElement>('#normalHero .photo-cover')
+  if(shell&&cover){
+    const header=shell.querySelector('#photo-site-header')!
+    let frame=0
+    const update=()=>{frame=0;shell.classList.toggle('photo-cover-active',cover.getBoundingClientRect().bottom>header.getBoundingClientRect().height+40)}
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)}
+    window.addEventListener('scroll',schedule,{passive:true})
+    window.addEventListener('resize',schedule,{passive:true})
+    new ResizeObserver(schedule).observe(cover)
+    update()
+  }
+</script>

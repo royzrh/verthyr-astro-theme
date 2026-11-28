@@ -1,0 +1,434 @@
+---
+import config from '@/site-config'
+import { Icon } from '@/components/user'
+import LanguageSwitch from '@/components/user/LanguageSwitch.astro'
+import HeaderAccount from './HeaderAccount.astro'
+import {menuNames,blogCategories,isBlogMenu} from './navigation'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+const en=Astro.currentLocale==='en'
+const categories=blogCategories.map(c=>({slug:c.slug,name:en?c.en:c.zh}))
+
+// 处理 trailingSlash: 'never' 配置的辅助函数
+function getLocalizedUrl(locale: string | undefined, path: string) {
+  let url = getRelativeLocaleUrl(locale || 'zh', path)
+  // 移除尾部斜杠（除了根路径 /）
+  if (url !== '/' && url.endsWith('/')) {
+    url = url.slice(0, -1)
+  }
+  return url
+}
+---
+
+<header-component
+  class='group sticky top-4 z-30 mb-12 flex items-center justify-between rounded-xl border border-transparent max-sm:py-1 sm:rounded-2xl'
+>
+  <div class='main-nav-glass' aria-hidden='true'></div>
+  <a
+    class='z-30 text-xl font-semibold'
+    href={getLocalizedUrl(Astro.currentLocale, '/')}
+    aria-label={en ? config.author+', home' : config.author+'，返回首页'}>Lin Chen</a
+  >
+
+  <div class='flex items-center gap-x-2'>
+    {/* Menu links */}
+    <div
+      id='headerExpandConetent'
+      class='end-0 start-0 top-12 grid max-lg:absolute lg:grid-rows-1'
+    >
+      <div class='flex flex-col items-center justify-center lg:flex-row'>
+        {
+          (config.header?.menu || []).map((item: any) => {
+            if (isBlogMenu(item) && categories.length > 0) {
+              return (
+                <details class='menu-item-with-dropdown relative w-full lg:w-fit'>
+                  <summary
+                    class='blog-menu-link flex w-full flex-none items-center justify-end py-2 font-medium transition-none hover:text-primary lg:px-3 lg:justify-center'
+                    aria-label={en ? menuNames[item.title] || item.title : item.title}
+                    aria-expanded='false'
+                  >
+                    {en ? menuNames[item.title] || item.title : item.title}
+                    <Icon name='chevron-down' class='chevron-icon ml-1 size-4 transition-transform' />
+                  </summary>
+                  {/* Dropdown menu */}
+                  <div class='dropdown-menu absolute right-0 top-full mt-0 w-48 rounded-xl lg:left-0 lg:right-auto' style='z-index: 9999;'>
+                    <div class='py-1'>
+                      {categories.map((category) => (
+                        <a
+                          href={getLocalizedUrl(Astro.currentLocale, `/blog/${category.slug}`)}
+                          class:list={['category-link block px-4 py-2 text-sm transition-colors hover:bg-background/60 hover:text-primary dark:hover:bg-muted/60', { 'category-all': category.slug === 'all' }]}
+                        >
+                          {category.name}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </details>
+              )
+            }
+
+            return (
+              <a
+                href={getLocalizedUrl(Astro.currentLocale, item.link)}
+                class='w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary lg:w-fit lg:px-3'
+                aria-label={en ? menuNames[item.title] || item.title : item.title}
+              >
+                {en ? menuNames[item.title] || item.title : item.title}
+              </a>
+            )
+          })
+        }
+
+        <div class='flex w-full grow flex-row justify-end gap-x-3 lg:w-fit lg:gap-x-5'>
+          <a class='px-1 py-2 transition-none lg:px-2' href={getLocalizedUrl(Astro.currentLocale, '/search')} title={en?'Search':'站内搜索'}>
+            <span class='sr-only'>{en?'Search':'站内搜索'}</span>
+            <Icon name='search' class='size-5' />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- buttons -->
+    <div class='header-controls z-30 flex gap-x-4'>
+      <LanguageSwitch />
+      <HeaderAccount /><button id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
+      <button
+        id='toggleMenu' aria-expanded='false' aria-controls='headerExpandConetent'
+        class='rounded-md border p-1.5 transition-colors hover:bg-border lg:hidden lg:group-[.not-top]:rounded-xl'
+      >
+        <span class='sr-only'>{en?'Menu':'展开导航'}</span>
+        <svg class='menu-toggle-icon size-5' viewBox='0 0 20 20' fill='none' aria-hidden='true'>
+          <g class='menu-stroke-shift menu-shift-top'><path class='menu-stroke menu-stroke-top' d='M3 7h14' /></g>
+          <g class='menu-stroke-shift menu-shift-bottom'><path class='menu-stroke menu-stroke-bottom' d='M3 13h14' /></g>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header-component>
+<div class='ios-nav-glass' aria-hidden='true'></div>
+<div class='header-menu-curtain' aria-hidden='true'></div>
+<div class='header-menu-surface' aria-hidden='true'></div>
+
+<script>
+  class Header extends HTMLElement {
+    private menuResizeObserver?: ResizeObserver
+    private scrollListener?: AbortController
+    private scrollFrame = 0
+
+    disconnectedCallback() {
+      this.menuResizeObserver?.disconnect()
+      this.scrollListener?.abort()
+      cancelAnimationFrame(this.scrollFrame)
+      this.scrollFrame = 0
+    }
+    constructor() {
+      super()
+    }
+
+    connectedCallback() {
+      const mobileMenu = window.matchMedia('(max-width: 1023px)')
+      const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      const iosGlass = this.parentElement?.querySelector<HTMLElement>('.ios-nav-glass')
+      if (ios) this.classList.add('ios-nav')
+      const safari = /AppleWebKit/i.test(navigator.userAgent) && /Safari\//i.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|DuckDuckGo|GSA/i.test(navigator.userAgent)
+      if (safari) {
+        document.documentElement.classList.add('safari-rendering')
+        // Release the full-height homepage entrance layers after animation.
+        const releaseHomeLayers = () => {
+          for (const el of document.querySelectorAll<HTMLElement>('.home-layout > .animate')) {
+            const release = () => el.classList.remove('animate')
+            el.addEventListener('animationend', release, { once: true, signal: this.scrollListener?.signal })
+            window.setTimeout(release, 650)
+          }
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', releaseHomeLayers, { once: true })
+        else releaseHomeLayers()
+      }
+      const syncNavWidth = () => {
+        this.style.setProperty('--main-nav-width', document.documentElement.clientWidth + 'px')
+        if (ios && mobileMenu.matches) iosGlass?.style.setProperty('--ios-glass-height', (this.offsetHeight + 34) + 'px')
+      }
+      syncNavWidth()
+
+      let previousScrollY = Math.max(0, window.scrollY)
+      let scrollAnchor = previousScrollY
+      this.classList.toggle('not-top', previousScrollY > 20)
+      this.scrollListener = new AbortController()
+      const entranceSignal = this.scrollListener.signal
+      // Start the entrance after a painted frame, including on mobile Safari.
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const enter = () => {
+        if (document.hidden || reducedMotion.matches || entranceSignal.aborted) return
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (!entranceSignal.aborted && !document.hidden) this.classList.add('nav-enter')
+        }))
+      }
+      enter()
+      document.addEventListener('visibilitychange', () => {
+        if (!this.classList.contains('nav-enter')) enter()
+      }, { signal: entranceSignal })
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) {
+          this.classList.remove('nav-enter')
+          enter()
+        }
+      }, { signal: entranceSignal })
+
+      window.addEventListener('resize', syncNavWidth, { passive: true, signal: this.scrollListener.signal })
+      const updateScroll = () => {
+        this.scrollFrame = 0
+        const scrollY = Math.max(0, window.scrollY)
+        this.classList.toggle('not-top', scrollY > 20)
+        let show = this.dataset.show !== 'false'
+        if (mobileMenu.matches) {
+          // Duplicate scroll events during iOS bounce must not reverse visibility.
+          if (scrollY < 600) show = true
+          else if (!ios || scrollY !== previousScrollY) show = scrollY < previousScrollY
+          scrollAnchor = scrollY
+        } else if (scrollY < 600) {
+          show = true
+          scrollAnchor = scrollY
+        } else {
+          // Compare against the furthest point in the current direction so
+          // small trackpad reversals don't restart the slide animation.
+          scrollAnchor = show ? Math.min(scrollAnchor, scrollY) : Math.max(scrollAnchor, scrollY)
+          if (Math.abs(scrollY - scrollAnchor) >= 12) {
+            show = !show
+            scrollAnchor = scrollY
+          }
+        }
+        const next = String(show)
+        if (this.dataset.show !== next) this.dataset.show = next
+        previousScrollY = scrollY
+      }
+      // Touch scrolling must not wait for a queued animation frame.
+      const handleScroll = () => {
+        if (mobileMenu.matches) {
+          if (this.scrollFrame) cancelAnimationFrame(this.scrollFrame)
+          updateScroll()
+        } else if (!this.scrollFrame) {
+          this.scrollFrame = requestAnimationFrame(updateScroll)
+        }
+      }
+      window.addEventListener('scroll', handleScroll, { passive: true, signal: this.scrollListener.signal })
+      // Safari may defer scroll events during an active touch gesture.
+      // Use the finger direction as a fallback, without blocking native scroll.
+      let touch: { x: number; y: number; lastY: number; scroll: number; max: number } | undefined
+      const touchOptions = { passive: true, signal: this.scrollListener.signal }
+      window.addEventListener('touchstart', event => {
+        touch = undefined
+        if (!mobileMenu.matches || event.touches.length !== 1 || this.classList.contains('expanded')) return
+        if (event.target instanceof Element && event.target.closest('header-component, dialog, input, textarea, select')) return
+        const finger = event.touches[0]
+        touch = { x: finger.clientX, y: finger.clientY, lastY: finger.clientY, scroll: Math.max(0, window.scrollY), max: Math.max(0, document.documentElement.scrollHeight - window.innerHeight) }
+      }, touchOptions)
+      window.addEventListener('touchmove', event => {
+        if (!mobileMenu.matches || !touch || event.touches.length !== 1) return
+        const finger = event.touches[0]
+        const dy = touch.lastY - finger.clientY
+        const distance = touch.y - finger.clientY
+        if (Math.abs(distance) < 5 || Math.abs(distance) < Math.abs(finger.clientX - touch.x) || Math.abs(dy) < 2) return
+        touch.lastY = finger.clientY
+        if (Math.max(0, window.scrollY) !== previousScrollY) {
+          handleScroll()
+          return
+        }
+        const estimatedScroll = Math.min(touch.max, Math.max(0, touch.scroll + distance))
+        this.classList.toggle('not-top', estimatedScroll > 20)
+        const next = String(estimatedScroll < 600 || dy < 0)
+        if (this.dataset.show !== next) this.dataset.show = next
+      }, touchOptions)
+      window.addEventListener('touchend', () => { touch = undefined }, touchOptions)
+      window.addEventListener('touchcancel', () => { touch = undefined }, touchOptions)
+
+      const blogMenu = this.querySelector<HTMLDetailsElement>('.menu-item-with-dropdown')
+      let blogAnimation: Animation | undefined
+      let blogTextAnimations: Animation[] = []
+      let blogLayoutAnimating = false
+      let blogExpanded = false
+      const setBlogOpen = (open: boolean) => {
+        if (!blogMenu || open === blogExpanded) return
+        blogExpanded = open
+
+        const before = blogMenu.getBoundingClientRect().height
+        blogAnimation?.cancel()
+        blogTextAnimations.forEach(animation => animation.cancel())
+        blogLayoutAnimating = false
+        const summary = blogMenu.querySelector('summary')!
+        const panel = blogMenu.querySelector<HTMLElement>('.dropdown-menu')!
+        const mobile = window.matchMedia('(max-width: 1023px)').matches
+        blogMenu.open = true
+        blogMenu.toggleAttribute('data-closing', !open)
+        summary.setAttribute('aria-expanded', String(open))
+        const finish = () => {
+          blogMenu.open = open
+          blogMenu.removeAttribute('data-closing')
+          blogMenu.style.overflow = ''
+          blogLayoutAnimating = false
+          syncMenuSurface()
+        }
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {finish(); return}
+        const naturalHeight = blogMenu.getBoundingClientRect().height
+        const targetHeight = open ? naturalHeight : summary.getBoundingClientRect().height
+        if (mobile) {
+          // Set the final background height once; following each layout frame makes it lag behind the links.
+          const surfaceBottom = menuPanel.getBoundingClientRect().bottom + 16 - naturalHeight + targetHeight
+          menuSurface.style.setProperty('--menu-surface-height', `${Math.ceil(surfaceBottom)}px`)
+          blogLayoutAnimating = true
+          blogMenu.style.overflow = 'hidden'
+          blogTextAnimations = Array.from(panel.querySelectorAll<HTMLElement>('.category-link')).map((link, index) =>
+            link.animate([
+              {opacity: open ? 0 : 1, transform: open ? 'translateY(-4px)' : 'translateY(0)'},
+              {opacity: open ? 1 : 0, transform: open ? 'translateY(0)' : 'translateY(-4px)'}
+            ], {duration: open ? 200 : 120, delay: open ? 420 + index * 20 : 0, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'both'})
+          )
+        }
+        const frames = mobile
+          ? [{height: `${before}px`, opacity: 1}, {height: `${targetHeight}px`, opacity: 1}]
+          : [{opacity: open ? 0 : 1, transform: open ? 'translateY(-5px)' : 'translateY(0)'}, {opacity: open ? 1 : 0, transform: open ? 'translateY(0)' : 'translateY(-5px)'}]
+        const animation = (mobile ? blogMenu : panel).animate(frames, {duration: mobile ? 420 : (open ? 320 : 240), easing: 'cubic-bezier(.4,0,.6,1)'})
+        blogAnimation = animation
+        animation.finished.then(() => {if (blogAnimation === animation) {finish(); blogAnimation = undefined}}).catch(() => {})
+      }
+      // Desktop mouse hover opens the same accessible, animated disclosure.
+      // Keep the trigger and dropdown in one hover region; touch stays click-only.
+      let blogCloseTimer: ReturnType<typeof setTimeout> | undefined
+      const clearBlogClose = () => { clearTimeout(blogCloseTimer); blogCloseTimer = undefined }
+      const hoverOptions = { signal: entranceSignal }
+      blogMenu?.addEventListener('pointerenter', event => {
+        if (mobileMenu.matches || event.pointerType !== 'mouse') return
+        clearBlogClose()
+        setBlogOpen(true)
+      }, hoverOptions)
+      blogMenu?.addEventListener('pointerleave', event => {
+        if (mobileMenu.matches || event.pointerType !== 'mouse') return
+        clearBlogClose()
+        blogCloseTimer = setTimeout(() => {
+          if (blogMenu.querySelector('.dropdown-menu')?.contains(document.activeElement)) return
+          setBlogOpen(false)
+        }, 140)
+      }, hoverOptions)
+      blogMenu?.addEventListener('focusout', event => {
+        if (!mobileMenu.matches && !blogMenu.matches(':hover') && !blogMenu.contains(event.relatedTarget as Node | null)) {
+          clearBlogClose()
+          setBlogOpen(false)
+        }
+      }, hoverOptions)
+      mobileMenu.addEventListener('change', clearBlogClose, hoverOptions)
+      entranceSignal.addEventListener('abort', clearBlogClose, { once: true })
+      blogMenu?.querySelector('summary')?.addEventListener('click', event => {
+        event.preventDefault()
+        clearBlogClose()
+        setBlogOpen(!blogExpanded)
+      }, hoverOptions)
+      const menuButton = this.querySelector<HTMLButtonElement>('#toggleMenu')!
+      const menuPanel = this.querySelector<HTMLElement>('#headerExpandConetent')!
+      const menuSurface = this.parentElement!.querySelector<HTMLElement>('.header-menu-surface')!
+      const menuCurtain = this.parentElement!.querySelector<HTMLElement>('.header-menu-curtain')!
+      const syncMenuSurface = () => {
+        if (!mobileMenu.matches || blogLayoutAnimating) return
+        menuSurface.style.setProperty('--menu-surface-height', `${Math.ceil(menuPanel.getBoundingClientRect().bottom + 16)}px`)
+      }
+      this.menuResizeObserver = new ResizeObserver(() => {
+        syncMenuSurface()
+        if (ios) syncNavWidth()
+      })
+      this.menuResizeObserver.observe(menuPanel)
+      if (ios) this.menuResizeObserver.observe(this)
+      const setMenuOpen = (open: boolean) => {
+        syncMenuSurface()
+        const expanded = open && mobileMenu.matches
+        this.classList.toggle('expanded', expanded)
+        menuButton.setAttribute('aria-expanded', String(expanded))
+        menuButton.querySelector('.sr-only')!.textContent = expanded ? (document.documentElement.lang.startsWith('en') ? 'Close menu' : '收起导航') : (document.documentElement.lang.startsWith('en') ? 'Menu' : '展开导航')
+        menuPanel.inert = mobileMenu.matches && !expanded
+        if (!expanded) setBlogOpen(false)
+      }
+      menuCurtain.addEventListener('click', () => setMenuOpen(false))
+      setMenuOpen(false)
+      mobileMenu.addEventListener('change', () => setMenuOpen(false))
+      menuPanel.addEventListener('click', event => {
+        if (event.target instanceof Element && event.target.closest('a')) setMenuOpen(false)
+      })
+      document.addEventListener('click', event => {
+        if (event.target instanceof Node && !this.contains(event.target)) {
+          setBlogOpen(false)
+          setMenuOpen(false)
+        } else if (blogMenu && event.target instanceof Node && !blogMenu.contains(event.target)) {
+          setBlogOpen(false)
+        }
+      })
+      this.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return
+        if (blogMenu?.open) {
+          setBlogOpen(false)
+          blogMenu.querySelector('summary')?.focus()
+        } else {
+          setMenuOpen(false)
+          menuButton.focus()
+        }
+      })
+      // Menu
+      this.querySelector('#toggleMenu')?.addEventListener('click', () => {
+        setMenuOpen(!this.classList.contains('expanded'))
+      })
+    }
+  }
+
+  customElements.define('header-component', Header)
+</script>
+
+<style is:global>
+  header-component {
+    transition:
+      transform 0.3s,
+      border 0.15s,
+      background-color 0.15s,
+      backdrop-filter 0.15s;
+
+    &.not-top {
+      box-shadow:
+        rgb(255, 255, 255) 0px 0px 0px 0px,
+        rgba(24, 24, 27, 0.08) 0px 0px 0px 1px,
+        rgba(39, 39, 42, 0.08) 0px 10px 15px -3px,
+        rgba(39, 39, 42, 0.08) 0px 4px 6px -4px;
+    }
+    &[data-show='false']:not(.expanded) {
+      transform: translateY(-5rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    header-component {
+      will-change: transform;
+    }
+    header-component.not-top {
+      margin-inline: 0;
+    }
+  }
+
+
+  .header-menu-curtain, .header-menu-surface { display: none; }
+
+  /* Desktop hover and keyboard/touch activation share the same disclosure. */
+  .blog-menu-link {cursor:pointer;list-style:none;}
+  .blog-menu-link::-webkit-details-marker {display:none;}
+  .blog-menu-link:focus-visible {outline:2px solid hsl(var(--primary));outline-offset:4px;border-radius:.25rem;}
+  .menu-item-with-dropdown[open] .chevron-icon {transform:rotate(180deg);}
+  .menu-item-with-dropdown[data-closing] .chevron-icon {transform:rotate(0deg);}
+  .dropdown-menu {z-index:40;background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;}
+  .dark .dropdown-menu {background:#000;}
+  @media (min-width:1024px) {
+    .dropdown-menu .category-all {position:relative;margin-bottom:.25rem;padding-bottom:.75rem;}
+    .dropdown-menu .category-all::after {content:'';position:absolute;bottom:0;left:1rem;right:1rem;height:1px;background:hsl(var(--border));}
+  }
+  @media (max-width:1023px) {
+    .menu-item-with-dropdown > .dropdown-menu {position:static!important;width:100%!important;margin-top:0;border:0;border-radius:0;background:transparent!important;box-shadow:none;backdrop-filter:none;}
+    .dropdown-menu > div {display:flex;align-items:center;justify-content:space-between;gap:0;padding:.25rem .5rem .75rem;}
+    .dropdown-menu .category-all {margin-inline-end:.5rem;}
+    .dropdown-menu .category-link {text-align:center;padding:.5rem .25rem;border-radius:.5rem;color:hsl(var(--muted-foreground));}
+    .dropdown-menu .category-link:hover {color:hsl(var(--primary));background:hsl(var(--muted));}
+  }
+  @media (max-width:360px) {.dropdown-menu .category-link {padding-inline:0;} .dropdown-menu .category-all {margin-inline-end:.25rem;}}
+  @media (prefers-reduced-motion:reduce) {.chevron-icon {transition:none;}}
+</style>

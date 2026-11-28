@@ -1,0 +1,5 @@
+---
+import BlogList from '@/components/pages/BlogList.astro'
+export {getStaticPaths} from '@/libs/blog-list-paths'
+---
+<BlogList {...Astro.props} />

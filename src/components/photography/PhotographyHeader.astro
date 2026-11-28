@@ -1,0 +1,169 @@
+---
+import config from '@/site-config'
+import {getRelativeLocaleUrl} from 'astro:i18n'
+import {menuNames,blogCategories,isBlogMenu} from '@/components/basic/navigation'
+import HeaderAccount from '@/components/basic/HeaderAccount.astro'
+import LanguageSwitch from '@/components/user/LanguageSwitch.astro'
+import {Icon} from '@/components/user'
+interface Props {journal?:boolean}
+const {journal=false}=Astro.props
+const en=Astro.currentLocale==='en'
+const href=(path:string)=>getRelativeLocaleUrl(en?'en':'zh',path).replace(/\/$/,'')||'/'
+const menu=config.header?.menu||[]
+---
+<header id="photo-site-header" class:list={['photo-site-header',{'journal-header':journal}]} data-photo-navigation>
+  <div class="photo-nav-bar">
+    <a class="photo-brand" href={href('/')} aria-label={en?config.author+', home':config.author+'，返回首页'}>{config.author}</a>
+    <div class="photo-nav-controls">
+      <LanguageSwitch/>
+      <HeaderAccount/><button id="theme-toggle" type="button" aria-label="Switch color theme">◐</button>
+      <button type="button" id="photo-menu-toggle" class="photo-menu-toggle" aria-expanded="false" aria-controls="photo-menu-links" aria-label={en?'Open navigation':'打开导航'}>
+        <svg class="photo-menu-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><g class="photo-menu-shift photo-menu-shift-top"><path class="photo-menu-stroke photo-menu-stroke-top" d="M3 7h14"/></g><g class="photo-menu-shift photo-menu-shift-bottom"><path class="photo-menu-stroke photo-menu-stroke-bottom" d="M3 13h14"/></g></svg>
+      </button>
+    </div>
+  </div>
+  <nav id="photo-menu-links" aria-label={en?'Site navigation':'网站导航'} aria-hidden="true" inert>
+    <div class="photo-menu-list">
+      {menu.map((item,i)=>isBlogMenu(item)?(
+        <div class="photo-menu-entry photo-blog-menu" style={`--menu-order:${i}`}>
+          <button class="photo-menu-link photo-blog-toggle" type="button" aria-expanded="false" aria-controls="photo-blog-categories">{en?menuNames[item.title]||item.title:item.title}<Icon name="chevron-down" class="photo-blog-chevron"/></button>
+          <div id="photo-blog-categories" class="photo-blog-categories" aria-hidden="true" inert><div>{blogCategories.map(c=><a href={href('/blog/'+c.slug)}>{en?c.en:c.zh}</a>)}</div></div>
+        </div>
+      ):(
+        <a class="photo-menu-entry photo-menu-link" style={`--menu-order:${i}`} href={href(item.link)} aria-current={item.link==='/photography'?'page':undefined}>{en?menuNames[item.title]||item.title:item.title}</a>
+      ))}
+      <a class="photo-menu-entry photo-menu-link photo-search-link" style={`--menu-order:${menu.length}`} href={href('/search')}><Icon name="search" class="photo-search-icon"/><span>{en?'Search':'站内搜索'}</span></a>
+    </div>
+  </nav>
+</header>
+<div class="photo-nav-surface" aria-hidden="true"></div>
+<div class="photo-nav-curtain" aria-hidden="true"></div>
+<style is:global>
+  @font-face{font-family:'Outfit';src:url('/fonts/Outfit-Variable.ttf') format('truetype');font-weight:100 900;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF}
+  .site-shell:has(>#photo-site-header){--site-ui-font:"Outfit","ComicShannsMono","Satoshi",ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";--photo-nav-inset:clamp(24px,4.5vw,88px);--photo-menu-start:100px;--photo-menu-height:540px}
+  .site-shell>#photo-site-header{position:fixed;inset:0 0 auto;z-index:100;color:#fff;background:transparent;box-sizing:border-box;padding:28px var(--photo-nav-inset);transition:padding .3s;font-family:inherit}
+  .site-shell>#photo-site-header.journal-header{position:sticky;top:0;padding-block:12px}
+  .photography-shell:not(.photo-cover-active)>#photo-site-header{padding-block:12px}
+  #photo-site-header .photo-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:20px}
+  #photo-site-header .photo-brand{font-size:20px;line-height:44px;letter-spacing:-.04em;font-weight:600;color:#fff;text-decoration:none;transition:opacity .2s}
+  #photo-site-header .photo-brand:hover{opacity:.72}
+  #photo-site-header .photo-nav-controls{display:flex;align-items:center;gap:14px}
+  #photo-site-header .photo-nav-controls>#language-switch-btn{border:0;background:transparent;border-radius:0;color:inherit;padding:6px 8px}
+  #photo-site-header .photo-nav-controls #header-account-button{border-color:#ffffff38;color:#fff;background:transparent}
+  #photo-site-header .photo-nav-controls #header-account-button:hover{background:#ffffff18}
+  /* Signed-in avatar fills the entire circular control on every viewport. */
+  #photo-site-header #header-account-button{position:relative;flex:none}
+  #photo-site-header #header-account-button:has(.roy-account-avatar){border-color:transparent;padding:0;overflow:hidden}
+  #photo-site-header #header-account-button .roy-account-avatar{position:absolute;inset:-1px;width:auto;height:auto;border:0;border-radius:50%;background-size:cover;background-position:center;margin:0}
+  #photo-site-header .photo-menu-toggle{display:grid;place-items:center;width:44px;height:44px;color:#ffffffe6;cursor:pointer;border:0;background:transparent;padding:0}
+  #photo-site-header :is(.photo-brand,.photo-menu-toggle,.photo-menu-link):focus-visible{outline:1px solid white;outline-offset:5px}
+  #photo-site-header .photo-menu-icon{width:24px;height:24px;overflow:visible}
+  #photo-site-header .photo-menu-stroke{stroke:currentColor;stroke-width:1.6;stroke-linecap:round;transition:transform 120ms cubic-bezier(.4,0,.6,1)}
+  #photo-site-header .photo-menu-shift{transition:transform 120ms cubic-bezier(.4,0,.6,1) 120ms}
+  #photo-site-header .photo-menu-stroke-top{transform-origin:10px 7px}
+  #photo-site-header .photo-menu-stroke-bottom{transform-origin:10px 13px}
+  .site-shell.photo-nav-open .photo-menu-shift-top{transform:translateY(3px)}
+  .site-shell.photo-nav-open .photo-menu-shift-bottom{transform:translateY(-3px)}
+  .site-shell.photo-nav-open .photo-menu-shift{transition-delay:0s}
+  .site-shell.photo-nav-open .photo-menu-stroke{transition-delay:120ms!important}
+  .site-shell.photo-nav-open .photo-menu-stroke-top{transform:rotate(45deg)}
+  .site-shell.photo-nav-open .photo-menu-stroke-bottom{transform:rotate(-45deg)}
+  #photo-menu-links{position:absolute;top:100%;left:var(--photo-nav-inset);right:var(--photo-nav-inset);padding:12px 0;max-height:calc(100dvh - var(--photo-menu-start) - 10px);box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;pointer-events:none;transition:visibility 0s linear 540ms;scrollbar-width:thin}
+  .site-shell.photo-nav-open #photo-menu-links{visibility:visible;pointer-events:auto;transition:visibility 0s}
+  #photo-site-header .photo-menu-entry{opacity:0;transform:translateY(-4px);transition:opacity 200ms cubic-bezier(.4,0,.6,1),transform 240ms cubic-bezier(.4,0,.6,1)}
+  .site-shell.photo-nav-open #photo-site-header .photo-menu-entry{opacity:1;transform:translateY(0);transition-delay:calc(420ms + var(--menu-order,0)*20ms)}
+  #photo-site-header .photo-menu-link{display:flex;align-items:center;justify-content:flex-end;gap:10px;width:100%;min-height:56px;padding:12px;text-align:right;font-size:clamp(22px,1.6vw,28px);font-weight:500;letter-spacing:.06em;color:#ffffffd9;text-decoration:none;background:none;border:0;cursor:pointer;line-height:1.25}
+  #photo-site-header .photo-menu-link:hover{color:#fff}
+  #photo-site-header .photo-blog-chevron,#photo-site-header .photo-search-icon{width:18px;height:18px;flex:none;transition:transform .24s}
+  #photo-site-header .photo-blog-toggle[aria-expanded=true] .photo-blog-chevron{transform:rotate(180deg)}
+  #photo-site-header .photo-blog-categories{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 420ms cubic-bezier(.4,0,.6,1),opacity 200ms ease}
+  #photo-site-header .photo-blog-categories[aria-hidden=false]{grid-template-rows:1fr;opacity:1}
+  #photo-site-header .photo-blog-categories>div{min-height:0;overflow:hidden;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px 22px;padding-inline:12px}
+  #photo-site-header .photo-blog-categories a{padding-block:10px;font-size:1.125rem;letter-spacing:.08em;color:#ffffffb8;white-space:nowrap}
+  #photo-site-header .photo-blog-categories a:hover{color:#fff}
+  .site-shell>.photo-nav-surface{position:fixed;inset:0 0 auto;height:var(--photo-menu-start);z-index:99;box-sizing:border-box;visibility:hidden;pointer-events:none;background:rgba(22,22,23,.72);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid transparent;transition:height 420ms cubic-bezier(.4,0,.6,1),background-color 280ms ease,border-color 120ms linear,visibility 0s linear 540ms}
+  .photography-shell:not(.photo-cover-active)>.photo-nav-surface,.destination-shell>.photo-nav-surface{visibility:visible;border-bottom-color:#ffffff17;transition-delay:120ms,0s,420ms,0s}
+  .destination-shell>.photo-nav-surface{background:rgba(8,8,8,.95)}
+  .site-shell:not(.photo-nav-open):not(.photo-nav-closing)>.photo-nav-surface{transition:background-color 280ms ease,border-color 120ms linear,visibility 0s}
+  /* The cover has no collapsed glass bar: its menu grows from, and retracts to, y=0. */
+  .photography-shell.photo-cover-active:not(.photo-nav-open)>.photo-nav-surface{height:0;border-bottom:0;background:rgba(22,22,23,.86)}
+  .photography-shell.photo-cover-active.photo-nav-closing>.photo-nav-surface{transition:height 420ms cubic-bezier(.4,0,.6,1),visibility 0s linear 420ms}
+  .site-shell.photo-nav-open>.photo-nav-surface{visibility:visible;height:var(--photo-menu-height);background:rgba(22,22,23,.86);border-bottom-color:#ffffff18;transition-delay:0s}
+  /* During the blog disclosure, its own layout is the animation clock.
+     Track the actual menu edge rather than animating that moving target twice. */
+  .site-shell.photo-nav-open.photo-nav-submenu-motion>.photo-nav-surface{transition-property:background-color,border-color,visibility;transition-duration:280ms,120ms,0s;transition-delay:0s}
+  .site-shell>.photo-nav-curtain{position:fixed;inset:0;z-index:98;background:#0000000f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 320ms cubic-bezier(.4,0,.6,1) 80ms,visibility 0s linear 540ms}
+  .site-shell.photo-nav-open>.photo-nav-curtain{opacity:1;visibility:visible;pointer-events:auto;transition-delay:80ms,0s}
+  .site-shell.photo-nav-open>:is(.mobile-toc-dock,#to-top-btn){visibility:hidden;pointer-events:none}
+  @media(max-width:767px){.site-shell:has(>#photo-site-header){--photo-nav-inset:22px}.site-shell>#photo-site-header{padding-block:18px}#photo-site-header .photo-brand{font-size:20px}#photo-site-header .photo-nav-controls{gap:8px}#photo-site-header .photo-menu-link{font-size:22px;min-height:54px}}
+  @media(max-width:480px){#photo-site-header .photo-nav-bar{gap:8px}#photo-site-header .photo-brand{white-space:nowrap;flex:none}#photo-site-header .photo-nav-controls{gap:8px;flex:none}#photo-site-header .photo-blog-categories>div{gap:4px 16px}}
+  @media(max-width:359px){.site-shell:has(>#photo-site-header){--photo-nav-inset:16px}#photo-site-header .photo-nav-controls{gap:4px}#photo-site-header .photo-blog-categories>div{gap:6px 12px}}
+  @media(prefers-reduced-motion:reduce){#photo-site-header,#photo-site-header *,.site-shell>.photo-nav-surface,.site-shell>.photo-nav-curtain{transition:none!important}}
+</style>
+<script>
+  const header=document.querySelector<HTMLElement>('[data-photo-navigation]')
+  if(header){
+    const shell=header.parentElement!
+    shell.style.setProperty('--site-ui-font',getComputedStyle(document.body).fontFamily)
+    const button=header.querySelector<HTMLButtonElement>('#photo-menu-toggle')!
+    const nav=header.querySelector<HTMLElement>('#photo-menu-links')!
+    const list=nav.querySelector<HTMLElement>('.photo-menu-list')!
+    const curtain=shell.querySelector<HTMLElement>('.photo-nav-curtain')!
+    const blog=header.querySelector<HTMLButtonElement>('.photo-blog-toggle')
+    const cats=header.querySelector<HTMLElement>('#photo-blog-categories')
+    const en=document.documentElement.lang.startsWith('en')
+    const hoverMenu=matchMedia("(hover: hover) and (pointer: fine)")
+    let hoverCloseTimer:ReturnType<typeof setTimeout>|undefined
+    let open=false
+    let closeTimer:ReturnType<typeof setTimeout>|undefined
+    let submenuTimer:ReturnType<typeof setTimeout>|undefined
+    const measure=()=>{
+      const h=header.getBoundingClientRect().height
+      shell.style.setProperty('--photo-menu-start',h+'px')
+      shell.style.setProperty('--photo-menu-height',Math.min(window.innerHeight,h+nav.getBoundingClientRect().height)+'px')
+    }
+    const setBlog=(expanded:boolean)=>{
+      if(!blog||!cats||blog.getAttribute('aria-expanded')===String(expanded))return
+      clearTimeout(submenuTimer)
+      if(open){
+        shell.classList.add('photo-nav-submenu-motion')
+        submenuTimer=setTimeout(()=>{measure();shell.classList.remove('photo-nav-submenu-motion')},460)
+      }else shell.classList.remove('photo-nav-submenu-motion')
+      blog.setAttribute('aria-expanded',String(expanded))
+      cats.setAttribute('aria-hidden',String(!expanded));cats.inert=!expanded
+      measure()
+    }
+    const setOpen=(expanded:boolean)=>{
+      clearTimeout(hoverCloseTimer)
+      if(expanded===open)return
+      clearTimeout(closeTimer);if(!expanded&&open){shell.classList.add('photo-nav-closing');closeTimer=setTimeout(()=>shell.classList.remove('photo-nav-closing'),540)}else if(expanded)shell.classList.remove('photo-nav-closing');
+      open=expanded;measure();shell.classList.toggle('photo-nav-open',open)
+      button.setAttribute('aria-expanded',String(open))
+      button.setAttribute('aria-label',open?(en?'Close navigation':'收起导航'):(en?'Open navigation':'打开导航'))
+      nav.inert=!open;nav.setAttribute('aria-hidden',String(!open))
+      if(!open){clearTimeout(submenuTimer);shell.classList.remove('photo-nav-submenu-motion');setBlog(false)}
+    }
+    // Open on mouse entry; the header and its expanded navigation form one hover region.
+    button.addEventListener('pointerenter',event=>{
+      if(hoverMenu.matches&&event.pointerType==='mouse')setOpen(true)
+    })
+    header.addEventListener('pointerenter',event=>{
+      if(event.pointerType==='mouse')clearTimeout(hoverCloseTimer)
+    })
+    header.addEventListener('pointerleave',event=>{
+      if(!hoverMenu.matches||event.pointerType!=='mouse'||!open)return
+      clearTimeout(hoverCloseTimer)
+      hoverCloseTimer=setTimeout(()=>setOpen(false),180)
+    })
+    hoverMenu.addEventListener('change',()=>{clearTimeout(hoverCloseTimer);setOpen(false)})
+    button.addEventListener('click',()=>setOpen(!open))
+    blog?.addEventListener('click',()=>setBlog(blog.getAttribute('aria-expanded')!=='true'))
+    curtain.addEventListener('click',()=>setOpen(false))
+    nav.addEventListener('click',e=>{if((e.target as Element).closest('a'))setOpen(false)})
+    header.querySelector('#header-account-button')?.addEventListener('click',()=>setOpen(false))
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){setOpen(false);button.focus()}})
+    const observer=new ResizeObserver(measure);observer.observe(header,{box:"border-box"});observer.observe(nav,{box:"border-box"});observer.observe(list,{box:"border-box"})
+    window.addEventListener('resize',measure,{passive:true})
+    measure()
+  }
+</script>

@@ -1,0 +1,96 @@
+---
+import { withBase, stripBase } from '@/utils/paths'
+import { commentConfig } from '@/libs/comment-config'
+const { class: className = '', headingId, pagePath: sharedPagePath } = Astro.props
+const en = Astro.currentLocale === 'en'
+const localPath = stripBase(Astro.url.pathname).replace(/^\/en(?=\/|$)/, '')
+const pagePath = '/hands' + (sharedPagePath || localPath.replace(/\/+$/, '') || '/')
+
+---
+<link rel='stylesheet' href={withBase('/shared/account-avatar.css?v=20261024-blog')} />
+<roy-comments class:list={['not-prose block rounded-2xl border p-5 sm:p-6', className]} data-page={pagePath} data-en={en}>
+  <h2 id={headingId} class='scroll-mt-24 text-xl font-semibold'>{en ? 'Messages' : '留言'}</h2>
+  <p class='mt-2 text-sm text-muted-foreground'>{en ? 'Anything you’d like to share? Leave a message!' : '有什么想对我说的吗，欢迎留言！'}</p>
+  <p class='mt-3 text-sm' data-status role='status' aria-live='polite'>{commentConfig.configured ? (en ? 'Connecting…' : '正在连接留言…') : (en ? 'Messages will open soon.' : '留言功能即将开放。')}</p>
+  <link rel='stylesheet' href={withBase('/shared/account-auth.css')} />
+  <roy-account-auth data-en={en?'true':'false'}></roy-account-auth>
+  <form data-profile class='mt-5 flex flex-wrap items-end gap-3' hidden>
+    <label class='min-w-0 flex-1 text-sm'>{en ? 'Choose your account nickname (cannot be changed)' : '设置账号昵称（保存后不可更改）'}<input class='mt-2 block w-full rounded-lg border bg-background px-3 py-2' name='profile-name' autocomplete='nickname' maxlength='40' required /></label>
+    <button type='submit' class='rounded-lg border px-4 py-2 text-sm disabled:opacity-50'>{en ? 'Save nickname' : '保存昵称'}</button>
+  </form>
+  <form data-post class='mt-5'>
+    <div data-reply-context class='mb-4 flex items-center justify-between gap-3 rounded-lg border bg-muted p-3 text-sm' hidden><span data-reply-label></span><button data-cancel-reply type='button' class='shrink-0 underline underline-offset-4'>{en ? 'Cancel reply' : '取消回复'}</button></div>
+    <p data-post-status role='status' aria-live='polite' class='mb-3 text-sm empty:hidden'></p>
+    <fieldset disabled class='space-y-4 disabled:opacity-60'>
+      <label data-guest-name class='block text-sm'>{en ? 'Display name' : '昵称'}<input class='mt-2 block w-full rounded-lg border bg-background px-3 py-2' name='name' readonly aria-readonly='true' /></label>
+      <div class='text-sm'>
+        <span data-guest-body-label aria-hidden='true'>{en ? 'Message' : '留言内容'}</span>
+        <textarea class='mt-2 block min-h-28 w-full resize-y rounded-lg border bg-background px-3 py-2' name='body' aria-label={en ? 'Message' : '留言内容'} maxlength='2000' rows='4' required></textarea>
+      </div>
+      <div class='flex items-center justify-between gap-3'><span class='text-xs text-muted-foreground'>{en ? 'Up to 2,000 characters' : '最多 2000 字'}</span><button class='rounded-lg border bg-foreground px-4 py-2 text-sm text-background disabled:opacity-50' type='submit'>{en ? 'Post message' : '发表留言'}</button></div>
+    </fieldset>
+  </form>
+  <ul data-list class='mt-6 space-y-3' aria-label={en ? 'Messages' : '留言列表'}></ul>
+  <div class='mt-4 flex gap-3'><button data-reload class='rounded-lg border px-3 py-2 text-sm' type='button' hidden>{en ? 'Refresh messages' : '刷新留言'}</button><button data-more class='rounded-lg border px-3 py-2 text-sm disabled:opacity-50' type='button' hidden>{en ? 'Load more' : '加载更多'}</button></div>
+  <dialog class='comment-detail' data-comment-dialog aria-label={en ? 'Message details' : '留言详情'}>
+    <header class='comment-detail-header'><h2>{en ? 'Message details' : '留言详情'}</h2><button type='button' data-comment-close aria-label={en ? 'Close details' : '关闭详情'}>×</button></header>
+    <div class='comment-detail-scroll'><p data-detail-status role='status' aria-live='polite' class='mb-3 text-sm empty:hidden'></p><ul data-detail-list class='comment-detail-list' aria-label={en ? 'Full conversation' : '完整留言及回复'}></ul></div>
+  </dialog>
+</roy-comments>
+<script>
+  import '@/libs/comments-client'
+</script>
+<style>
+  [hidden] {display: none !important;}
+  [data-status]:empty {display: none;}
+</style>
+
+<style is:global>
+  roy-comments [hidden] {display:none!important;}
+  roy-comments .comment-card {min-width:0;}
+  roy-comments .comment-preview-content {position:relative;margin-top:.75rem;min-width:0;}
+  roy-comments .comment-preview-content > .comment-body {margin-top:0;}
+  roy-comments .comment-header {align-items:center;}
+  roy-comments .comment-action {color:hsl(var(--border));text-decoration:none;transition:color .15s;}
+  roy-comments .comment-action:is(:hover,:focus-visible) {color:hsl(var(--muted-foreground));}
+  roy-comments .comment-header .roy-blog-name {min-width:0;overflow-wrap:anywhere;}
+  roy-comments .comment-body {overflow-wrap:anywhere;line-height:1.75;}
+  roy-comments .comment-card-preview > .comment-preview-content > .comment-body {
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+    overflow:hidden;max-height:5.25em;
+  }
+  roy-comments .comment-card-preview > .comment-preview-content > .comment-body > :first-child {margin-top:0;}
+  roy-comments .comment-card-preview > .comment-preview-content > .comment-body > :last-child {margin-bottom:0;}
+  roy-comments .comment-card-preview > .comment-preview-content > .comment-body img:not(.roy-comment-emoji) {max-height:4.5em;object-fit:contain;}
+  roy-comments .comment-preview-replies {margin-top:.75rem;list-style:none;}
+  roy-comments .comment-preview-reply {padding:.75rem;}
+  roy-comments .comment-preview-reply > .comment-body {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:3.5em;overflow:hidden;margin-top:.5rem;}
+  roy-comments .comment-preview-reply .roy-comment-avatar {width:1.5rem;height:1.5rem;}
+  roy-comments .comment-expand-row {display:flex;justify-content:flex-end;margin-top:.25rem;}
+  roy-comments .comment-expand-row.is-inline {position:absolute;inset-inline-end:0;bottom:0;margin:0;}
+  roy-comments .comment-expand {display:inline-flex;align-items:center;justify-content:center;width:1.75rem;height:1.75rem;border-radius:.375rem;color:hsl(var(--primary));transition:background-color .15s,transform .2s;}
+  roy-comments .comment-expand svg {width:18px;height:18px;}
+  roy-comments .comment-expand:hover {background:hsl(var(--muted));transform:translate(2px,-2px);}
+  roy-comments .comment-detail {position:fixed;inset:0;margin:auto;width:min(44rem,calc(100vw - 2rem));max-width:none;max-height:calc(100dvh - 3rem);padding:0;border:1px solid hsl(var(--border));border-radius:1.25rem;background:hsl(var(--card));color:hsl(var(--foreground));box-shadow:0 24px 100px #0003;overflow:hidden;}
+  roy-comments .comment-detail[open] {display:flex;flex-direction:column;}
+  roy-comments .comment-detail::backdrop {background:rgb(12 16 14 / .48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:comment-backdrop-in .26s ease-out both;}
+  roy-comments .comment-detail.is-closing::backdrop {animation:comment-backdrop-out .18s ease-in both;}
+  roy-comments .comment-detail-header {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 1.5rem;border-bottom:1px solid hsl(var(--border));flex:none;}
+  roy-comments .comment-detail-header h2 {font-size:.875rem;font-weight:400;color:hsl(var(--muted-foreground));}
+  roy-comments .comment-detail-header button {width:2.75rem;height:2.75rem;font-size:1.75rem;line-height:1;border-radius:.65rem;}
+  roy-comments .comment-detail-header button:hover {background:hsl(var(--muted));}
+  roy-comments .comment-detail-scroll {padding:1.5rem;overflow-y:auto;overscroll-behavior:contain;min-height:0;}
+  roy-comments .comment-detail-list {list-style:none;padding:0;margin:0;}
+  roy-comments .comment-detail-list > .comment-card {border:0;padding:0;background:transparent;}
+  roy-comments .comment-detail .comment-body {max-width:100%;}
+  @keyframes comment-backdrop-in {from{opacity:0}to{opacity:1}}
+  @keyframes comment-backdrop-out {from{opacity:1}to{opacity:0}}
+  @media(max-width:767px) {
+    roy-comments .comment-detail {width:calc(100vw - 1rem);max-height:calc(100dvh - 1rem);border-radius:1rem;}
+    roy-comments .comment-detail-scroll {padding:1rem;}
+    roy-comments .comment-detail-header {padding:.5rem 1rem;}
+    roy-comments .comment-header {gap:.5rem;}
+    roy-comments .comment-header time {font-size:.6875rem;}
+  }
+  @media(prefers-reduced-motion:reduce) {roy-comments .comment-detail::backdrop {animation:none!important;}roy-comments .comment-expand {transition:none;}}
+</style>

@@ -1,4 +1,118 @@
 ---
-import Home from '../index.astro'
+import { Image } from 'astro:assets'
+import { Card, Icon, Label } from '@/components/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import Section from '@/components/home/Section.astro'
+import BlogStats from '@/components/home/BlogStats.astro'
+import GitHubActivityCalendar from '@/components/home/GitHubActivityCalendar.astro'
+import avatar from '@/assets/avatar.webp'
+import home from '@/public/home-page.json'
+import config from '@/site-config'
+const en=Astro.currentLocale==='en'
+const avatarAlt=en ? 'Profile avatar' : '头像'
+const avatarClass='size-32 shrink-0 rounded-lg border object-cover p-1 sm:size-44'
+
 ---
-<Home/>
+<PageLayout meta={{title:en?'Home':'首页'}} highlightColor='#659EB933'>
+  <main class='home-layout'>
+    <section class='home-profile animate' id='content-header'>
+      <div class='profile-heading'>
+        {home.avatarWebp
+          ? <img src={`data:image/webp;base64,${home.avatarWebp}`} alt={avatarAlt} width={240} height={240} class={avatarClass} />
+          : <Image src={avatar} alt={avatarAlt} width={240} height={240} class={avatarClass} loading='eager' />}
+        <div class='profile-details flex flex-col gap-y-4'>
+          <h1 class='text-3xl font-bold'>{config.author}</h1>
+          <div class='profile-tags flex flex-wrap gap-1'>
+            <Label title={en ? home.locationEn || home.location : home.location}><Icon name='location' class='size-4' slot='icon'/></Label>
+            {config.personal?.githubUsername&&<Label title='GitHub' as='a' href={'https://github.com/'+config.personal.githubUsername} target='_blank'><Icon name='github' class='size-4' slot='icon'/></Label>}
+            {config.personal?.email&&<Label title='email' as='a' href={'mailto:'+config.personal.email}><Icon name='email' class='size-4' slot='icon'/></Label>}
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id='content' class='home-content animate'>
+      <Section class='home-about' title={en?'About':'关于'}>
+        <p class='text-left lg:text-justify text-muted-foreground'>{en ? home.aboutEn || home.about : home.about}</p>
+        <a class='inline-flex w-fit self-end items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4' href={en?'/en/about':'/about'}>{en?'More':'更多'}<span aria-hidden='true'>→</span></a>
+      </Section>
+      <Section class='home-education' title={en?'Education':'教育背景'}><Card as='a' href={en?'/en/academic':'/academic'} heading={en?'Example University':'示例大学'} subheading={en?'Design and computing':'设计与计算'}/></Section>
+      <Section class='home-album' title={en?'Photography':'相册'}>
+        <a href={en?'/en/photography':'/photography'} class='group rounded-xl border bg-card px-6 py-4 transition-all duration-200 hover:bg-muted/30'>
+          <span class='flex items-center justify-between text-lg font-semibold'><span>{config.author}</span><span aria-hidden='true'>→</span></span>
+          <span class='mt-2 block text-sm text-muted-foreground'>{en?'Explore the photography collection':'查看摄影作品与旅行目的地'}</span>
+        </a>
+      </Section>
+      <Section class='home-statistics' title={en?'Site statistics':'站点统计'}><BlogStats blogStartDate={new Date(config.personal!.blogStartDate!)}/></Section>
+      <Section class='home-activity' title={en?'GitHub activity':'GitHub 动态'}><GitHubActivityCalendar username={config.personal?.githubUsername||'hands-demo'}/></Section>
+    </div>
+  </main>
+</PageLayout>
+
+<style>
+  .home-layout { display: grid; gap: 2.5rem; align-items: start; }
+  .home-profile { min-width: 0; }
+  .profile-heading { display: flex; align-items: center; gap: 1.5rem; }
+  .profile-details { min-width: 0; }
+  .profile-details h1 { letter-spacing: -.035em; }
+  .home-content { display: grid; gap: 2.5rem; min-width: 0; }
+  .home-content :global(section) { min-width: 0; }
+  .home-content :global(section > div:last-child) { min-width: 0; }
+  .home-about :global(p) { line-height: 1.95; }
+  @media (min-width: 768px) {
+    .home-content :global(.home-education > div:last-child > a),
+    .home-content :global(.home-album > div:last-child > a) {
+      flex: 1;
+      height: auto;
+      display: block;
+    }
+  }
+  @media (max-width: 1023px) {
+    .home-about :global(p) { text-align: start; text-align-last: auto; text-justify: none; text-wrap: wrap; white-space: normal; word-spacing: normal; letter-spacing: normal; overflow-wrap: break-word; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .home-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-content :global(section) { flex-direction: column; gap: 1.25rem; }
+    .home-content :global(.home-about), .home-content :global(.home-statistics), .home-content :global(.home-activity) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .home-layout { grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); padding-block: 1.25rem 2rem; }
+    .home-profile { position: sticky; top: 7rem; padding-top: .25rem; }
+    .profile-heading { flex-direction: column; align-items: flex-start; gap: 1.75rem; }
+    .profile-details { gap: 1.25rem; }
+    .profile-details h1 { font-size: 2.25rem; }
+    .profile-details :global(.flex-wrap) { row-gap: .5rem; }
+    .home-content { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; row-gap: 2.75rem; }
+    .home-content :global(section) { flex-direction: column; gap: 1.25rem; }
+    .home-content :global(section > div:first-child) { min-width: 0; }
+    .home-content :global(h2) { font-size: 1.15rem; letter-spacing: .015em; }
+    .home-content :global(.home-about), .home-content :global(.home-statistics), .home-content :global(.home-activity) { grid-column: 1 / -1; }
+    .home-about :global(h2) { font-size: 1.75rem; letter-spacing: -.025em; }
+    .home-about :global(p) { font-size: 1.0625rem; }
+    .home-content :global(.home-education), .home-content :global(.home-album) { padding-top: 1.5rem; border-top: 1px solid hsl(var(--border)); }
+  }
+  @media (max-width: 479px) {
+    .profile-heading { gap: 1rem; align-items: flex-start; }
+    .profile-heading :global(img) { width: 9.5rem; height: 9.5rem; }
+    .profile-details h1 { font-size: clamp(1.75rem, 8vw, 2rem); line-height: 1; margin-top: calc(-.25em + 10px); }
+    .profile-details { flex: 1; gap: .75rem; }
+    .profile-tags { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: .375rem; }
+    .profile-tags > :global(*) { width: fit-content; max-width: 100%; min-height: 2.5rem; padding: .5rem; justify-content: flex-start; font-size: .9375rem; }
+  }
+  @media (max-width: 359px) {
+    .profile-heading { gap: .75rem; }
+    .profile-heading :global(img) { width: 8.75rem; height: 8.75rem; }
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :global(html:not(.dark)) .home-content :global(.home-education > div:last-child > a),
+    :global(html:not(.dark)) .home-content :global(.home-album > div:last-child > a) {
+      background-color: hsl(var(--card) / .58);
+      -webkit-backdrop-filter: blur(16px) saturate(1.08);
+      backdrop-filter: blur(16px) saturate(1.08);
+    }
+    :global(html:not(.dark)) .home-content :global(.home-education > div:last-child > a:hover),
+    :global(html:not(.dark)) .home-content :global(.home-album > div:last-child > a:hover) {
+      background-color: hsl(var(--card) / .68);
+    }
+  }
+</style>

@@ -1,0 +1,128 @@
+---
+import { stripBase, withBase } from '@/utils/paths'
+// import { ClientRouter } from 'astro:transitions'
+
+import { prod } from '@/utils/server'
+import type { SiteMeta } from '@/types'
+import config from '@/site-config'
+
+type Props = SiteMeta
+
+const { articleDate, description, ogImage, title } = Astro.props
+
+const isHomepage = /^\/(?:en\/?)?$/.test(stripBase(Astro.url.pathname))
+const homeDescription = Astro.currentLocale === 'en'
+  ? 'I’m Lin Chen. Welcome to my personal blog!'
+  : '我是林晨（Lin Chen），欢迎访问我的个人博客！'
+const siteTitle = isHomepage || !title ? 'Lin Chen' : `Lin Chen | ${title}`
+const pageDescription = isHomepage ? homeDescription : description
+const socialTitle = isHomepage ? siteTitle : title
+const siteURL = Astro.site ?? Astro.url
+const canonicalURL = new URL(withBase(Astro.url.pathname), siteURL)
+const socialImage = ogImage || (isHomepage ? '/images/meadow.svg' : '/images/horizon.svg')
+const socialImageURL = new URL(withBase(socialImage), siteURL).href
+const hasHomePreview = isHomepage && !ogImage
+const homePreviewAlt = Astro.currentLocale === 'en' ? 'Illustrated HANDS landscape' : 'HANDS 风景插画'
+const rssURL = new URL(withBase('/rss.xml'), siteURL)
+---
+
+<meta charset='utf-8' />
+<meta content='width=device-width, initial-scale=1.0, shrink-to-fit=no' name='viewport' />
+<meta content='IE=edge' http-equiv='X-UA-Compatible' />
+<title>{siteTitle}</title>
+
+{/* Icons / Favicon */}
+<link rel='icon' type='image/svg+xml' href={withBase('/images/avatar.svg')} />
+
+{/* Font preloads: prioritize the actual site typeface. */}
+<link rel='preload' href={withBase('/fonts/Outfit-Variable.ttf')} as='font' type='font/ttf' crossorigin />
+
+{/* Canonical URL */}
+<link rel='canonical' href={canonicalURL} />
+
+{/* Primary Meta Tags */}
+<meta content={siteTitle} name='title' />
+<meta content={pageDescription} name='description' />
+<meta content={config.author} name='author' />
+
+{/* Theme Color */}
+<meta content='' name='theme-color' />
+
+{/* Open Graph / Facebook */}
+<meta content={articleDate ? 'article' : 'website'} property='og:type' />
+<meta content={socialTitle} property='og:title' />
+<meta content={pageDescription} property='og:description' />
+<meta content={canonicalURL} property='og:url' />
+<meta content={config.title} property='og:site_name' />
+<meta content={config.locale.attrs} property='og:locale' />
+<meta content={socialImageURL} property='og:image' />
+<meta content={hasHomePreview ? '640' : '1200'} property='og:image:width' />
+<meta content={hasHomePreview ? '640' : '630'} property='og:image:height' />
+{
+  hasHomePreview && (
+    <>
+      <meta content={homePreviewAlt} property='og:image:alt' />
+      <script is:inline type='application/ld+json' set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        url: canonicalURL.href,
+        primaryImageOfPage: socialImageURL
+      })} />
+    </>
+  )
+}
+{
+  articleDate && (
+    <>
+      <meta content={config.author} property='article:author' />
+      <meta content={articleDate} property='article:published_time' />
+    </>
+  )
+}
+
+{/* Twitter */}
+<meta content='summary_large_image' property='twitter:card' />
+<meta content={canonicalURL} property='twitter:url' />
+<meta content={socialTitle} property='twitter:title' />
+<meta content={pageDescription} property='twitter:description' />
+<meta content={socialImageURL} property='twitter:image' />
+
+{/* Sitemap */}
+<link href={withBase('/sitemap-index.xml')} rel='sitemap' />
+
+{/* RSS auto-discovery */}
+<link
+  rel='alternate'
+  type='application/rss+xml'
+  title={config.title}
+  href={rssURL}
+/>
+
+<meta content={Astro.generator} name='generator' />
+
+{/* Styles */}
+<link rel='stylesheet' href={withBase('/styles/global.css')} />
+
+{/* View transitions */}
+<!-- <ClientRouter /> -->
+<!-- <script is:inline>
+  const style = document.createElement('style')
+  style.textContent = `* { transition: none !important; }`
+  document.addEventListener('astro:after-swap', () => {
+    document.head.appendChild(style)
+    setTimeout(() => {
+      style.remove()
+    }, 100)
+  })
+</script> -->
+
+{
+  /* User script*/
+  prod && (
+    <script>
+      console.log( '%c Astro Theme Axi %c https://github.com/Axi404/',
+      'color:#fff;background:linear-gradient(90deg,#448bff,#44e9ff);padding:5px 0;',
+      'color:#000;background:linear-gradient(90deg,#44e9ff,#ffffff);padding:5px 10px 5px 0px;' )
+    </script>
+  )
+}

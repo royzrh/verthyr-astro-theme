@@ -1,0 +1,20 @@
+{
+  "about": "你好，我是林晨。这个虚构站点用于展示 HANDS 的完整功能。",
+  "aboutEn": "Hi, I am Lin Chen, a fictional persona for the HANDS demonstration.",
+  "interests": "信息设计、阅读与摄影",
+  "interestsEn": "Information design, reading and photography",
+  "projects": [
+    {
+      "title": "示例项目",
+      "titleEn": "Example project",
+      "year": "2026",
+      "description": "在此介绍项目。",
+      "descriptionEn": "Describe your project here.",
+      "links": []
+    }
+  ],
+  "publications": [],
+  "headline": "关于林晨",
+  "headlineEn": "About Lin Chen",
+  "portrait": "/images/avatar.svg"
+}

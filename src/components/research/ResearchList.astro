@@ -1,0 +1,17 @@
+---
+import PageLayout from '@/layouts/CommonPage.astro'
+import data from '@/public/research-page.json'
+import {z} from 'astro/zod'
+import {pageSchema,pagePresentation} from '@/libs/editable-page.mjs'
+import {getResearch,researchKinds,researchStatuses} from '@/libs/research-content'
+import '@/assets/styles/editable-page.css'
+const en=Astro.currentLocale==='en'
+const profile=pageSchema(z).parse(data)
+// Existing research articles remain available and appear without a second maintenance step.
+for(const entry of await getResearch(en)){
+ const p={title:entry.data.title,description:entry.data.description,year:String(entry.data.publishDate.getFullYear()),type:researchKinds[entry.data.kind][en?'en':'zh'],status:researchStatuses[entry.data.status][en?'en':'zh'],authors:entry.data.authors.join(', '),venue:entry.data.venue||'',links:[{label:en?'Read more':'查看详情',url:`${en?'/en':''}/academic/${entry.id}`},...entry.data.links,...entry.data.attachments]}
+ ;(entry.data.kind==='paper'?profile.publications:profile.projects).push(p)
+}
+const {headings,html}=pagePresentation(profile,'research',en)
+---
+<PageLayout largeTitle wide title={en?'Inquiry':'研究'} {headings}><Fragment set:html={html}/></PageLayout>

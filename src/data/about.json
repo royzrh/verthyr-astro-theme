@@ -1,0 +1,14 @@
+{
+  "headline": "自我介绍",
+  "headlineEn": "Introduction",
+  "portrait": "/images/avatar.svg",
+  "about": "这里是一段个人介绍。",
+  "aboutEn": "Introduce yourself here.",
+  "websiteHistory": [
+    {
+      "date": "2026-01-01",
+      "description": "使用 HANDS 建立网站。",
+      "descriptionEn": "Started a website with HANDS."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { render } from 'astro:content'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import MobileToc from '@/components/pages/MobileToc.astro'
+import ArticleImages from '@/components/advanced/ArticleImages.astro'
+import album from '../../data/photography.json'
+interface Props {post:CollectionEntry<'blog'>;destinationId:string}
+const {post,destinationId}=Astro.props
+const en=Astro.currentLocale==='en',prefix=en?'/en':''
+const dest=album.destinations.find(d=>d.id===destinationId)!
+const {Content,headings}=await render(post)
+const toc=[
+  {depth:2,slug:'content',text:en?'Travel journal':'游记正文'},
+  ...headings.filter(h=>h.depth>1).map(h=>({...h,depth:h.depth+1})),
+  ...(post.data.comment?[{depth:2,slug:'destination-notes',text:en?'Journey notes':'旅途留言'}]:[])
+]
+---
+<BaseLayout photographyJournal meta={{title:post.data.title,description:post.data.description}}>
+  <link rel="stylesheet" href="/shared/merged-destination.css"/>
+  <link rel="stylesheet" href="/shared/account-auth.css"/>
+  <div class="destination-legacy">
+    <div class="journey-reading-grid">
+    <main id="journey-main">
+      <div id="journey-heading">
+        <h1>{post.data.title}</h1>
+        <p class="trip-date">{en?dest.dateEn:dest.dateZh}</p>
+      </div>
+      <article class="journey-prose" id="content"><Content/></article>
+      {post.data.comment&&
+        <section class="notes" id="destination-notes" data-page={'/hands/zz/destinations/'+destinationId}>
+          <h2>{en?'Journey notes':'旅途留言'}</h2>
+          <p data-status role="status">{en?'Loading messages…':'正在读取留言…'}</p>
+          <roy-account-auth data-en={en?'true':'false'}></roy-account-auth>
+          <form data-comment-form hidden>
+            <textarea name="body" rows="3" maxlength="2000" placeholder={en?'Leave an echo of the journey…':'留下一点旅途的回声…'} required></textarea>
+            <button type="submit">{en?'Leave a message':'留下留言'}</button>
+          </form>
+          <ul data-comments></ul><button data-more hidden>{en?'More messages':'更多留言'}</button>
+        </section>
+      }
+    </main>
+    <aside class="journey-toc" aria-label={en?'Table of contents':'目录'}>
+      <nav class="journey-toc-inner">
+        <div class="journey-toc-label">TABLE OF CONTENTS</div>
+        <ul>{toc.map(h=><li><a href={`#${h.slug}`} style={`--journey-depth:${Math.max(0,h.depth-2)}`}>{h.text.replace(/\s*#\s*$/,'')}</a></li>)}</ul>
+      </nav>
+    </aside>
+    </div>
+    <footer class="journey-footer">
+      <div>© {new Date().getFullYear()} Lin Chen. {en?'All rights reserved.':'保留所有权利。'}</div>
+      <a href={prefix+'/photography#destinations-section'}>{en?'Return to Photography':'返回相册'} →</a>
+    </footer>
+  </div>
+  <MobileToc headings={toc}/>
+  <ArticleImages/>
+  {post.data.comment&&<script is:inline type="module" src="/shared/merged-destination-client.js"></script>}
+</BaseLayout>
+
+<script>
+  const nav=document.querySelector<HTMLElement>('.journey-toc')
+  if(nav){
+    const entries=Array.from(nav.querySelectorAll<HTMLAnchorElement>('a')).flatMap(link=>{
+      const id=link.getAttribute('href')?.slice(1)||''
+      let target=document.getElementById(id)
+      if(!target){try{target=document.getElementById(decodeURIComponent(id))}catch{}}
+      return target?[{link,target}]:[]
+    })
+    let frame=0
+    const update=()=>{
+      frame=0
+      let active=entries[0]
+      for(const entry of entries){if(entry.target.getBoundingClientRect().top<=122)active=entry}
+      for(const entry of entries){
+        if(entry===active)entry.link.setAttribute('aria-current','location')
+        else entry.link.removeAttribute('aria-current')
+      }
+    }
+    window.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(update)},{passive:true})
+    window.addEventListener('resize',update,{passive:true})
+    update()
+  }
+</script>

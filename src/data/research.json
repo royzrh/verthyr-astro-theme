@@ -1,0 +1,17 @@
+{
+  "about": "介绍你的研究经历。",
+  "aboutEn": "Describe your research background.",
+  "interests": "研究兴趣与学习方向。",
+  "interestsEn": "Your research interests.",
+  "projects": [
+    {
+      "title": "示例项目",
+      "titleEn": "Example project",
+      "year": "2026",
+      "description": "在此介绍项目。",
+      "descriptionEn": "Describe your project here.",
+      "links": []
+    }
+  ],
+  "publications": []
+}

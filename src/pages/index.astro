@@ -1,23 +1,53 @@
 ---
-import Base from '@/layouts/BaseLayout.astro'
+import { Image } from 'astro:assets'
+import { Card, Icon, Label } from '@/components/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
 import Section from '@/components/home/Section.astro'
-import {siteConfig as config} from '@/site-config'
-import {getBlogCollection} from '@/server'
-const en=Astro.currentLocale==='en',prefix=en?'/en':'',lang=en?'en':'zh'
-const posts=await getBlogCollection(en)
+import BlogStats from '@/components/home/BlogStats.astro'
+import GitHubActivityCalendar from '@/components/home/GitHubActivityCalendar.astro'
+import avatar from '@/assets/avatar.webp'
+import home from '@/public/home-page.json'
+import config from '@/site-config'
+const en=Astro.currentLocale==='en'
+const avatarAlt=en ? 'Profile avatar' : '头像'
+const avatarClass='size-32 shrink-0 rounded-lg border object-cover p-1 sm:size-44'
+
 ---
-<Base home>
-<main class="home-layout hands-main">
-<section class="home-profile" id="content-header"><div class="profile-heading">
-<img src={config.avatar} alt={en?'Profile avatar':'头像'} width="240" height="240" class="size-32 shrink-0 rounded-lg border object-cover sm:size-44"/>
-<div class="profile-details flex flex-col gap-y-4"><h1>{config.author}</h1><div class="profile-tags flex flex-wrap gap-2"><span>{config.location[lang]}</span>{config.social.map(s=><a href={s.url} rel="noopener noreferrer">{s.label}</a>)}</div></div>
-</div></section>
-<div class="home-content" id="content">
-<Section class="home-about" title={en?'About':'关于'}><p class="text-muted-foreground">{config.description[lang]}</p><a class="self-end text-sm" href={prefix+'/about'}>{en?'More':'更多'} →</a></Section>
-<Section class="home-education" title={en?'Writing':'文字'}><a class="rounded-xl border bg-card px-6 py-4" href={prefix+'/blog/all'}>{en?'Read the blog':'阅读博客'} →</a></Section>
-<Section class="home-album" title={en?'Archive':'归档'}><a class="rounded-xl border bg-card px-6 py-4" href={prefix+'/archives'}>{en?'Browse the archive':'浏览文章归档'} →</a></Section>
-<Section class="home-statistics" title={en?'Recent articles':'最近文章'}><div class="text-sm text-muted-foreground">{posts.length} {en?'published articles':'篇已发布文章'}</div><ol>{posts.slice(0,5).map(post=><li class="border-b py-3 flex justify-between gap-4"><a href={prefix+'/blog/'+post.id}>{post.data.title}</a><time class="text-xs text-muted-foreground" datetime={post.data.publishDate.toISOString()}>{post.data.publishDate.toISOString().slice(0,10)}</time></li>)}</ol></Section>
-</div></main></Base>
+<PageLayout meta={{title:en?'Home':'首页'}} highlightColor='#659EB933'>
+  <main class='home-layout'>
+    <section class='home-profile animate' id='content-header'>
+      <div class='profile-heading'>
+        {home.avatarWebp
+          ? <img src={`data:image/webp;base64,${home.avatarWebp}`} alt={avatarAlt} width={240} height={240} class={avatarClass} />
+          : <Image src={avatar} alt={avatarAlt} width={240} height={240} class={avatarClass} loading='eager' />}
+        <div class='profile-details flex flex-col gap-y-4'>
+          <h1 class='text-3xl font-bold'>{config.author}</h1>
+          <div class='profile-tags flex flex-wrap gap-1'>
+            <Label title={en ? home.locationEn || home.location : home.location}><Icon name='location' class='size-4' slot='icon'/></Label>
+            {config.personal?.githubUsername&&<Label title='GitHub' as='a' href={'https://github.com/'+config.personal.githubUsername} target='_blank'><Icon name='github' class='size-4' slot='icon'/></Label>}
+            {config.personal?.email&&<Label title='email' as='a' href={'mailto:'+config.personal.email}><Icon name='email' class='size-4' slot='icon'/></Label>}
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id='content' class='home-content animate'>
+      <Section class='home-about' title={en?'About':'关于'}>
+        <p class='text-left lg:text-justify text-muted-foreground'>{en ? home.aboutEn || home.about : home.about}</p>
+        <a class='inline-flex w-fit self-end items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4' href={en?'/en/about':'/about'}>{en?'More':'更多'}<span aria-hidden='true'>→</span></a>
+      </Section>
+      <Section class='home-education' title={en?'Education':'教育背景'}><Card as='a' href={en?'/en/academic':'/academic'} heading={en?'Example University':'示例大学'} subheading={en?'Design and computing':'设计与计算'}/></Section>
+      <Section class='home-album' title={en?'Photography':'相册'}>
+        <a href={en?'/en/photography':'/photography'} class='group rounded-xl border bg-card px-6 py-4 transition-all duration-200 hover:bg-muted/30'>
+          <span class='flex items-center justify-between text-lg font-semibold'><span>{config.author}</span><span aria-hidden='true'>→</span></span>
+          <span class='mt-2 block text-sm text-muted-foreground'>{en?'Explore the photography collection':'查看摄影作品与旅行目的地'}</span>
+        </a>
+      </Section>
+      <Section class='home-statistics' title={en?'Site statistics':'站点统计'}><BlogStats blogStartDate={new Date(config.personal!.blogStartDate!)}/></Section>
+      <Section class='home-activity' title={en?'GitHub activity':'GitHub 动态'}><GitHubActivityCalendar username={config.personal?.githubUsername||'hands-demo'}/></Section>
+    </div>
+  </main>
+</PageLayout>
+
 <style>
   .home-layout { display: grid; gap: 2.5rem; align-items: start; }
   .home-profile { min-width: 0; }

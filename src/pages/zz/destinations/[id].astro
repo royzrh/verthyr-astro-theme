@@ -1,0 +1,10 @@
+---
+import {getBlogCollection} from '@/server'
+import album from '../../../data/photography.json'
+export async function getStaticPaths(){
+ const posts=await getBlogCollection()
+ return album.destinations.filter(d=>posts.some(p=>p.data.albumDestination===d.id&&!p.data.draft&&p.data.publishDate.getTime()<=Date.now())).map(d=>({params:{id:d.id}}))
+}
+const url='/photography/destinations/'+Astro.params.id
+---
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta http-equiv="refresh" content={`0;url=${url}`}/><link rel="canonical" href={new URL(url,Astro.site).href}/><title>Photography</title></head><body><a href={url}>Continue to Photography</a></body></html>

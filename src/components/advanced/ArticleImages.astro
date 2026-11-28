@@ -1,0 +1,108 @@
+<span hidden data-article-images></span>
+
+<script>
+  function installArticleImages() {
+    const content=document.querySelector('#content')
+    if(!content)return
+    const english=document.documentElement.lang.startsWith('en')
+    const mobile=matchMedia('(max-width: 767px)')
+    const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting) {
+        const image=entry.target as HTMLImageElement
+        image.loading='eager'
+        observer?.unobserve(image)
+      }
+    },{rootMargin:'1600px 0px'}):null
+    const cleanups:Array<()=>void>=[]
+    content.querySelectorAll<HTMLImageElement>('img').forEach((image,index)=>{
+      if(image.dataset.imageRecovery)return
+      image.dataset.imageRecovery='true'
+      let timer:ReturnType<typeof setTimeout>|undefined
+      let automaticRetry=false
+      const button=document.createElement('button')
+      button.type='button'
+      button.className='article-image-retry'
+      button.hidden=true
+      const host=image.closest('picture')||image
+      host.after(button)
+      const loaded=()=>image.complete&&image.naturalWidth>0
+      const done=()=>{clearTimeout(timer);button.hidden=true}
+      const show=(failed:boolean)=>{
+        if(loaded())return done()
+        button.textContent=english
+          ?failed?'Image failed to load. Retry':'Image loading slowly. Retry'
+          :failed?'图片加载失败，点击重试':'图片加载较慢，点击重试'
+        button.hidden=false
+      }
+      const watch=()=>{
+        clearTimeout(timer)
+        timer=setTimeout(()=>show(false),15000)
+      }
+      const retry=()=>{
+        if(loaded())return done()
+        const current=image.currentSrc||image.src
+        // Retry the mobile resource actually selected, rather than the larger fallback.
+        image.closest('picture')?.querySelectorAll('source').forEach(source=>source.media='not all')
+        image.removeAttribute('srcset')
+        const url=new URL(current,location.href)
+        if(url.protocol!=='file:')url.searchParams.set('image-retry',String(Date.now()))
+        button.hidden=true
+        image.loading='eager'
+        image.src=url.href
+        watch()
+      }
+      const failure=()=>{
+        clearTimeout(timer)
+        show(true)
+        if(!automaticRetry&&navigator.onLine) {
+          automaticRetry=true
+          timer=setTimeout(retry,1500)
+        }
+      }
+      button.addEventListener('click',retry)
+      image.addEventListener('load',done)
+      image.addEventListener('error',failure)
+      const online=()=>{if(!loaded()&&!button.hidden)retry()}
+      window.addEventListener('online',online)
+      if(!loaded()) {
+        if(mobile.matches) {
+          if(index<2||!observer)image.loading='eager'
+          else observer.observe(image)
+        }
+        // Start the slow-load message when the image approaches the reading area.
+        if('IntersectionObserver' in window) {
+          const statusObserver=new IntersectionObserver(entries=>{
+            if(entries.some(entry=>entry.isIntersecting)){watch();statusObserver.disconnect()}
+          },{rootMargin:'300px 0px'})
+          statusObserver.observe(image)
+          cleanups.push(()=>statusObserver.disconnect())
+        } else watch()
+        if(image.complete&&image.naturalWidth===0)failure()
+      }
+      cleanups.push(()=>{clearTimeout(timer);window.removeEventListener('online',online)})
+    })
+    document.addEventListener('astro:before-swap',()=>{
+      observer?.disconnect()
+      cleanups.forEach(cleanup=>cleanup())
+    },{once:true})
+  }
+  installArticleImages()
+  document.addEventListener('astro:page-load',installArticleImages)
+</script>
+
+<style is:global>
+  #content picture[data-article-picture] { display: block; }
+  #content .article-image-retry {
+    display: block;
+    margin: .5rem auto 1rem;
+    padding: .5rem .875rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: .5rem;
+    color: hsl(var(--muted-foreground));
+    background: hsl(var(--card));
+    font-size: .8125rem;
+    cursor: pointer;
+  }
+  #content .article-image-retry[hidden] { display: none; }
+  #content .article-image-retry:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>

@@ -1,0 +1,16 @@
+{
+  "friends": [
+    {
+      "id_name": "friends",
+      "desc": "Friends",
+      "link_list": [
+        {
+          "name": "Roy Zhao",
+          "link": "https://royzhao.cn",
+          "avatar": "/images/avatar.svg",
+          "intro": "HANDS theme author"
+        }
+      ]
+    }
+  ]
+}
