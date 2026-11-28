@@ -3,7 +3,7 @@
 import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark'
 // Adapters
 // Integrations
-import HandsIntegration from './src/site-integration.ts'
+import VerthyrIntegration from './src/site-integration.ts'
 import { defineConfig } from 'astro/config'
 // Rehype & remark packages
 import rehypeKatex from 'rehype-katex'
@@ -66,7 +66,7 @@ export default defineConfig({
     // sitemap(),
     // mdx(),
     // tailwind({ applyBaseStyles: false }),
-    HandsIntegration(config),
+    VerthyrIntegration(config),
 
     // Temporary fix vercel adapter
     // static build method is not needed

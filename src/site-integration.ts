@@ -7,16 +7,16 @@ import sitemap from '@astrojs/sitemap'
 import { UserConfigSchema, type UserInputConfig } from './types/user-config'
 import { parseWithFriendlyErrors } from './utils/error-map'
 
-export default function HandsIntegration(opts: UserInputConfig): AstroIntegration {
+export default function VerthyrIntegration(opts: UserInputConfig): AstroIntegration {
   let integrations: AstroIntegration[] = []
   return {
-    name: 'hands-site',
+    name: 'verthyr-site',
     hooks: {
       'astro:config:setup': async ({ config, updateConfig }) => {
         parseWithFriendlyErrors(
           UserConfigSchema,
           opts,
-          'Invalid config passed to hands-site integration'
+          'Invalid config passed to verthyr-site integration'
         )
 
         // Add built-in integrations only if they are not already added by the user through the
@@ -30,7 +30,7 @@ export default function HandsIntegration(opts: UserInputConfig): AstroIntegratio
         }
 
         // Register the site integrations immediately after this integration.
-        const selfIndex = config.integrations.findIndex((i) => i.name === 'hands-site')
+        const selfIndex = config.integrations.findIndex((i) => i.name === 'verthyr-site')
         config.integrations.splice(selfIndex + 1, 0, ...integrations)
 
         updateConfig({

@@ -59,7 +59,7 @@ export default {
       })
       const token = await exchanged.json()
       if (!exchanged.ok || !token.access_token) throw new Error('exchange')
-      const options = {headers: {Authorization: `Bearer ${token.access_token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'hands-publisher'}, signal: AbortSignal.timeout(15000)}
+      const options = {headers: {Authorization: `Bearer ${token.access_token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'verthyr-publisher'}, signal: AbortSignal.timeout(15000)}
       const profileResponse = await fetch('https://api.github.com/user', options)
       const profile = await profileResponse.json()
       if (!profileResponse.ok || String(profile.login).toLowerCase() !== env.ALLOWED_GITHUB_LOGIN.toLowerCase()) return resultPage(origin, false, {message: '此GitHub账号没有写作室访问权限。'}, 403)

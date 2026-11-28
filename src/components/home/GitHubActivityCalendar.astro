@@ -117,10 +117,10 @@ const height = labelHeight + (blockSize + blockMargin) * 7 - blockMargin
 const monthLabels = getMonthLabels(weeks)
 ---
 
-<div data-github-calendar data-demo={username==='hands-demo'?'true':undefined} data-username={username} data-updated-at={snapshot?.updatedAt ?? ""} data-last-date={activities.at(-1)!.date} class="contents">
+<div data-github-calendar data-demo={username==='verthyr-demo'?'true':undefined} data-username={username} data-updated-at={snapshot?.updatedAt ?? ""} data-last-date={activities.at(-1)!.date} class="contents">
 {data ? <>
 <div class="overflow-x-auto w-full" style="max-width: 90vw;">
-  <svg data-calendar-svg role='img' aria-label={username==='hands-demo'?(en?'Illustrative contribution calendar':'示例贡献日历'):(en ? `${username}’s GitHub contributions` : `${username} 的 GitHub 贡献记录`)} class='block h-auto w-full' width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+  <svg data-calendar-svg role='img' aria-label={username==='verthyr-demo'?(en?'Illustrative contribution calendar':'示例贡献日历'):(en ? `${username}’s GitHub contributions` : `${username} 的 GitHub 贡献记录`)} class='block h-auto w-full' width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
     <g>
       {
         monthLabels.map(({ label, weekIndex }) => (

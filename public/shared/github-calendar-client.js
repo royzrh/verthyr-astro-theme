@@ -21,7 +21,7 @@ export async function latestActivity(username,{fetchImpl=fetch,storage,now=Date.
    ))saved=local
   }
  }catch{}
- if(username==='hands-demo')return saved||null
+ if(username==='verthyr-demo')return saved||null
  if(!fresh(saved))try{
   const response=await fetchImpl(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,{cache:'no-store',signal:AbortSignal.timeout(10000)})
   if(!response.ok)throw Error('Activity request failed')

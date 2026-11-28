@@ -6,7 +6,7 @@ draft: false
 comment: true
 kind: project
 status: ongoing
-tags: [hands]
+tags: [verthyr]
 authors: [Verthyr]
 ---
 
