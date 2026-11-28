@@ -24,7 +24,7 @@ export const ThemeConfigSchema = () =>
     /** Description metadata for your website. Can be used in page metadata. */
     description: z
       .string()
-      .default('Roy Zhao Website')
+      .default('Verthyr')
       .describe('Description metadata for your website. Can be used in page metadata.'),
 
     /** English version of description */

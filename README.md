@@ -2,14 +2,14 @@
 
 # Verthyr
 
-**An editorial Astro theme for personal websites.**
+**A bilingual, editorial Astro theme for personal websites, technical writing, research and photography.**
 
-为记录生活、分享知识与表达个人风格而设计。
+面向个人网站、技术写作、学术展示与摄影的双语编辑式 Astro 主题。
 
-[![Version](https://img.shields.io/badge/version-1.1.0-527260)](https://github.com/royzrh/hands-astro-theme)
+[![Version](https://img.shields.io/badge/version-1.1.0-527260)](https://github.com/royzrh/verthyr-astro-theme)
 [![Astro](https://img.shields.io/badge/Astro-7.4.13-FF5D01?logo=astro)](https://astro.build/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-527260)](LICENSE)
-[![Build](https://github.com/royzrh/hands-astro-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/royzrh/hands-astro-theme/actions/workflows/ci.yml)
+[![Build](https://github.com/royzrh/verthyr-astro-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/royzrh/verthyr-astro-theme/actions/workflows/ci.yml)
 
 [Live Demo](https://verthyr.royzhao.cn) · [Author's Website](https://royzhao.cn) · [中文说明](#中文说明) · [English](#english)
 
@@ -17,7 +17,7 @@
 
 ---
 
-Verthyr 是一款源自 [Roy Zhao 的个人网站](https://royzhao.cn) 的独立 Astro 主题。以温暖的纸张色调、克制的界面细节和编辑式排版为设计基础，提供适合个人博客、技术笔记与学术写作的静态网站体验。
+Verthyr 是一款面向个人网站的开源 Astro 主题，由 [Roy Zhao](https://royzhao.cn) 维护，在 Axi Theme 的基础上结合个人网站实践持续开发。以温暖的纸张色调、编辑式排版、玻璃导航及动态背景为设计语言，整合博客、学术研究、摄影相册、旅行游记、时刻、友链与内容管理界面。默认静态构建，无需数据库即可体验完整的页面与本地交互。
 
 ## 中文说明
 
@@ -45,8 +45,8 @@ Verthyr 是一款源自 [Roy Zhao 的个人网站](https://royzhao.cn) 的独立
 **环境要求：** Node.js 22.23.4 或更高版本（推荐 Node.js 24），pnpm 11.25.0。
 
 ```bash
-git clone https://github.com/royzrh/hands-astro-theme.git
-cd hands-astro-theme
+git clone https://github.com/royzrh/verthyr-astro-theme.git
+cd verthyr-astro-theme
 
 corepack enable
 corepack pnpm install --frozen-lockfile
@@ -106,7 +106,7 @@ heroImage:
 正文写在第二个 `---` 之后。
 
 - 文章目录名称决定永久链接，例如 `hello/index.md` 对应 `/blog/hello`。
-- 英文界面采用原站的同一份正文；研究和合集也有独立内容集合。
+- 英文译文可在同目录添加 `index-en.md` 或 `index-en.mdx`；无译文时显示默认正文。研究和合集具有独立内容集合。
 - 可选 `updatedDate`、`heroImage`、`pdfUrl` 等字段。
 - 设置 `draft: true` 可排除草稿；未来日期的文章也不会进入已发布集合。
 - 可通过 `tags` 添加多个标签，通过 `category` 指定分类。
@@ -114,7 +114,7 @@ heroImage:
 ### 项目结构
 
 ```text
-hands-astro-theme/
+verthyr-astro-theme/
 ├── public/
 │   ├── fonts/              # 字体与许可
 │   ├── icons/              # 通用图标
@@ -122,7 +122,7 @@ hands-astro-theme/
 ├── src/
 │   ├── assets/styles/      # 主题色彩与阅读排版
 │   ├── components/         # 页面与通用组件
-│   ├── content/blog/       # 中英文文章
+│   ├── content/blogs/      # 博客及可选英文译文
 │   ├── layouts/            # 全站基础布局
 │   ├── pages/              # 静态页面与路由
 │   ├── plugins/            # Markdown 与代码高亮处理
@@ -168,13 +168,13 @@ pnpm exec astro build --force
 
 ## English
 
-Verthyr is a bilingual, editorial-style Astro theme for personal blogs and academic or technical writing. It is derived from Roy Zhao's personal website and designed as an independently maintained static-site starter.
+A bilingual, editorial Astro theme for personal websites, technical writing, research and photography. Maintained by Roy Zhao and adapted from Axi Theme, it brings together blogging, research, photography, travel journals, Moments, friends and an editorial workspace in a static-first site.
 
 ### Quick start
 
 ```bash
-git clone https://github.com/royzrh/hands-astro-theme.git
-cd hands-astro-theme
+git clone https://github.com/royzrh/verthyr-astro-theme.git
+cd verthyr-astro-theme
 corepack enable
 corepack pnpm install --frozen-lockfile
 corepack pnpm dev
@@ -182,7 +182,7 @@ corepack pnpm dev
 
 Use Node.js 22.23.4+ (Node 24 recommended) and pnpm 11.25.0.
 
-Customize `src/site.config.ts` for the site title, author, bilingual biography, avatar, social links and friends. Write Markdown or MDX posts in `src/content/blogs/` and `src/content/blogs/`. Each article directory defines its unique slug; both interface languages render the canonical article. Draft and future-dated posts are excluded from published collections.
+Customize `src/site.config.ts` for the site identity and navigation; edit the JSON content files listed above for the profile, friends and gallery. Write Markdown or MDX posts under `src/content/blogs/<slug>/index.md`. An optional `index-en.md` provides an English translation; otherwise the default article is rendered. Draft and future-dated posts are excluded from published collections.
 
 ### Highlights
 
@@ -198,7 +198,7 @@ Run `pnpm build` and publish `dist/`. Set `SITE_URL` to your production URL. Clo
 
 ## Optional account integration / 可选账号接入
 
-See [backend reference](backend-reference/README.md) for independent backend setup. Copy `.env.example` to `.env` and set your own Supabase URL and publishable key. Never use a service-role or secret key. The account components expect the compatible profile, avatar, blog and comment tables and RLS policies; a blank Supabase project is not sufficient. The hosted demo reuses the main site’s account service. Sessions remain origin-specific; the same registered account works on either site. Only About and Links support live verified-account comments; other modules are local previews.
+See [backend reference](backend-reference/README.md) for independent backend setup. Copy `.env.example` to `.env` and set your own Supabase URL and publishable key. Never use a service-role or secret key. Live comments require a compatible profile and comment schema with row-level security and verified-email policies; a blank Supabase project is not sufficient. The hosted demo reuses the main site’s account service. Sessions remain origin-specific; the same registered account works on either site. Only About and Links support live verified-account comments; other modules are local previews.
 
 ## Complete demo / 完整演示站
 
@@ -206,15 +206,15 @@ See [backend reference](backend-reference/README.md) for independent backend set
 
 ## Scope / 主题范围
 
-Verthyr is a reusable standalone theme with a fictional demo, not a public mirror of the original personal website. Private data and management credentials are not included. Optional account and comment components require a compatible Supabase backend. The hosted demo uses the author’s account service, with separate comment page paths.
+Verthyr is a reusable standalone theme with a fictional demo, not a public mirror of the original personal website. Private data and management credentials are not included. Optional account and comment components require a compatible Supabase backend. The hosted demo shares the maintainer’s account service but stores About and Links messages under separate page paths. It does not publish content or synchronize other features with the maintainer’s personal website.
 
-Verthyr 是面向通用个人网站的独立版本，不包含原个人站点的私人数据或管理凭据。演示站共用主站账号服务，仅关于页与友链页允许经过邮箱认证的账号留言（保留 /hands 路径命名空间）；其他用户须配置自己的兼容后端。
+Verthyr 是面向通用个人网站的独立版本，不包含原个人站点的私人数据或管理凭据。演示站共用主站账号服务，仅关于页与友链页允许经过邮箱认证的账号留言（保留既有留言命名空间，避免历史留言丢失）；其他用户须配置自己的兼容后端。
 
 ## Contributing / 参与贡献
 
 Issues and pull requests are welcome. Please run `pnpm check` and `pnpm build` before submitting changes. For UI changes, include relevant screenshots and describe the tested screen sizes.
 
-欢迎通过 [Issues](https://github.com/royzrh/hands-astro-theme/issues) 提交问题与功能建议，也欢迎提交 Pull Request。
+欢迎通过 [Issues](https://github.com/royzrh/verthyr-astro-theme/issues) 提交问题与功能建议，也欢迎提交 Pull Request。
 
 ## License & Credits / 许可证与致谢
 

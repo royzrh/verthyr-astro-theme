@@ -6,9 +6,8 @@ const en = Astro.currentLocale === 'en'
 const stack = [
   {label:en?'Site version':'网站版本',value:'v'+sitePackage.version},
   {label:en?'Frontend':'前端框架',value:'Astro · Tailwind CSS · TypeScript'},
-  {label:en?'Data & authentication':'数据与认证',value:'Supabase'},
-  {label:en?'Serverless backend':'无服务器后端',value:'Cloudflare Workers'},
-  {label:en?'Deployment':'站点部署',value:'Vercel · GitHub Pages'},
+  {label:en?'Authentication & messages':'认证与留言',value:'Supabase'},
+  {label:en?'Deployment':'站点部署',value:'Cloudflare Pages'},
 ]
 const credits = [
   {name:'Astro',url:'https://astro.build/',role:en?'Site framework':'网站框架',license:'MIT'},
@@ -22,7 +21,7 @@ const credits = [
     <div class='site-info-label'><h2 id='site-copyright-heading'>{en?'Copyright':'版权信息'}</h2></div>
     <div class='site-info-body'>
       <p class='site-owner'>© {new Date().getFullYear()} {en?'Verthyr':'Verthyr'}</p>
-      <p class='site-reserved'>All rights reserved.</p>
+      <p class='site-reserved'>Apache-2.0 · Open-source theme</p>
       <p class='site-info-description'>{en?'Copyright in original content remains with its author, unless otherwise noted. Third-party materials and open-source code retain their respective rights and licenses.':'除另有注明外，本站原创内容的著作权归作者所有。第三方素材与开源代码保留其原有权利及许可。'}</p>
       <a class='site-info-link' href={withBase(en?'/en/terms/copyright':'/terms/copyright')}>{en?'Full copyright notice':'完整版权说明'} <span aria-hidden='true'>→</span></a>
     </div>
@@ -30,13 +29,13 @@ const credits = [
   <section class='site-info-section' aria-labelledby='site-stack-heading'>
     <div class='site-info-label'><h2 id='site-stack-heading'>{en?'Architecture':'技术架构'}</h2></div>
     <div class='site-info-body'>
-      <p class='site-info-description'>{en?'Built on the Astro framework, this website incorporates extensive modifications to the open-source Axi Theme, including page design, component restructuring, and functional extensions. Backend services rely on Supabase and Cloudflare Workers to support content management and publishing, unified authentication, user interaction, and email subscriptions. The website features a multilingual design and responsive layout, with automated builds and deployment across multiple platforms.':'本站基于 Astro 框架，在 Axi Theme 开源主题的基础上进行了大量修改，包括页面设计、组件重构、功能拓展等。后端服务依托 Supabase 与 Cloudflare Workers，支持内容管理与发布、统一身份认证、用户互动及邮件订阅。网站采用多语言设计与响应式布局，通过自动化构建流程部署至多个平台。'}</p>
+      <p class='site-info-description'>{en?'Verthyr is a bilingual editorial Astro theme maintained by Roy Zhao and adapted from Axi Theme. This fictional demonstration integrates blogging, research, photography, travel journals and Moments. It uses static builds on Cloudflare Pages; Supabase is used only for account authentication and verified messages on About and Links. Other interactions and the editorial workspace use local preview data.':'Verthyr 是由 Roy Zhao 维护、基于 Axi Theme 二次开发的双语编辑式 Astro 主题。本演示站整合博客、学术研究、摄影相册、旅行游记及时刻，采用静态构建并部署于 Cloudflare Pages。Supabase 仅用于账号认证及关于页、友链页的认证留言，其余交互及内容管理后台均采用本地预览数据。'}</p>
       <dl class='site-stack'>
         {stack.map(item=><div class='site-stack-row'><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
       </dl>
       <div class='site-privacy'>
         <h3>{en?'Privacy':'隐私说明'}</h3>
-        <p class='site-info-description'>{en?'Public content is available without signing in. Account, interaction and visit statistics data are processed to support the corresponding site features. For details about data handling and your choices, see the privacy policy.':'公开内容无需登录即可浏览。本站为提供账号认证、互动及访问统计等功能处理必要的数据。有关数据的收集、使用、保存及个人信息管理方式，请参阅完整隐私说明。'}</p>
+        <p class='site-info-description'>{en?'Public content is available without signing in. Only authentication and messages on About and Links use live services; visit statistics are illustrative. For details about data handling and your choices, see the privacy policy.':'公开内容无需登录即可浏览。仅账号认证及关于页、友链页留言接入真实服务，访问统计为示例数据。有关数据的收集、使用、保存及个人信息管理方式，请参阅完整隐私说明。'}</p>
         <a class='site-info-link' href={withBase(en?'/en/terms/privacy-policy':'/terms/privacy-policy')}>{en?'Privacy policy':'完整隐私说明'} <span aria-hidden='true'>→</span></a>
       </div>
     </div>

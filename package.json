@@ -73,5 +73,24 @@
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=22.23.4"
-  }
+  },
+  "description": "A bilingual, editorial Astro theme for personal websites, technical writing, research and photography.",
+  "homepage": "https://verthyr.royzhao.cn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/royzrh/verthyr-astro-theme.git"
+  },
+  "bugs": {
+    "url": "https://github.com/royzrh/verthyr-astro-theme/issues"
+  },
+  "keywords": [
+    "astro",
+    "astro-theme",
+    "blog",
+    "photography",
+    "academic",
+    "portfolio",
+    "i18n",
+    "static-site"
+  ]
 }

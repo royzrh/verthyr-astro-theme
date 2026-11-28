@@ -12,9 +12,9 @@ const { articleDate, description, ogImage, title } = Astro.props
 
 const isHomepage = /^\/(?:en\/?)?$/.test(stripBase(Astro.url.pathname))
 const homeDescription = Astro.currentLocale === 'en'
-  ? 'I’m Verthyr. Welcome to my personal blog!'
-  : '我是Verthyr，欢迎访问我的个人博客！'
-const siteTitle = isHomepage || !title ? 'Verthyr' : `Verthyr | ${title}`
+  ? 'A bilingual, editorial Astro theme for personal websites, technical writing, research and photography.'
+  : '面向个人网站、技术写作、学术展示与摄影的双语编辑式 Astro 主题。'
+const siteTitle = isHomepage || !title ? config.title : `${config.title} | ${title}`
 const pageDescription = isHomepage ? homeDescription : description
 const socialTitle = isHomepage ? siteTitle : title
 const siteURL = Astro.site ?? Astro.url

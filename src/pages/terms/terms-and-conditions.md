@@ -3,4 +3,4 @@ title: 使用说明
 layout: ../../layouts/IndividualPage.astro
 ---
 
-本地个人网站草稿。个人内容归 Verthyr所有，Axi Theme 主题源码遵循其原始 Apache-2.0 许可。
+Verthyr 为虚构主题演示站，示例研究、游记与个人资料均用于功能展示。主题采用 Apache-2.0 开源许可，第三方内容遵循其原有许可。账号认证及关于页、友链页留言接入真实服务，其余交互为本地预览。源码及许可见 [GitHub 仓库](https://github.com/royzrh/verthyr-astro-theme)。

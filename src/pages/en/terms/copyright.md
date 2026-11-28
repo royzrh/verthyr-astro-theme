@@ -5,42 +5,9 @@ tocDesktopAt: 768
 back: /en/terms/list
 ---
 
-© 2026 Verthyr. All rights reserved.
+Verthyr is a fictional demonstration of the open-source [Verthyr Astro theme](https://github.com/royzrh/verthyr-astro-theme), maintained by [Roy Zhao](https://royzhao.cn). The theme code and sample content are distributed under Apache-2.0 except where a separate third-party license applies. Retain applicable notices when reusing the project. The fictional persona is not a separate rights holder.
 
-## 1. Ownership and scope
-
-This is the personal website operated by Verthyr. This notice applies to its access domains and associated pages, including the blog, research, photography, travel journals and Moments.
-
-Unless otherwise noted, the author reserves the rights held under applicable law in independently created articles, photographs, illustrations, diagrams, audiovisual works, website designs and other original content. Jointly created, commissioned or separately licensed works are governed by their respective agreements or license notices.
-
-Content on this website is freely available to read. Please refer to the following sections for guidance on quotation, republication and other uses.
-
-## 2. Reading, sharing and quotation
-
-Visitors are welcome to read, bookmark and share original links to this website.
-
-Quotations for personal learning, research, criticism or commentary are welcome within the exceptions permitted by applicable law. Please identify the author, work and original link, preserve its meaning and limit quotations to what is appropriate for their purpose.
-
-Where an individual work carries a separate license, that license applies.
-
-## 3. Reproduction and permission
-
-Except where permitted by law or an existing license, please obtain prior permission for:
-
-- Republishing entire works, bulk copying, mirroring or incorporating original content into other websites, publications, databases or asset libraries.
-- Republishing photographs or illustrations, or using them as publicly displayed assets, promotional images, wallpapers or other design materials.
-- Publicly distributing translations, adaptations or derivative works.
-- Using original content in advertisements, commercial promotions, paid products, commercial datasets or other commercial activities.
-
-Authorized use must comply with the agreed purpose, scope, duration and attribution requirements. Permission does not extend beyond its agreed scope or permit sublicensing unless expressly agreed. Attribution alone does not constitute permission.
-
-## 4. Attribution and integrity
-
-Please respect authorship and the integrity of original works. Do not misrepresent authorship, remove copyright notices without authorization or claim another person's work as your own.
-
-Where cropping, formatting, translation or other editing is authorized, preserve the essential meaning of the work and avoid misleading suggestions of the author's endorsement of other people, organizations, products or views.
-
-## 5. Open-source projects and third-party content
+## Open-source projects and third-party content
 
 Built with [Astro](https://astro.build/) and [Axi Theme](https://github.com/Axi404/Axi-Theme) (Apache-2.0). Animated backgrounds use [Living ASCII](https://github.com/yusen-dev/living-ascii) and [Three.js](https://threejs.org/) under the MIT license ([Living ASCII license](/living-ascii/LICENSE.txt) · [Three.js license](/living-ascii/THREE-LICENSE.txt)).
 
