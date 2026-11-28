@@ -6,7 +6,7 @@
 
 一款用于记录生活、研究与摄影的双语 Astro 主题。
 
-[![Version](https://img.shields.io/badge/version-1.1.0-527260)](https://github.com/royzrh/verthyr-astro-theme)
+[![Version](https://img.shields.io/badge/version-0.1.0-527260)](https://github.com/royzrh/verthyr-astro-theme)
 [![Astro](https://img.shields.io/badge/Astro-7.4.13-FF5D01?logo=astro)](https://astro.build/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-527260)](LICENSE)
 [![Build](https://github.com/royzrh/verthyr-astro-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/royzrh/verthyr-astro-theme/actions/workflows/ci.yml)
