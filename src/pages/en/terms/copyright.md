@@ -5,11 +5,11 @@ tocDesktopAt: 768
 back: /en/terms/list
 ---
 
-© 2026 Lin Chen. All rights reserved.
+© 2026 Verthyr. All rights reserved.
 
 ## 1. Ownership and scope
 
-This is the personal website operated by Lin Chen. This notice applies to its access domains and associated pages, including the blog, research, photography, travel journals and Moments.
+This is the personal website operated by Verthyr. This notice applies to its access domains and associated pages, including the blog, research, photography, travel journals and Moments.
 
 Unless otherwise noted, the author reserves the rights held under applicable law in independently created articles, photographs, illustrations, diagrams, audiovisual works, website designs and other original content. Jointly created, commissioned or separately licensed works are governed by their respective agreements or license notices.
 

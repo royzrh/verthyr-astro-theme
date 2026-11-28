@@ -33,7 +33,7 @@ class Moments extends HTMLElement {
       {id:'sample-meadow',body:this.t('清晨的山野，空气里带着青草的气息。','A quiet morning among the hills.'),photo:'/images/meadow.svg',weather:'sunny'},
       {id:'sample-horizon',body:this.t('把一小段暮色收进今天的日记。','A little piece of twilight in today’s journal.'),photo:'/images/horizon.svg',weather:'cloudy'},
       {id:'sample-reading',body:this.t('读完一本书，写下几个新的想法。','Finished a book and wrote down a few new ideas.'),photo:'',weather:'rainy'}
-    ].map((r,i)=>{if(r.photo)this.demoPhotos.set(r.id,r.photo);return {id:r.id,user_id:null,author_name:'Lin Chen',body:r.body,parent_id:null,root_id:null,reply_to_name:null,pinned:i===0,created_at:new Date(Date.UTC(2026,0,i+1,9)).toISOString(),like_count:i+2,liked:false,reply_count:0,weather:r.weather,card_color:'paper'}})
+    ].map((r,i)=>{if(r.photo)this.demoPhotos.set(r.id,r.photo);return {id:r.id,user_id:null,author_name:'Verthyr',body:r.body,parent_id:null,root_id:null,reply_to_name:null,pinned:i===0,created_at:new Date(Date.UTC(2026,0,i+1,9)).toISOString(),like_count:i+2,liked:false,reply_count:0,weather:r.weather,card_color:'paper'}})
   }
   private user:User|null|undefined
   private nickname=''

@@ -7,7 +7,7 @@ comment: true
 kind: project
 status: ongoing
 tags: [hands]
-authors: [Lin Chen]
+authors: [Verthyr]
 ---
 
 ## 研究背景

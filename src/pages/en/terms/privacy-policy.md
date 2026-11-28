@@ -5,7 +5,7 @@ tocDesktopAt: 768
 back: /en/terms/list
 ---
 
-This policy applies to the personal website operated by Lin Chen and its access domains. Public content is accessible without registration or sign-in.
+This policy applies to the personal website operated by Verthyr and its access domains. Public content is accessible without registration or sign-in.
 
 ## 1. Collection and use of personal information
 
@@ -53,6 +53,6 @@ To request access to, correction or deletion of personal information, or to clos
 
 This policy is updated to reflect changes to website features and personal information processing. The current version is published on this page.
 
-Website operator and personal information controller: Lin Chen
+Website operator and personal information controller: Verthyr
 
 Email: [example.com](mailto:example.com)

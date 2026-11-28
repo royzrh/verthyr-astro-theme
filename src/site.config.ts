@@ -1,11 +1,11 @@
 import type { CardListData, Config, IntegrationUserConfig, ThemeUserConfig } from './types'
 export const theme: ThemeUserConfig = {
-  title: 'HANDS', author: 'Lin Chen', author_en: 'Lin Chen',
-  description: '林晨的示例网站 · 阅读、研究与摄影',
-  description_en: 'Lin Chen · Notes, research and photography',
+  title: 'HANDS', author: 'Verthyr', author_en: 'Verthyr',
+  description: 'Verthyr的示例网站 · 阅读、研究与摄影',
+  description_en: 'Verthyr · Notes, research and photography',
   favicon: '/images/avatar.svg',
   locale: { lang: 'zh-CN', attrs: 'zh_CN', dateLocale: 'zh-CN', dateOptions: {year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Shanghai'} },
-  logo: { src: 'src/assets/avatar.webp', alt: 'Lin Chen 的头像' },
+  logo: { src: 'src/assets/avatar.webp', alt: 'Verthyr 的头像' },
   titleDelimiter: '', prerender: true, npmCDN: 'https://cdn.jsdelivr.net/npm', head: [], customCss: [],
   header: { menu: [
     {title:'博客',link:'/blog/all'}, {title:'研究',link:'/academic'},
