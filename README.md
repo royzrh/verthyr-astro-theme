@@ -210,6 +210,13 @@ Verthyr is a reusable standalone theme with a fictional demo, not a public mirro
 
 Verthyr 是面向通用个人网站的独立版本，不包含原个人站点的私人数据或管理凭据。演示站共用主站账号服务，仅关于页与友链页允许经过邮箱认证的账号留言（保留既有留言命名空间，避免历史留言丢失）；其他用户须配置自己的兼容后端。
 
+## Contributors / 贡献者
+
+| Contributor / 贡献者 | Role / 贡献内容 |
+| --- | --- |
+| [Roy Zhao](https://github.com/royzrh) | Project maintainer, design direction and feature decisions / 项目维护、设计方向与功能决策 |
+| [ChatGPT (GPT-6.2)](https://chatgpt.com/) | AI-assisted development, component refactoring, testing and documentation / AI 辅助开发、组件重构、测试与文档维护 |
+
 ## Contributing / 参与贡献
 
 Issues and pull requests are welcome. Please run `pnpm check` and `pnpm build` before submitting changes. For UI changes, include relevant screenshots and describe the tested screen sizes.
