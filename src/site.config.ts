@@ -1,7 +1,7 @@
 // Edit this file to personalize HANDS. Never put private credentials here.
 export const siteConfig = {
   title: 'HANDS',
-  url: 'https://example.com',
+  url: process.env.SITE_URL || 'https://example.com',
   author: 'Your Name',
   description: { zh: '记录生活、思考与创造。', en: 'Notes on life, ideas and making things.' },
   location: { zh: '你的城市', en: 'Your city' },
