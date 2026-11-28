@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 661.470053838 100" fill="#111111" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 679.470053838 100" fill="#111111" role="img" aria-labelledby="title">
 <title id="title">VERTHYR</title>
 <path d="M0 0H34.77L57 39L79.23 0H114L57 100Z"/>
-<path transform="translate(114 0)" d="M0 0H81V24H32V39H68V61H32V76H81V100H0Z"/>
-<path transform="translate(195 0)" d="M0 0H47.5C64.8 0 78.5 14 78.5 32S65.2 63.5 49 63.5L86 100H0Z"/>
-<path transform="translate(281 0)" d="M0 0H87V35.8H63.2V100H23.8V35.8H0Z"/>
-<path transform="translate(368 0)" d="M0 0H37.2V33H54.8V0H92V100H54.8V67H37.2V100H0Z"/>
-<path transform="translate(460 0)" d="M0 0H115.470053838L57.735026919 100Z"/>
-<path transform="translate(575.470053838 0)" d="M0 0H47.5C64.8 0 78.5 14 78.5 32S65.2 63.5 49 63.5L86 100H0Z"/>
+<path transform="translate(117 0)" d="M0 0H81V24H32V39H68V61H32V76H81V100H0Z"/>
+<path transform="translate(201 0)" d="M0 0H47.5C64.8 0 78.5 14 78.5 32S65.2 63.5 49 63.5L86 100H0Z"/>
+<path transform="translate(290 0)" d="M0 0H87V35.8H63.2V100H23.8V35.8H0Z"/>
+<path transform="translate(380 0)" d="M0 0H37.2V33H54.8V0H92V100H54.8V67H37.2V100H0Z"/>
+<path transform="translate(475 0)" d="M0 0H115.470053838L57.735026919 100Z"/>
+<path transform="translate(593.470053838 0)" d="M0 0H47.5C64.8 0 78.5 14 78.5 32S65.2 63.5 49 63.5L86 100H0Z"/>
 </svg>
