@@ -1,0 +1,146 @@
+---
+import type { MarkdownHeading } from 'astro'
+
+import { generateToc } from '@/plugins/toc'
+import TOCHeading from './TOCHeading.astro'
+
+interface Props {
+  headings: MarkdownHeading[]
+  class?: string
+  id?: string
+  desktopAt?: number
+}
+
+const { headings, class: className, desktopAt = 1024, ...props } = Astro.props
+
+const toc = generateToc(headings)
+---
+
+<toc-heading class={className} data-desktop-at={desktopAt} {...props}>
+  <details class='toc-panel' open>
+  <summary class='font-semibold cursor-pointer'>TABLE OF CONTENTS</summary>
+  <ul class='mt-4 text-card-foreground'>
+    {toc.map((heading) => <TOCHeading heading={heading} />)}
+  </ul>
+  </details>
+</toc-heading>
+<style>
+  .toc-panel { border: 1px solid hsl(var(--border)); border-radius: .75rem; padding: .9rem; }
+  @media(min-width:768px) and (max-width:1023px) { toc-heading[data-desktop-at='768'] .toc-panel {border:0;padding:0} toc-heading[data-desktop-at='768'] .toc-panel>summary {list-style:none;pointer-events:none} toc-heading[data-desktop-at='768'] .toc-panel>summary::-webkit-details-marker {display:none} }
+  @media(min-width:1024px) { .toc-panel {border:0;padding:0} .toc-panel>summary {list-style:none;pointer-events:none} .toc-panel>summary::-webkit-details-marker {display:none} }
+</style>
+
+<script>
+  // This script tag is useful only if you want to display the TOC alongside the blog post...
+  // ... and highlight the section that the user is currently reading through.
+  // Feel free to remove this tag if you don't need this type of functionality.
+
+  interface TOCLink {
+    element: HTMLAnchorElement
+    progressBar: HTMLElement
+    slug: string
+  }
+
+  interface HeadingProgress {
+    inView: boolean
+    progress: number
+  }
+
+  class TOC extends HTMLElement {
+    headings: HTMLElement[] = []
+    tocLinks: TOCLink[] = []
+    headingProgress: Record<string, HeadingProgress> = {}
+
+    constructor() {
+      super()
+
+      // Only listed anchors define section boundaries. Dialog titles and other
+      // unlisted headings must not shorten a section's scroll range.
+      this.tocLinks = Array.from(this.querySelectorAll('a[href^="#"]')).map((link) => ({
+        element: link as HTMLAnchorElement,
+        progressBar: link.previousElementSibling as HTMLElement,
+        slug: (link.getAttribute('href') || '').substring(1)
+      }))
+      this.headings = this.tocLinks
+        .map(({ slug }) => document.getElementById(slug))
+        .filter((heading): heading is HTMLElement => heading instanceof HTMLElement)
+    }
+
+    updatePositionAndStyle = () => {
+      const windowHeight = window.innerHeight
+      const contentEl = document.querySelector('#content') as HTMLElement
+      const contentTop = contentEl?.getBoundingClientRect().top + window.scrollY || 0
+      const postOffset = (contentEl?.offsetHeight || 0) + contentTop
+
+      this.headings.forEach((el, index) => {
+        const elTop = el.getBoundingClientRect().top + window.scrollY
+        const nextHeadingTop = this.headings[index + 1]
+          ? this.headings[index + 1].getBoundingClientRect().top + window.scrollY
+          : postOffset
+        const range = [elTop - window.scrollY, nextHeadingTop - window.scrollY - el.offsetHeight]
+        const progress = (windowHeight - range[0]) / (range[1] - range[0])
+
+        this.headingProgress[el.id] = {
+          inView: range[0] < windowHeight && range[1] > 0,
+          progress: Math.max(0, Math.min(1, progress))
+        }
+      })
+
+      this.tocLinks.forEach(({ element: el, progressBar: bar, slug }, i) => {
+        const state = this.headingProgress[slug]
+        if (state) {
+          const { inView, progress } = state
+          el.classList.toggle('highlight', inView)
+          el.classList.toggle('highlight-bg-translucent', inView)
+          el.classList.toggle(
+            'rounded-t-2xl',
+            inView && (i == 0 || !this.headingProgress[this.tocLinks[i - 1]?.slug]?.inView)
+          )
+          el.classList.toggle(
+            'rounded-b-2xl',
+            inView &&
+              (i == this.tocLinks.length - 1 ||
+                !this.headingProgress[this.tocLinks[i + 1]?.slug]?.inView)
+          )
+          bar.classList.toggle('readed', !inView && progress == 1)
+          bar.classList.toggle('highlight-bg', inView)
+          bar.style.setProperty('height', `${progress * 90}%`)
+        }
+      })
+    }
+
+    connectedCallback() {
+      const panel = this.querySelector('details')
+      const desktop = window.matchMedia(`(min-width: ${Number(this.dataset.desktopAt) || 1024}px)`)
+      const fitPanel = () => { if (panel) panel.open = desktop.matches }
+      fitPanel()
+      desktop.addEventListener('change', fitPanel)
+
+      // Smooth scroll
+      this.tocLinks.forEach((link) => {
+        link.element.addEventListener('click', (e) => {
+          e.preventDefault()
+          // Push the history to add the hash at the end of the URL
+          const directHeading = this.headings.find((heading) => heading.id === link.slug)
+          if (directHeading) {
+            // Push the history to add the hash at the end of the URL
+            history.pushState(
+              null,
+              directHeading.textContent || '',
+              link.element.getAttribute('href')
+            )
+            directHeading.scrollIntoView({ behavior: 'smooth' })
+          } else {
+            console.warn(`No heading found for slug: ${link.slug}`)
+          }
+        })
+      })
+
+      // Initial first and listen to scroll event
+      setInterval(this.updatePositionAndStyle, 100)
+      window.addEventListener('scroll', this.updatePositionAndStyle)
+    }
+  }
+
+  customElements.define('toc-heading', TOC)
+</script>

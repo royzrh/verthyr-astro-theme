@@ -1,0 +1,6 @@
+---
+import Base from '@/layouts/BaseLayout.astro'
+import {siteConfig as config} from '@/site-config'
+const en=Astro.currentLocale==='en'
+---
+<Base title={en?'About':'关于'}><main class="hands-main"><h1>{en?'About':'关于'}</h1><div class="prose prose-hands dark:prose-invert mt-8"><p>{config.description[en?'en':'zh']}</p><h2>HANDS</h2><p>{en?'An editorial Astro theme, derived from Axi Theme and adapted for independent personal websites.':'HANDS 是基于 Axi Theme 二次开发的编辑式 Astro 个人网站主题。'}</p><p><a href="https://axi404.top/">Axi Theme</a> · Apache-2.0</p></div></main></Base>

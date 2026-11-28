@@ -1,0 +1,6 @@
+---
+import Base from '@/layouts/BaseLayout.astro'
+import {siteConfig} from '@/site-config'
+const en=Astro.currentLocale==='en'
+---
+<Base title={en?'Links':'友情链接'}><main class="hands-main"><h1>{en?'Links':'友情链接'}</h1><div class="grid gap-4 sm:grid-cols-2 mt-8">{siteConfig.friends.map(friend=><a class="rounded-lg border bg-card p-5 transition hover:bg-muted" href={friend.url} target="_blank" rel="noopener noreferrer"><h2 class="font-semibold">{friend.name} ↗</h2><p class="mt-2 text-sm text-muted-foreground">{friend.description[en?'en':'zh']}</p></a>)}</div></main></Base>

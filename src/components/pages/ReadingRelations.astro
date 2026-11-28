@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import { withBase } from '@/utils/paths'
+type Post = CollectionEntry<'blog'>
+interface Props { current:Post; related:Post[] }
+const {current,related}=Astro.props
+const en=Astro.currentLocale==='en'
+const categories:Record<string,string>=en?{daily:'Writing',research:'Academic',tech:'Technical',travel:'Travel'}:{daily:'文字',research:'学术',tech:'技术',travel:'旅行'}
+const dateFormat=new Intl.DateTimeFormat(en?'en':'zh-CN',{year:'numeric',month:'short',day:'numeric',timeZone:'Asia/Shanghai'})
+const href=(id:string)=>getRelativeLocaleUrl(Astro.currentLocale||'zh','/blog/'+id).replace(/\/$/,'')
+const list=related.slice(0,4)
+---
+{list.length>0 && <aside class="reading-relations" aria-label={en?'Related articles':'相关阅读'} data-reading-relations>
+  <h2>{en?'Related articles':'相关阅读'}</h2>
+  <ul class="reading-relation-cards">
+    {list.map(post=><li>
+      <a href={href(post.id)} class="reading-relation-card" data-astro-prefetch>
+        <div class="reading-relation-card-meta"><span>{categories[post.data.category]||post.data.category}</span><time datetime={post.data.publishDate.toISOString()}>{dateFormat.format(post.data.publishDate)}</time></div>
+        <span class="reading-relation-card-title">{post.data.title}</span>
+      </a>
+    </li>)}
+  </ul>
+  <a href={withBase((en?'/en':'')+'/blog/'+current.data.category)} class="reading-relation-more">{en?'View more':'查看更多'}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</aside>}
+<style>
+  .reading-relations { display:none; }
+  @media(min-width:1280px) {
+    .reading-relations { display:flex; flex-direction:column; gap:16px; width:100%; margin-top:64px; min-width:0; }
+    .reading-relations h2 { font-size:15px; font-weight:600; line-height:1.3; margin:0; }
+    .reading-relation-cards { list-style:none; padding:0 14px; margin:0; display:flex; flex-direction:column; gap:0; border:1px solid hsl(var(--border)); border-radius:4px; background:hsl(var(--foreground)/.025); overflow:hidden; }
+    .reading-relation-cards > li { position:relative; min-width:0; }
+    .reading-relation-cards > li + li::before { content:""; position:absolute; top:0; inset-inline:0; height:1px; background:color-mix(in srgb,hsl(var(--foreground)) 16%,hsl(var(--background))); pointer-events:none; }
+    .reading-relation-card { display:block; padding:14px 0; border:0; background:transparent; transition:color .2s; text-decoration:none; }
+    .reading-relation-card:hover { color:hsl(var(--muted-foreground)); }
+    .reading-relation-card-meta { display:flex; flex-wrap:wrap; gap:4px 10px; margin-bottom:8px; font-size:11px; line-height:1.5; color:hsl(var(--muted-foreground)); }
+    .reading-relation-card-title { font-size:13px; line-height:1.54; display:block;  overflow-wrap:anywhere; }
+    .reading-relation-more { display:inline-flex; align-self:flex-start; align-items:center; gap:8px; margin-top:-8px; border:1px solid hsl(var(--border)); border-radius:4px; padding:6px 10px; font-size:13px; text-decoration:none; transition:background .2s; }
+    .reading-relation-more:hover { background:hsl(var(--muted)); }
+  }
+</style>

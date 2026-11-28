@@ -1,0 +1,88 @@
+---
+import Base from '@/layouts/BaseLayout.astro'
+import Section from '@/components/home/Section.astro'
+import {siteConfig as config} from '@/site-config'
+import {getBlogCollection} from '@/server'
+const en=Astro.currentLocale==='en',prefix=en?'/en':'',lang=en?'en':'zh'
+const posts=await getBlogCollection(en)
+---
+<Base home>
+<main class="home-layout hands-main">
+<section class="home-profile" id="content-header"><div class="profile-heading">
+<img src={config.avatar} alt={en?'Profile avatar':'头像'} width="240" height="240" class="size-32 shrink-0 rounded-lg border object-cover sm:size-44"/>
+<div class="profile-details flex flex-col gap-y-4"><h1>{config.author}</h1><div class="profile-tags flex flex-wrap gap-2"><span>{config.location[lang]}</span>{config.social.map(s=><a href={s.url} rel="noopener noreferrer">{s.label}</a>)}</div></div>
+</div></section>
+<div class="home-content" id="content">
+<Section class="home-about" title={en?'About':'关于'}><p class="text-muted-foreground">{config.description[lang]}</p><a class="self-end text-sm" href={prefix+'/about'}>{en?'More':'更多'} →</a></Section>
+<Section class="home-education" title={en?'Writing':'文字'}><a class="rounded-xl border bg-card px-6 py-4" href={prefix+'/blog/all'}>{en?'Read the blog':'阅读博客'} →</a></Section>
+<Section class="home-album" title={en?'Archive':'归档'}><a class="rounded-xl border bg-card px-6 py-4" href={prefix+'/archives'}>{en?'Browse the archive':'浏览文章归档'} →</a></Section>
+<Section class="home-statistics" title={en?'Recent articles':'最近文章'}><div class="text-sm text-muted-foreground">{posts.length} {en?'published articles':'篇已发布文章'}</div><ol>{posts.slice(0,5).map(post=><li class="border-b py-3 flex justify-between gap-4"><a href={prefix+'/blog/'+post.id}>{post.data.title}</a><time class="text-xs text-muted-foreground" datetime={post.data.publishDate.toISOString()}>{post.data.publishDate.toISOString().slice(0,10)}</time></li>)}</ol></Section>
+</div></main></Base>
+<style>
+  .home-layout { display: grid; gap: 2.5rem; align-items: start; }
+  .home-profile { min-width: 0; }
+  .profile-heading { display: flex; align-items: center; gap: 1.5rem; }
+  .profile-details { min-width: 0; }
+  .profile-details h1 { letter-spacing: -.035em; }
+  .home-content { display: grid; gap: 2.5rem; min-width: 0; }
+  .home-content :global(section) { min-width: 0; }
+  .home-content :global(section > div:last-child) { min-width: 0; }
+  .home-about :global(p) { line-height: 1.95; }
+  @media (min-width: 768px) {
+    .home-content :global(.home-education > div:last-child > a),
+    .home-content :global(.home-album > div:last-child > a) {
+      flex: 1;
+      height: auto;
+      display: block;
+    }
+  }
+  @media (max-width: 1023px) {
+    .home-about :global(p) { text-align: start; text-align-last: auto; text-justify: none; text-wrap: wrap; white-space: normal; word-spacing: normal; letter-spacing: normal; overflow-wrap: break-word; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .home-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-content :global(section) { flex-direction: column; gap: 1.25rem; }
+    .home-content :global(.home-about), .home-content :global(.home-statistics), .home-content :global(.home-activity) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .home-layout { grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); padding-block: 1.25rem 2rem; }
+    .home-profile { position: sticky; top: 7rem; padding-top: .25rem; }
+    .profile-heading { flex-direction: column; align-items: flex-start; gap: 1.75rem; }
+    .profile-details { gap: 1.25rem; }
+    .profile-details h1 { font-size: 2.25rem; }
+    .profile-details :global(.flex-wrap) { row-gap: .5rem; }
+    .home-content { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; row-gap: 2.75rem; }
+    .home-content :global(section) { flex-direction: column; gap: 1.25rem; }
+    .home-content :global(section > div:first-child) { min-width: 0; }
+    .home-content :global(h2) { font-size: 1.15rem; letter-spacing: .015em; }
+    .home-content :global(.home-about), .home-content :global(.home-statistics), .home-content :global(.home-activity) { grid-column: 1 / -1; }
+    .home-about :global(h2) { font-size: 1.75rem; letter-spacing: -.025em; }
+    .home-about :global(p) { font-size: 1.0625rem; }
+    .home-content :global(.home-education), .home-content :global(.home-album) { padding-top: 1.5rem; border-top: 1px solid hsl(var(--border)); }
+  }
+  @media (max-width: 479px) {
+    .profile-heading { gap: 1rem; align-items: flex-start; }
+    .profile-heading :global(img) { width: 9.5rem; height: 9.5rem; }
+    .profile-details h1 { font-size: clamp(1.75rem, 8vw, 2rem); line-height: 1; margin-top: calc(-.25em + 10px); }
+    .profile-details { flex: 1; gap: .75rem; }
+    .profile-tags { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: .375rem; }
+    .profile-tags > :global(*) { width: fit-content; max-width: 100%; min-height: 2.5rem; padding: .5rem; justify-content: flex-start; font-size: .9375rem; }
+  }
+  @media (max-width: 359px) {
+    .profile-heading { gap: .75rem; }
+    .profile-heading :global(img) { width: 8.75rem; height: 8.75rem; }
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :global(html:not(.dark)) .home-content :global(.home-education > div:last-child > a),
+    :global(html:not(.dark)) .home-content :global(.home-album > div:last-child > a) {
+      background-color: hsl(var(--card) / .58);
+      -webkit-backdrop-filter: blur(16px) saturate(1.08);
+      backdrop-filter: blur(16px) saturate(1.08);
+    }
+    :global(html:not(.dark)) .home-content :global(.home-education > div:last-child > a:hover),
+    :global(html:not(.dark)) .home-content :global(.home-album > div:last-child > a:hover) {
+      background-color: hsl(var(--card) / .68);
+    }
+  }
+</style>

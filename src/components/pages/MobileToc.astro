@@ -1,0 +1,88 @@
+---
+import type { MarkdownHeading } from 'astro'
+interface Props { headings: MarkdownHeading[]; desktopAt?: 768 | 1024; editorial?: boolean }
+const { headings, desktopAt = 1024, editorial = false } = Astro.props
+const en = Astro.currentLocale === 'en'
+const label = en ? 'Table of contents' : '目录'
+---
+<div class:list={["mobile-toc-dock",{"editorial-mobile-toc":editorial}]} data-mobile-toc data-desktop-at={desktopAt}>
+  <nav id="mobile-toc-panel" class="mobile-toc-panel" aria-label={label} aria-hidden="true" inert>
+    <div class="mobile-toc-title">{label}</div>
+    <ul>
+      {headings.map(h => <li><a href={`#${h.slug}`} style={`--toc-indent:${Math.max(0,h.depth-2)}`}>{h.text.replace(/\s*#\s*$/, '')}</a></li>)}
+    </ul>
+  </nav>
+  <button class="mobile-toc-button" type="button" aria-label={label} aria-controls="mobile-toc-panel" aria-expanded="false">
+    <svg class="toc-list-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r=".85" fill="currentColor"/><circle cx="4" cy="12" r=".85" fill="currentColor"/><circle cx="4" cy="18" r=".85" fill="currentColor"/>
+    </svg>
+    <svg class="toc-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+</div>
+<style>
+  .mobile-toc-dock{display:none}
+  @media(max-width:1023px){
+    .mobile-toc-dock{display:block;position:fixed;z-index:90;right:1rem;bottom:2rem;transition:bottom .3s ease;--dock-size:2.5rem;--dock-gap:.625rem}
+    :global(#to-top-btn[data-show=true]) ~ .mobile-toc-dock{bottom:calc(2rem + var(--dock-size) + var(--dock-gap))}
+    .mobile-toc-button{display:grid;place-items:center;width:var(--dock-size);height:var(--dock-size);border:2px solid transparent;border-radius:50%;background:hsl(var(--muted));color:hsl(var(--muted-foreground));cursor:pointer;transition:color .2s,border-color .2s}
+    .mobile-toc-button:is(:hover,:focus-visible,[aria-expanded=true]){color:hsl(var(--primary));border-color:hsl(var(--border)/.75)}
+    .mobile-toc-button svg{grid-area:1/1;width:1.2rem;height:1.2rem;transition:opacity .18s ease,transform .24s cubic-bezier(.2,.75,.25,1)}
+    .toc-close-icon{opacity:0;transform:rotate(-45deg) scale(.8)}
+    .mobile-toc-button[aria-expanded=true] .toc-list-icon{opacity:0;transform:rotate(45deg) scale(.8)}
+    .mobile-toc-button[aria-expanded=true] .toc-close-icon{opacity:1;transform:rotate(0) scale(1)}
+    .mobile-toc-panel{position:absolute;right:0;bottom:calc(100% + .75rem);width:min(16.5rem,calc(100vw - 2rem));max-height:min(55dvh,22rem);overflow:auto;overscroll-behavior:contain;padding:.65rem;border:1px solid hsl(var(--border));border-radius:.9rem;background:hsl(var(--background));box-shadow:0 8px 28px hsl(var(--foreground)/.10);color:hsl(var(--foreground))}
+    .mobile-toc-panel{transform-origin:bottom right;opacity:0;transform:translateY(8px) scale(.96);visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .26s cubic-bezier(.2,.75,.25,1),visibility 0s linear .26s}
+    .mobile-toc-dock[data-open=true] .mobile-toc-panel{opacity:1;transform:translateY(0) scale(1);visibility:visible;pointer-events:auto;transition-delay:0s}
+    .mobile-toc-title{font-size:.75rem;font-weight:600;color:hsl(var(--muted-foreground));letter-spacing:.04em;padding:.3rem .6rem .5rem;border-bottom:1px solid hsl(var(--border));margin-bottom:.25rem}
+    .mobile-toc-panel ul{list-style:none;padding:0;margin:0}
+    .mobile-toc-panel a{display:block;padding:.55rem .6rem;padding-inline-start:calc(.6rem + var(--toc-indent)*.65rem);font-size:.875rem;line-height:1.5;border-radius:.4rem;overflow-wrap:anywhere}
+    .mobile-toc-panel a:is(:hover,:focus-visible,[aria-current=true]){color:hsl(var(--primary));background:hsl(var(--muted))}
+  }
+  @media(min-width:640px) and (max-width:1023px){.mobile-toc-dock{right:2rem;--dock-size:3rem}}
+  @media(min-width:768px){.mobile-toc-dock[data-desktop-at="768"]{display:none}}
+  @media(prefers-reduced-motion:reduce){.mobile-toc-dock,.mobile-toc-button,.mobile-toc-panel,.mobile-toc-button svg{transition:none}}
+  @media(max-width:1023px) {
+    .editorial-mobile-toc .mobile-toc-panel { border-radius:6px; padding:14px; box-shadow:0 8px 30px hsl(var(--foreground)/.08); }
+    .editorial-mobile-toc .mobile-toc-title { padding:4px 2px 12px; font-weight:500; letter-spacing:.02em; margin-bottom:6px; }
+    .editorial-mobile-toc .mobile-toc-panel a { padding-block:8px; border-radius:3px; font-size:13px; }
+    .editorial-mobile-toc .mobile-toc-button { border:1px solid hsl(var(--border)); background:hsl(var(--background)); }
+  }
+</style>
+<script>
+  const dock=document.querySelector<HTMLElement>('[data-mobile-toc]')
+  if(dock){
+    const button=dock.querySelector<HTMLButtonElement>('button')!
+    const panel=dock.querySelector<HTMLElement>('nav')!
+    const links=[...panel.querySelectorAll<HTMLAnchorElement>('a')]
+    const media=matchMedia(`(max-width:${Number(dock.dataset.desktopAt||1024)-1}px)`)
+    const headings=links.map(link=>{
+      const raw=link.getAttribute('href')?.slice(1)||''
+      let target=document.getElementById(raw)
+      if(!target){try{target=document.getElementById(decodeURIComponent(raw))}catch{}}
+      return {link,target}
+    }).filter(item=>item.target)
+    const updateCurrent=()=>{
+      let current=headings[0]
+      for(const item of headings){if(item.target!.getBoundingClientRect().top<=120)current=item}
+      for(const item of headings){if(item===current)item.link.setAttribute('aria-current','true');else item.link.removeAttribute('aria-current')}
+    }
+    const isOpen=()=>dock.dataset.open==='true'
+    const setOpen=(open:boolean)=>{
+      dock.dataset.open=String(open)
+      button.setAttribute('aria-expanded',String(open))
+      panel.setAttribute('aria-hidden',String(!open));panel.inert=!open
+      if(open)updateCurrent()
+    }
+    button.addEventListener('click',()=>setOpen(!isOpen()))
+    document.addEventListener('pointerdown',e=>{if(isOpen()&&!dock.contains(e.target as Node))setOpen(false)})
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){setOpen(false);button.focus()}})
+    media.addEventListener('change',()=>setOpen(false))
+    window.addEventListener('scroll',()=>{if(isOpen())updateCurrent()},{passive:true})
+    for(const {link,target} of headings){
+      link.addEventListener('click',e=>{
+        e.preventDefault();setOpen(false);history.pushState(null,'',link.hash)
+        target!.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'})
+      })
+    }
+  }
+</script>

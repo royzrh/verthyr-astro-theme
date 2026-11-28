@@ -1,0 +1,9 @@
+verifyDepsBeforeRun: false
+# Native tools required by Astro and image processing in clean CI installs.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+
+overrides:
+  '@types/hast': 3.0.5

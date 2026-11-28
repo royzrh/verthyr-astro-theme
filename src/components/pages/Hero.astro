@@ -1,0 +1,85 @@
+---
+import { withBase } from '@/utils/paths'
+import { Image } from 'astro:assets'
+import type { InferEntrySchema } from 'astro:content'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+interface Props {
+  data: InferEntrySchema<'blog'>
+  remarkPluginFrontmatter: Record<string, unknown>
+  part?: 'header' | 'cover' | 'meta' | 'intro'
+}
+const { data, remarkPluginFrontmatter, part = 'header' } = Astro.props
+const { title, description, draft, heroImage, publishDate, updatedDate, tags, pixivLink, category, pdfUrl } = data
+const en = Astro.currentLocale === 'en'
+const prefix = en ? '/en' : ''
+const labels:Record<string,string> = en ? {daily:'Writing',research:'Academic',tech:'Technical',travel:'Travel'} : {daily:'文字',research:'学术',tech:'技术',travel:'旅行'}
+const dateFormat = new Intl.DateTimeFormat(en?'en':'zh-CN',{year:'numeric',month:'short',day:'numeric',timeZone:'Asia/Shanghai'})
+const readingTime = String(remarkPluginFrontmatter.minutesRead ?? '')
+const imageProps = heroImage ? (typeof heroImage.src==='string' ? {src:withBase(heroImage.src),width:heroImage.width||1200,height:heroImage.height||630} : {src:heroImage.src,width:heroImage.width||1200,height:heroImage.height||630}) : undefined
+const pdfHref=pdfUrl ? (pdfUrl.startsWith('/')?withBase(pdfUrl):pdfUrl) : undefined
+---
+{part === 'header' && <div class:list={['article-editorial-hero',{'article-with-cover':imageProps}]}>
+  <div class="article-editorial-title">
+    {draft && <span class="article-draft">{en?'Draft':'草稿'}</span>}
+    <h1>{title}</h1>
+    {pdfHref && <a class="article-pdf-action" href={pdfHref} target="_blank" rel="noopener noreferrer">{en?'Read as PDF':'Read as PDF'}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>}
+  </div>
+</div>}
+{part === 'cover' && imageProps && <figure class="article-editorial-cover">{typeof heroImage?.src==='string'?<img src={withBase(heroImage.src)} width={heroImage.width||1200} height={heroImage.height||630} alt={heroImage.alt||title} class="cover-image" loading="eager"/>:<Image alt={heroImage?.alt||title} class="cover-image" fetchpriority="high" loading="eager" {...imageProps}/>}</figure>}
+{part === 'meta' && <dl class="article-editorial-meta">
+    <div class="article-meta-item"><dt>{en?'Published':'发布时间'}</dt><dd><time datetime={publishDate.toISOString()}>{dateFormat.format(publishDate)}</time></dd></div>
+    {category && <div class="article-meta-item"><dt>{en?'Category':'分类'}</dt><dd><a href={withBase(prefix+'/blog/'+category)}>{labels[category]||category}</a></dd></div>}
+    {updatedDate && <div class="article-meta-item"><dt>{en?'Updated':'更新时间'}</dt><dd><time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time></dd></div>}
+    {readingTime && <div class="article-meta-item"><dt>{en?'Reading time':'阅读时间'}</dt><dd>{readingTime}</dd></div>}
+    {tags?.length>0 && <div class="article-meta-item"><dt>{en?'Topics':'关键词'}</dt><dd><div class="article-topics-list">{tags.map(tag=><a data-pagefind-filter="tag" href={getRelativeLocaleUrl(Astro.currentLocale||'zh','/tags/'+tag)}>{tag}</a>)}</div></dd></div>}
+    {pixivLink && <div class="article-meta-item"><dt>{en?'Cover':'封面来源'}</dt><dd><a href={`https://www.pixiv.net/artworks/${pixivLink}`} target="_blank" rel="noopener noreferrer">Pixiv</a></dd></div>}
+  </dl>}
+{part === 'intro' && description && <p class="article-editorial-description">{description}</p>}
+<style>
+  .article-editorial-hero {
+    --article-read:720px;
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+    column-gap:16px; row-gap:0; margin-bottom:0; align-items:start;
+  }
+  .article-editorial-title { grid-column:1/-1; display:flex; flex-direction:column; align-items:flex-start; gap:32px; padding-block:48px 32px; min-width:0; }
+  .article-editorial-title h1 { font-size:clamp(25px,calc(25px + 11 * (100vw - 375px) / 905),36px); font-weight:600; line-height:1.2; margin:0; text-wrap:balance; overflow-wrap:anywhere; }
+  .article-draft { font-size:12px; color:hsl(var(--muted-foreground)); }
+  .article-pdf-action { display:inline-flex; align-items:center; gap:10px; padding:9px 13px; border:1px solid hsl(var(--border)); border-radius:4px; font-size:13px; line-height:1.54; color:hsl(var(--foreground)); transition:background .2s; }
+  .article-pdf-action:hover { background:hsl(var(--muted)); }
+  .article-editorial-cover { grid-column:1/-1; margin:0; min-width:0; aspect-ratio:16/9; overflow:hidden; border-radius:4px; }
+  .article-editorial-cover :global(img) { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
+  .article-editorial-meta { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr); gap:0 16px; margin:0 0 32px; font-size:13px; line-height:1.54; letter-spacing:.01em; min-width:0; }
+  .article-editorial-meta > .article-meta-item { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-content:start; position:relative; gap:12px 16px; padding-block:16px 12px; border:0; min-width:0; }
+  .article-editorial-meta > .article-meta-item::before { content:""; position:absolute; inset-inline:0; top:0; height:1px; background:color-mix(in srgb,hsl(var(--foreground)) 20%,hsl(var(--background))); pointer-events:none; }
+  .article-editorial-meta dt { color:hsl(var(--foreground)); }
+  .article-editorial-meta dd { margin:0; min-width:0; color:hsl(var(--muted-foreground)); overflow-wrap:anywhere; }
+  .article-editorial-meta a { text-decoration:none; cursor:pointer; transition:color .2s ease; }
+  .article-editorial-meta a:hover { color:hsl(var(--foreground)); }
+  .article-editorial-meta a:focus-visible { outline:1px solid currentColor; outline-offset:3px; }
+  .article-topics-list { display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin:0; }
+  .article-editorial-meta :global(.article-page-info) { grid-column:1/-1; font-size:12px; padding-block:8px; }
+  .article-editorial-description { grid-column:1/-1; width:100%; max-width:var(--article-read); margin:0 auto 32px; font-size:22px; line-height:30px; font-weight:400; color:hsl(var(--foreground)); text-wrap:pretty; overflow-wrap:anywhere; }
+  @media(min-width:768px) {
+    .article-editorial-hero { grid-template-columns:repeat(12,minmax(0,1fr)); margin-bottom:0; }
+    .article-editorial-title { align-items:center; text-align:center; padding-block:64px; }
+    .article-editorial-title h1 { max-width:45ch; }
+    .article-editorial-cover { grid-column:1/-1; }
+    .article-editorial-meta { grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:0 32px; }
+    .article-editorial-meta > .article-meta-item { grid-template-columns:minmax(0,1fr); }
+    .article-editorial-description { margin-bottom:64px; }
+  }
+  @media(min-width:992px) {
+    .article-editorial-description { font-size:28px; line-height:36px; }
+  }
+  @media(min-width:1280px) {
+    .article-editorial-title { padding-top:80px; }
+    .article-editorial-title h1 { line-height:1.14; }
+    .article-editorial-cover { grid-column:2/span 10; grid-row:2; }
+    .article-editorial-meta { grid-template-columns:minmax(0,1fr); margin:0; }
+    .article-editorial-meta > .article-meta-item { grid-template-columns:minmax(0,1fr); }
+  }
+  @media(min-width:1440px) {
+    .article-editorial-cover { grid-column:4/span 6; }
+    .article-editorial-meta > .article-meta-item { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px 8px; }
+  }
+</style>

@@ -1,0 +1,244 @@
+---
+import { Image } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import { withBase } from '@/utils/paths'
+import { getBlogCollection } from '@/server'
+import { sameCategoryRelated } from '@/utils/related-posts'
+
+interface Props { posts: CollectionEntry<'blog'>[] }
+const { posts } = Astro.props
+const allPosts = await getBlogCollection(Astro.currentLocale === 'en')
+const en = Astro.currentLocale === 'en'
+const locale = en ? 'en' : 'zh-CN'
+const dateFormat = new Intl.DateTimeFormat(locale, {year:'numeric',month:'short',day:'numeric',timeZone:'Asia/Shanghai'})
+// Stable editorial composition derived from the identities of each pair.
+type Size = 'large' | 'medium' | 'small'
+type Distribution = 'spread' | 'left' | 'right'
+const desktop: Record<Size,number> = {large:8,medium:6,small:3}
+const tablet: Record<Size,number> = {large:8,medium:7,small:4}
+const combinations: Size[][] = [['large','small'],['small','large'],['medium','small'],['small','medium'],['small','small']]
+const distributions: Distribution[] = ['spread','left','right']
+const alignments = ['start','center','end']
+const categories: Record<string,string> = en ? {daily:'Writing',research:'Academic',tech:'Technical',travel:'Travel',journal:'Month Journal'} : {daily:'文字',research:'学术',tech:'技术',travel:'旅行',journal:'月记'}
+function stableHash(value:string) {
+  let result=0
+  for (let i=0;i<value.length;i++) result=(Math.imul(result,31)+value.charCodeAt(i))>>>0
+  return result
+}
+function columns(sizes:Size[], mode:Distribution, spans:Record<Size,number>) {
+  const widths=sizes.map(size=>spans[size])
+  if(widths.length===1) return [mode==='right'?13-widths[0]:1]
+  const [a,b]=widths
+  if(a+b+1<=12) {
+    if(mode==='left') return [1,a+2]
+    if(mode==='right') return [12-a-b,13-b]
+  }
+  return [1,13-b]
+}
+function signature(sizes:Size[],mode:Distribution) {
+  const starts=columns(sizes,mode,desktop)
+  return sizes.map((size,j)=>size+'@'+starts[j]).join('|')
+}
+// Keep the original ID-based composition, with a light local rhythm constraint.
+type Composition = {sizes:Size[]; mode:Distribution; align:string; key:string; emphasis:number; sparse:boolean}
+const history:Composition[]=[]
+function composition(sizes:Size[],mode:Distribution,align:string):Composition {
+  const starts=columns(sizes,mode,desktop)
+  const widths=sizes.map(size=>desktop[size])
+  // Larger images carry more visual weight; square small images still remain small.
+  const emphasis=sizes.length===1?(starts[0]===1?-1:1):
+    widths[0]!==widths[1]?(widths[0]>widths[1]?-1:1):
+    Math.sign((starts[0]+widths[0]/2+starts[1]+widths[1]/2)/2-6.5)
+  return {sizes,mode,align,key:signature(sizes,mode),emphasis,sparse:widths.reduce((a,b)=>a+b,0)<=6}
+}
+function chooseComposition(pair:CollectionEntry<'blog'>[]) {
+  const key=pair.map(post=>post.id).join('|')
+  const hash=stableHash(key)
+  const preferredMode=distributions[hash%distributions.length]
+  const preferredAlign=alignments[Math.floor(hash/distributions.length)%alignments.length]
+  const preferredIndex=Math.floor(hash/9)%combinations.length
+  if(pair.length===1) return composition(['large'],preferredMode,preferredAlign)
+  const recent=history.slice(-3)
+  const last=recent.at(-1)
+  const lastTwo=recent.slice(-2)
+  const candidates=combinations.flatMap((sizes,index)=>distributions.flatMap(mode=>alignments.map(align=>{
+    const item=composition(sizes,mode,align)
+    // Favor the ID-generated choice; intervene only when a short run is visually unbalanced.
+    let cost=(index===preferredIndex?0:1.1)+(mode===preferredMode?0:.45)+(align===preferredAlign?0:.4)
+    if(last?.key===item.key) cost+=8
+    if(item.emphasis!==0 && lastTwo.length===2 && lastTwo.every(row=>row.emphasis===item.emphasis)) cost+=5
+    if(lastTwo.length===2 && lastTwo.every(row=>row.align===align)) cost+=2
+    if(item.sparse && last?.sparse) cost+=4
+    if(!item.sparse && recent.length===3 && recent.every(row=>!row.sparse)) cost+=2.6
+    // Prefer varied edge positions if multiple equally good choices remain.
+    if(lastTwo.length===2 && lastTwo.every(row=>row.mode===mode)) cost+=.7
+    const tie=stableHash(key+':'+index+':'+mode+':'+align)/4294967296*.09
+    return {item,cost:cost+tie}
+  })))
+  candidates.sort((a,b)=>a.cost-b.cost)
+  return candidates[0].item
+}
+const rows=Array.from({length:Math.ceil(posts.length/2)},(_,i)=>{
+  const pair=posts.slice(i*2,i*2+2)
+  const selected=chooseComposition(pair)
+  history.push(selected)
+  const {sizes,mode,align}=selected
+  const starts=columns(sizes,mode,desktop)
+  const tabletStarts=columns(sizes,mode,tablet)
+  return {align,cards:pair.map((post,j)=>({
+    post,start:starts[j],span:desktop[sizes[j]],mdStart:tabletStarts[j],mdSpan:tablet[sizes[j]],
+    wide:sizes[j]!=='small'||stableHash(post.id+':shape')%2===0
+  }))}
+})
+---
+<div class="editorial-blog-grid">
+  {posts.length === 0 && <p class="text-muted-foreground">{en?'No posts yet.':'还没有文章。'}</p>}
+  {rows.map(({align,cards},i)=>{
+    return <div class="editorial-blog-row" style={`--row-align:${align}`}>
+      {cards.map(({post,start,span,mdStart,mdSpan,wide})=>{
+        const {data,id}=post
+        const hero=data.heroImage
+        const related=sameCategoryRelated(post, allPosts)
+        const relatedHref=(key:string)=>getRelativeLocaleUrl(Astro.currentLocale || 'zh', '/blog/'+key).replace(/\/$/,'')
+        const href=getRelativeLocaleUrl(Astro.currentLocale || 'zh', `/blog/${id}`).replace(/\/$/,'')
+        return <article class:list={['editorial-blog-article',{'editorial-wide':wide}]} style={`--start:${start};--span:${span};--md-start:${mdStart};--md-span:${mdSpan}`}>
+          <header class="editorial-blog-dates">
+            {related.length>0 && <div class="editorial-relation">
+              <button class="editorial-relation-trigger" type="button" aria-label={en?'Related articles':'相关文章'} aria-expanded="false" popovertarget={`related-${i}-${start}`}>
+                <svg class="relation-dots" width="12" height="4" viewBox="0 0 12 4" aria-hidden="true"><circle cx="1.5" cy="2" r="1.05" fill="currentColor"/><circle cx="6" cy="2" r="1.05" fill="currentColor"/><circle cx="10.5" cy="2" r="1.05" fill="currentColor"/></svg>
+                <svg class="relation-close" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7m0-7l-7 7" stroke="currentColor" fill="none"/></svg>
+              </button>
+              <div class="editorial-relation-panel" id={`related-${i}-${start}`} popover="auto" aria-label={en?'Related articles':'相关文章'}>
+                <div class="relation-panel-heading"><span>{en?'Related articles':'相关文章'}</span></div>
+                <div class="relation-root"><span class="relation-root-dot"></span><strong>{data.title}</strong></div>
+                <ul class="relation-branches">
+                  {related.map(item=><li><a href={relatedHref(item.id)} data-astro-prefetch><span>{item.data.title}</span><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>)}
+                </ul>
+              </div>
+            </div>}
+            {data.category && <span class="editorial-blog-category">{categories[data.category]||data.category}</span>}
+            <time datetime={data.publishDate.toISOString()}>{dateFormat.format(data.publishDate)}</time>
+          </header>
+          <a class="editorial-blog-link" href={href} data-astro-prefetch>
+            {hero && <div class="editorial-blog-cover">{typeof hero.src==='string'?<img src={withBase(hero.src)} width={hero.width||1200} height={hero.height||630} alt={hero.alt||data.title} loading={i===0?'eager':'lazy'}/>:<Image src={hero.src} width={hero.width||1200} height={hero.height||630} alt={hero.alt||data.title} loading={i===0?'eager':'lazy'}/>}</div>}
+            <h2>{data.title}</h2>
+            {data.description && <p>{data.description}</p>}
+          </a>
+        </article>
+      })}
+    </div>
+  })}
+</div>
+<style>
+  .editorial-blog-grid { display:grid; row-gap:36px; padding-block:24px 40px; }
+  .editorial-blog-row { display:grid; grid-template-columns:minmax(0,1fr); row-gap:36px; }
+  .editorial-blog-article { min-width:0; }
+    .editorial-blog-link { display:block; color:hsl(var(--foreground)); text-decoration:none; }
+    .editorial-blog-dates { display:flex; align-items:center; flex-wrap:wrap; gap:4px 16px; font-size:13px; line-height:1.54; letter-spacing:.01em; color:hsl(var(--muted-foreground)); margin-block:8px; }
+    .editorial-blog-dates span, .editorial-blog-dates time { white-space:nowrap; }
+    .editorial-blog-category { font-weight:400; color:inherit; }
+    .editorial-blog-cover { aspect-ratio:1; overflow:hidden; border-radius:4px; background:hsl(var(--muted)); }
+    .editorial-wide .editorial-blog-cover { aspect-ratio: 16/9; }
+    .editorial-blog-cover :global(img) { width:100%; height:100%; object-fit:cover; display:block; transition:transform .45s ease; }
+    .editorial-blog-link h2 { font-size:clamp(15px,1.25vw,17px); line-height:1.3; font-weight:600; margin:16px 0 0; max-width:520px; overflow-wrap:anywhere; text-wrap:balance; letter-spacing:normal; }
+    .editorial-blog-link p { color:hsl(var(--muted-foreground)); font-size:13px; line-height:1.54; letter-spacing:.01em; max-width:520px; margin:8px 0 0; overflow-wrap:anywhere; }
+    .editorial-blog-link h2,.editorial-blog-link p { transition:color .2s ease-out; }
+  @media (hover:hover) {
+    .editorial-blog-link:hover h2,.editorial-blog-link:hover p { color:hsl(var(--muted-foreground)); }
+    .editorial-blog-link:hover .editorial-blog-cover :global(img) { transform:scale(1.012); }
+  }
+  @media (max-width:767.98px) {
+    .editorial-blog-cover,.editorial-wide .editorial-blog-cover { aspect-ratio:16/10; }
+    .editorial-blog-dates { margin-block:0 10px; gap:4px 12px; font-size:12px; }
+    .editorial-blog-link h2 { font-size:17px; line-height:1.4; margin-top:12px; text-wrap:wrap; }
+    .editorial-blog-link p { font-size:13px; line-height:1.6; margin-top:6px; }
+    .editorial-relation-trigger { position:relative; }
+    .editorial-relation-trigger::after { content:""; position:absolute; inset:-10px -4px; }
+  }
+  @media (min-width:768px) {
+    .editorial-blog-grid { row-gap:96px; padding-block:48px 64px; }
+    .editorial-blog-row { grid-template-columns:repeat(12,minmax(0,1fr)); gap:0 16px; align-items:var(--row-align); }
+    .editorial-blog-article { grid-column:var(--md-start)/span var(--md-span); }
+  }
+  @media (min-width:1280px) { .editorial-blog-article { grid-column:var(--start)/span var(--span); } }
+  @media (prefers-reduced-motion:reduce) { .editorial-blog-cover :global(img) { transition:none; } }
+</style>
+
+<script>
+  function bindRelatedArticles() {
+    document.querySelectorAll<HTMLButtonElement>('.editorial-relation-trigger').forEach(trigger=>{
+      if(trigger.dataset.bound) return
+      trigger.dataset.bound='true'
+      const panel=document.getElementById(trigger.getAttribute('popovertarget')||'')
+      if(!panel) return
+      const place=()=>{
+        const r=trigger.getBoundingClientRect()
+        const width=Math.min(340,window.innerWidth-32)
+        panel.style.width=width+'px'
+        panel.style.left=Math.max(16,Math.min(r.left,window.innerWidth-width-16))+'px'
+        const above=r.top-panel.offsetHeight-8
+        const below=r.bottom+panel.offsetHeight+8<=window.innerHeight||above<16
+        panel.style.top=(below?Math.max(16,Math.min(r.bottom+8,window.innerHeight-panel.offsetHeight-16)):above)+'px'
+        panel.style.setProperty('--relation-origin',below?'top left':'bottom left')
+        panel.style.setProperty('--relation-offset',below?'-5px':'5px')
+      }
+      panel.addEventListener('beforetoggle',event=>{
+        const open=(event as ToggleEvent).newState==='open'
+        trigger.setAttribute('aria-expanded',String(open))
+        if(open) requestAnimationFrame(place)
+      })
+      panel.addEventListener('toggle',()=>{
+        const open=panel.matches(':popover-open')
+        trigger.setAttribute('aria-expanded',String(open))
+        if(open) place()
+      })
+      window.addEventListener('resize',()=>{if(panel.matches(':popover-open'))place()})
+      window.addEventListener('scroll',()=>{if(panel.matches(':popover-open'))place()},{passive:true})
+    })
+  }
+  bindRelatedArticles()
+  document.addEventListener('astro:page-load',bindRelatedArticles)
+</script>
+<style>
+  .editorial-relation { display:inline-flex; flex:none; align-items:center; }
+  .editorial-relation-trigger { display:inline-grid; place-items:center; width:32px; height:17px; padding:0; border:1px solid hsl(var(--foreground)/.09); border-radius:999px; color:hsl(var(--foreground)/.64); cursor:pointer; background:hsl(var(--foreground)/.055); transition:background .2s,color .2s,border-color .2s; }
+  .editorial-relation-trigger:hover { background:hsl(var(--foreground)/.12); border-color:hsl(var(--foreground)/.13); color:hsl(var(--foreground)); }
+  .editorial-relation-trigger[aria-expanded="true"] { background:hsl(var(--foreground)); color:hsl(var(--background)); border-color:transparent; }
+  .editorial-relation-trigger:focus-visible { outline:2px solid hsl(var(--primary)); outline-offset:3px; }
+  .relation-dots,.relation-close { grid-area:1/1; transition:opacity .2s, transform .2s; }
+  .relation-close,.editorial-relation-trigger[aria-expanded="true"] .relation-dots { opacity:0; transform:scale(.4); }
+  .editorial-relation-trigger[aria-expanded="true"] .relation-close { opacity:1; transform:scale(1); }
+  @media (prefers-reduced-motion:reduce) { .relation-dots,.relation-close,.editorial-relation-trigger { transition:none; } }
+  .editorial-relation-panel { position:fixed; inset:auto; margin:0; padding:18px; max-height:calc(100dvh - 32px); overflow:auto; border:1px solid hsl(var(--border)); border-radius:6px; background:hsl(var(--background)); color:hsl(var(--foreground)); box-shadow:0 8px 30px #0002; font-size:13px; line-height:1.5; }
+  .editorial-relation-panel {
+    opacity:0;
+    transform:translateY(var(--relation-offset,-5px)) scale(.975);
+    transform-origin:var(--relation-origin,top left);
+    transition:opacity 180ms ease, transform 220ms cubic-bezier(.2,.75,.25,1), display 220ms allow-discrete, overlay 220ms allow-discrete;
+  }
+  .editorial-relation-panel:popover-open { opacity:1; transform:translateY(0) scale(1); }
+  @starting-style {
+    .editorial-relation-panel:popover-open { opacity:0; transform:translateY(var(--relation-offset,-5px)) scale(.975); }
+  }
+  @keyframes related-item-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+  .editorial-relation-panel:popover-open .relation-root { animation:related-item-enter 240ms ease both; }
+  .editorial-relation-panel:popover-open .relation-branches li { animation:related-item-enter 240ms ease both; animation-delay:calc(45ms + var(--related-index,0) * 35ms); }
+  .editorial-relation-panel:popover-open .relation-branches li:nth-child(2) { --related-index:1; }
+  .editorial-relation-panel:popover-open .relation-branches li:nth-child(3) { --related-index:2; }
+  .editorial-relation-panel:popover-open .relation-branches li:nth-child(n+4) { --related-index:3; }
+  @media (prefers-reduced-motion:reduce) {
+    .editorial-relation-panel { transition:none; transform:none; }
+    .editorial-relation-panel:popover-open .relation-root,.editorial-relation-panel:popover-open .relation-branches li { animation:none; }
+  }
+  .relation-panel-heading { display:flex; justify-content:space-between; align-items:center; color:hsl(var(--muted-foreground)); font-size:12px; margin-bottom:16px; }
+  .relation-root { display:flex; align-items:baseline; gap:10px; }
+  .relation-root-dot { width:9px; height:9px; border-radius:50%; background:hsl(var(--foreground)); flex:none; }
+  .relation-root strong { font-weight:500; }
+  .relation-branches { border-left:1px solid hsl(var(--border)); margin:0 0 0 4px; padding:4px 0 0 14px; list-style:none; }
+  .relation-branches li { position:relative; margin-top:8px; }
+  .relation-branches li::before { content:""; position:absolute; width:14px; border-top:1px solid hsl(var(--border)); top:50%; left:-14px; }
+  .relation-branches a { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid hsl(var(--border)); border-radius:4px; white-space:normal; color:inherit; }
+  .relation-branches a:hover { background:hsl(var(--muted)); }
+  .relation-branches svg { flex:none; }
+</style>

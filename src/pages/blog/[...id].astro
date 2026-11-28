@@ -1,0 +1,32 @@
+---
+import {getCollection,render} from 'astro:content'
+import {getBlogCollection} from '@/server'
+import {createHash} from 'node:crypto'
+import Base from '@/layouts/BaseLayout.astro'
+import Listing from '@/components/pages/BlogListing.astro'
+import Hero from '@/components/pages/Hero.astro'
+import TOC from '@/components/pages/TOC.astro'
+import MobileToc from '@/components/pages/MobileToc.astro'
+import ArticleBottom from '@/components/pages/ArticleBottom.astro'
+import ReadingRelations from '@/components/pages/ReadingRelations.astro'
+import {sameCategoryRelated} from '@/utils/related-posts'
+import '@/assets/styles/blog-body.css'
+export async function getStaticPaths() {
+ const posts=await getBlogCollection(false)
+ const hash=(x:unknown)=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
+ const metadata=posts.map(p=>[p.id,p.data.title,p.data.category,p.data.publishDate,p.data.updatedDate])
+ return [...['all',...new Set(posts.map(p=>p.data.category))].map(id=>({params:{id},props:{category:id,post:null,posts},cacheKey:hash(posts)})),...posts.map(post=>({params:{id:post.id},props:{category:null,post,posts},cacheKey:hash([post,metadata,new Date().getFullYear()])}))]
+}
+const {post,posts,category}=Astro.props
+const entry=post?(await getCollection('blog')).find(p=>p.data.permalink===post.id&&p.data.locale===post.data.locale):undefined
+const rendered=entry?await render(entry):undefined
+const Content=rendered?.Content
+const headings=rendered?.headings.filter(h=>h.depth>1)??[]
+---
+{category?<Listing category={category}/>:post&&Content&&rendered&&<Base title={post.data.title} description={post.data.description}>
+<main class="editorial-reading hands-main"><Hero data={post.data} remarkPluginFrontmatter={rendered.remarkPluginFrontmatter} part="header"/>
+<Hero data={post.data} remarkPluginFrontmatter={rendered.remarkPluginFrontmatter} part="cover"/>
+<div class="hands-reader"><aside class="hands-rail"><Hero data={post.data} remarkPluginFrontmatter={rendered.remarkPluginFrontmatter} part="meta"/><ReadingRelations current={post} related={sameCategoryRelated(post,posts)}/></aside>
+<article id="content" class="prose prose-hands dark:prose-invert max-w-none min-w-0"><Hero data={post.data} remarkPluginFrontmatter={rendered.remarkPluginFrontmatter} part="intro"/><div class="blog-article-body"><Content/></div><ArticleBottom collections={posts} id={post.id}/></article>
+<aside class="hands-toc">{headings.length>0&&<TOC {headings}/>}</aside></div>{headings.length>0&&<MobileToc {headings} editorial/>}</main></Base>}
+<style>.hands-reader{display:grid;gap:2rem;margin-top:2.5rem}.hands-toc{display:none}.hands-rail{min-width:0}@media(min-width:1024px){.hands-reader{grid-template-columns:160px minmax(0,720px) minmax(130px,1fr)}.hands-toc{display:block;position:sticky;top:7rem;align-self:start}.hands-rail{position:sticky;top:7rem;align-self:start}}</style>

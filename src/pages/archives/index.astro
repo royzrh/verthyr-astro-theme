@@ -1,0 +1,7 @@
+---
+import Base from '@/layouts/BaseLayout.astro'
+import {getBlogCollection} from '@/server'
+const en=Astro.currentLocale==='en',prefix=en?'/en':''
+const posts=await getBlogCollection(en)
+---
+<Base title={en?'Archives':'归档'}><main class="hands-main"><h1>{en?'Archives':'归档'}</h1><ul class="mt-8">{posts.map(post=><li class="border-b py-4 flex justify-between gap-4"><a href={prefix+'/blog/'+post.id}>{post.data.title}</a><time datetime={post.data.publishDate.toISOString()}>{post.data.publishDate.toISOString().slice(0,10)}</time></li>)}</ul></main></Base>

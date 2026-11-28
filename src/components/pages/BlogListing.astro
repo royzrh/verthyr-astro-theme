@@ -1,0 +1,10 @@
+---
+import Base from '@/layouts/BaseLayout.astro'
+import Grid from './EditorialBlogGrid.astro'
+import {getBlogCollection} from '@/server'
+const {category='all'}=Astro.props
+const en=Astro.currentLocale==='en',prefix=en?'/en':''
+const all=await getBlogCollection(en),categories=['all',...new Set(all.map(p=>p.data.category))]
+const posts=category==='all'?all:all.filter(p=>p.data.category===category)
+---
+<Base title={en?'Blog':'博客'}><main class="hands-main"><h1>{en?'Blog':'博客'}</h1><nav class="flex flex-wrap gap-3 mt-6">{categories.map(c=><a class:list={['rounded border px-3 py-1 text-sm',{'bg-muted':category===c}]} href={prefix+'/blog/'+c}>{c}</a>)}</nav><Grid {posts}/></main></Base>

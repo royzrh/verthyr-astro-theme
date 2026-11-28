@@ -1,0 +1,328 @@
+---
+interface Props { variant?: 'home' | 'moments' }
+const { variant = 'home' } = Astro.props
+---
+<div class="fluid-backdrop" data-fluid-variant={variant} aria-hidden="true"><div class="fluid-atmosphere"><canvas id="home-fluid-canvas"></canvas></div></div>
+<style is:global>
+  .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) {
+    position:relative; isolation:isolate;
+    /* Homepage-only neutral white text palette; the rest of the site keeps its theme. */
+    --foreground: 0 0% 100%;
+    --muted-foreground: 0 0% 91%;
+    --card-foreground: 0 0% 98%;
+    --secondary-foreground: 0 0% 98%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 147 31% 72%;
+    --ring: 147 31% 72%;
+    --editorial-highlight: #a2ceae;
+    color:hsl(var(--foreground));
+  }
+  /* Keep text neutral at rest; green is reserved for interaction. */
+  .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .home-content .home-about a,
+  .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .home-content .stat-card .stat-value,
+  .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .site-shell .text-primary {
+    color:hsl(var(--foreground));
+  }
+  .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .site-shell a:focus-visible,
+  .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .site-shell .stat-card:focus-within .stat-value {
+    color:hsl(var(--primary));
+  }
+  @media (hover: hover) {
+    .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .site-shell a:hover,
+    .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .home-content .stat-card:hover .stat-value,
+    .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .home-content .stat-card:hover svg {
+      color:hsl(var(--primary));
+    }
+    .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .home-profile .profile-tags > a:hover {
+      color:hsl(var(--primary));
+      background:transparent;
+      border-color:hsl(var(--primary));
+    }
+  }
+  /* Restrained translucent glass, limited to the two homepage cards. */
+  .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .home-content :is(.home-education, .home-album) > div:last-child > a {
+    background: linear-gradient(145deg, rgba(255,255,255,.065), rgba(255,255,255,.012) 72%), rgba(13,20,24,.38);
+    border-color: rgba(255,255,255,.19);
+    -webkit-backdrop-filter: blur(10px) saturate(110%);
+    backdrop-filter: blur(10px) saturate(110%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.095), 0 3px 12px rgba(0,0,0,.09);
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+  @media (hover: hover) {
+    .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .home-content :is(.home-education, .home-album) > div:last-child > a:hover {
+      background: linear-gradient(145deg, rgba(255,255,255,.085), rgba(255,255,255,.018) 72%), rgba(13,20,24,.45);
+      border-color: hsl(var(--primary) / .62);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 4px 14px rgba(0,0,0,.13);
+    }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dark body:has(.fluid-backdrop[data-fluid-variant="home"]) .home-content :is(.home-education, .home-album) > div:last-child > a {
+      background: rgba(18,24,28,.80);
+    }
+  }
+  .dark body:has(.fluid-backdrop[data-fluid-variant="moments"]) {
+    position:relative; isolation:isolate;
+  }
+  .dark .fluid-backdrop[data-fluid-variant="moments"] {
+    mask-image:linear-gradient(to bottom,#000 0%,#000 9%,rgba(0,0,0,.68) 35%,rgba(0,0,0,.2) 68%,transparent 100%);
+  }
+  .fluid-backdrop[data-fluid-variant="moments"] .fluid-atmosphere {
+    background:radial-gradient(ellipse at 78% 13%,#6a493c 0%,#42322e 30%,#292323 58%,#181818 85%);
+  }
+  .fluid-backdrop { display:none; }
+  .dark .fluid-backdrop {
+    display:block; position:absolute; inset:0 0 auto; height:clamp(620px, 105svh, 1080px);
+    pointer-events:none; z-index:0; overflow:hidden;
+    opacity:var(--fluid-scroll-opacity, 1);
+    mask-image:linear-gradient(to bottom, #000 0%, #000 16%, rgba(0,0,0,.87) 36%, rgba(0,0,0,.38) 68%, rgba(0,0,0,.08) 88%, transparent 100%);
+    transition:opacity 180ms ease-out;
+  }
+  .fluid-atmosphere {
+    position:absolute; inset:0; overflow:hidden;
+    background:radial-gradient(ellipse at 89% 46%, #789e8d 0%, #285e4b 30%, #282b44 52%, #081117 82%);
+    animation:fluid-arrive 1.35s cubic-bezier(.22,.68,.32,1) both;
+  }
+  .fluid-backdrop canvas {
+    width:100%; height:100%; display:block; opacity:0;
+    /* No animated blur: avoids an additional compositing pass during scroll. */
+    transition:opacity 420ms ease-out;
+  }
+  @keyframes fluid-arrive { from { opacity:0; } to { opacity:1; } }
+  .dark body:has(.fluid-backdrop) > .site-shell { z-index:1; }
+  @media (max-width: 767px) {
+    .fluid-backdrop { height:clamp(580px, 94svh, 850px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fluid-atmosphere { animation:none; }
+    .fluid-backdrop, .fluid-backdrop canvas { transition:none; filter:none; }
+  }
+</style>
+<script>
+const canvas = document.querySelector<HTMLCanvasElement>('#home-fluid-canvas')
+if (canvas) {
+  const dark=()=>document.documentElement.classList.contains('dark')
+  let initialized=false
+  const initialize=()=>{
+  if(initialized || !dark())return
+  initialized=true
+  const backdrop = canvas.closest<HTMLElement>('.fluid-backdrop')!
+  const isMoments=backdrop.dataset.fluidVariant==='moments'
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let scrollFrame = 0
+  const updateScroll = () => {
+    scrollFrame = 0
+    if(!dark())return
+    const progress = motion.matches ? 0 : Math.min(1, Math.max(0, window.scrollY / Math.max(backdrop.clientHeight * .82, 1)))
+    const eased = progress * progress * (3 - 2 * progress)
+    backdrop.style.setProperty('--fluid-scroll-opacity', String(1 - .65 * eased))
+  }
+  const scheduleScroll = () => { if (dark() && !scrollFrame) scrollFrame = requestAnimationFrame(updateScroll) }
+  window.addEventListener('scroll', scheduleScroll, {passive:true})
+  window.addEventListener('resize', scheduleScroll, {passive:true})
+  motion.addEventListener('change', scheduleScroll)
+  updateScroll()
+  const gl = canvas.getContext('webgl2', {alpha:false, antialias:false, depth:false, powerPreference:'low-power', failIfMajorPerformanceCaveat:true})
+  if (gl) {
+    const vert = `#version 300 es
+      void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}`
+    // Independent implementation: periodic gradient volume and its spatial derivative.
+    const frag = `#version 300 es
+precision highp float;
+uniform vec2 frameSize;
+uniform highp sampler3D gradientVolume;
+uniform vec2 drift0, drift1, drift2, drift3;
+uniform float lightStrength;
+uniform bool moments;
+out vec4 pixel;
+
+vec3 volume(vec3 p) {
+  vec3 v = texture(gradientVolume, p / 6.0).rgb;
+  return vec3((v.r-0.5)*2.0,(v.gb-0.5)*4.0);
+}
+void main() {
+  vec2 uv=gl_FragCoord.xy/frameSize;
+  float aspect=frameSize.x/frameSize.y;
+  vec2 p=(uv-vec2(0.49,0.51))*vec2(aspect,1.0);
+  if(moments) p=mat2(0.90,0.435,-0.435,0.90)*vec2(p.x*0.86,p.y*0.82);
+  // Use the derivative of a scalar potential to create a smooth rotational field.
+  mat2 tilt=mat2(0.94,0.342,-0.342,0.94);
+  vec3 potential=volume(vec3(tilt*p*1.45+vec2(1.35,2.10)+drift0.x*0.48,1.2+drift0.y));
+  // Translate the entire field gently, with differential shear across the viewport.
+  vec2 travel = vec2(0.38*drift0.x+0.14*drift1.y,0.22*drift0.y-0.12*drift2.x);
+  vec2 q=p+travel+transpose(tilt)*vec2(potential.z,-potential.y)*(moments?0.11:0.20);
+  // Two differently oriented slices make broad folds with continuous temporal evolution.
+  vec3 primary=volume(vec3(q*1.30+vec2(3.15,0.72)+drift1.x*0.65,2.4+drift1.y));
+  mat2 turn=mat2(0.83,0.56,-0.56,0.83);
+  vec3 secondary=volume(vec3(turn*q*1.54+vec2(0.41,4.32)+drift2.x*0.57,4.3+drift2.y));
+  q+=vec2(primary.x,secondary.x)*(moments?0.36:0.71);
+  q+=vec2(secondary.z,-primary.y)*0.055;
+  vec3 body=volume(vec3(tilt*q*1.24+vec2(2.35,3.12)+drift2.x*0.58,0.8+drift2.y));
+  vec3 sheen=volume(vec3(turn*q*1.67+vec2(4.27,1.29)+drift3.x*0.70,3.7+drift3.y));
+  float density=clamp(0.5+body.x*0.81+primary.x*0.20,0.0,1.0);
+  float silk=clamp(0.5+sheen.x*0.92+secondary.x*0.12,0.0,1.0);
+  float greenWeight=smoothstep(0.16,0.84,density+0.12*(silk-0.5));
+  float luminous=smoothstep(0.36,0.88,silk)*smoothstep(0.21,0.76,density);
+  float purpleWeight=smoothstep(0.30,0.78,0.5-secondary.x*0.8)*(1.0-0.65*greenWeight);
+  vec3 midnight=vec3(8.,17.,23.)/255.0;
+  vec3 emerald=vec3(30.,126.,93.)/255.0;
+  vec3 mint=vec3(155.,231.,188.)/255.0;
+  vec3 violet=vec3(91.,82.,155.)/255.0;
+  vec3 color=mix(midnight,emerald,greenWeight*0.94);
+  color=mix(color,mint,luminous*0.58);
+  color=mix(color,violet,purpleWeight*0.13);
+  // Lighting combines a broad environmental glow with highlights from the moving field.
+  vec2 d=(uv-vec2(0.86,0.48))*vec2(aspect,1.0);
+  float radius=dot(d,d);
+  float diffuse=1.0/(1.0+3.2*radius);
+  float inner=diffuse*diffuse;
+  color+=vec3(0.056,0.089,0.14)*diffuse*lightStrength;
+  color+=vec3(0.095,0.15,0.12)*inner*lightStrength;
+  color+=mint*luminous*luminous*0.13;
+  if(moments){
+    // A warm photographic afterglow: charcoal, rosewood and restrained amber.
+    vec3 dusk=vec3(24.,22.,23.)/255.;
+    vec3 rosewood=vec3(92.,48.,44.)/255.;
+    vec3 amber=vec3(178.,119.,74.)/255.;
+    float cloud=smoothstep(0.18,0.84,density);
+    float veil=smoothstep(0.34,0.88,silk);
+    vec2 sky=(uv-vec2(0.80,0.82))*vec2(aspect,1.0);
+    float glow=1.0/(1.0+2.6*dot(sky,sky));
+    color=mix(dusk,rosewood,cloud*(0.25+0.58*glow));
+    color=mix(color,amber,veil*glow*0.42);
+    color+=vec3(0.07,0.042,0.021)*glow*lightStrength;
+    color=mix(vec3(24./255.),color,0.93);
+  }
+  vec2 edge=uv-0.5;
+  color*=1.0-0.30*smoothstep(0.12,0.49,dot(edge,edge));
+  // Sub-visible spatial dither, no coarse noise grid.
+  float dither=fract(dot(gl_FragCoord.xy,vec2(0.75487766,0.56984029)))-0.5;
+  pixel=vec4(clamp(color+dither*0.0015,0.0,1.0),1.0);
+}
+`
+    const compile=(type:number,source:string)=>{
+      const s=gl.createShader(type)!
+      gl.shaderSource(s,source); gl.compileShader(s)
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s));gl.deleteShader(s);return null}
+      return s
+    }
+    const vs=compile(gl.VERTEX_SHADER,vert), fs=compile(gl.FRAGMENT_SHADER,frag)
+    if(vs && fs){
+      const program=gl.createProgram()!
+      gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program)
+      if(gl.getProgramParameter(program,gl.LINK_STATUS)){
+        gl.useProgram(program)
+        gl.bindVertexArray(gl.createVertexArray())
+        const size=gl.getUniformLocation(program,'frameSize')
+        // A small tileable 3D gradient-noise volume, generated only once.
+        // RGB stores the scalar field and two central-difference derivatives.
+        const side=72, cells=6, count=side*side*side
+        const gradients=new Float32Array(cells*cells*cells*3)
+        let seed=0x6b97e1d3
+        const random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296}
+        for(let i=0;i<gradients.length;i+=3){
+          const z=2*random()-1, angle=2*Math.PI*random(), r=Math.sqrt(1-z*z)
+          gradients[i]=r*Math.cos(angle);gradients[i+1]=r*Math.sin(angle);gradients[i+2]=z
+        }
+        const mod=(i:number,n:number)=>(i+n)%n
+        const gi=(x:number,y:number,z:number)=>3*(mod(z,cells)*cells*cells+mod(y,cells)*cells+mod(x,cells))
+        const fade=(v:number)=>v*v*v*(v*(v*6-15)+10)
+        const lerp=(a:number,b:number,t:number)=>a+(b-a)*t
+        const values=new Float32Array(count)
+        const index=(x:number,y:number,z:number)=>mod(z,side)*side*side+mod(y,side)*side+mod(x,side)
+        for(let z=0;z<side;z++)for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+          const xx=(x+.5)*cells/side,yy=(y+.5)*cells/side,zz=(z+.5)*cells/side
+          const ix=Math.floor(xx),iy=Math.floor(yy),iz=Math.floor(zz)
+          const fx=xx-ix,fy=yy-iy,fz=zz-iz
+          const dot=(a:number,b:number,c:number)=>{
+            const j=gi(ix+a,iy+b,iz+c)
+            return gradients[j]*(fx-a)+gradients[j+1]*(fy-b)+gradients[j+2]*(fz-c)
+          }
+          const u=fade(fx),v=fade(fy),w=fade(fz)
+          const low=lerp(lerp(dot(0,0,0),dot(1,0,0),u),lerp(dot(0,1,0),dot(1,1,0),u),v)
+          const high=lerp(lerp(dot(0,0,1),dot(1,0,1),u),lerp(dot(0,1,1),dot(1,1,1),u),v)
+          values[index(x,y,z)]=lerp(low,high,w)
+        }
+        const data=new Float32Array(count*4)
+        const encode=(v:number)=>Math.max(0,Math.min(1,v))
+        const derivative=side/(2*cells)
+        for(let z=0;z<side;z++)for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+          const j=index(x,y,z)
+          data[4*j]=encode(0.5+values[j]*0.76)
+          data[4*j+1]=encode(0.5+0.25*derivative*(values[index(x+1,y,z)]-values[index(x-1,y,z)]))
+          data[4*j+2]=encode(0.5+0.25*derivative*(values[index(x,y+1,z)]-values[index(x,y-1,z)]))
+          data[4*j+3]=1
+        }
+        const texture=gl.createTexture()!
+        gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_3D,texture)
+        gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA16F,side,side,side,0,gl.RGBA,gl.FLOAT,data)
+        gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+        for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(gl.TEXTURE_3D,axis,gl.REPEAT)
+        gl.uniform1i(gl.getUniformLocation(program,'gradientVolume'),0)
+        gl.uniform1i(gl.getUniformLocation(program,'moments'),isMoments?1:0)
+        const clock=(isMoments?[61,97,139,83]:[47,79,113,61]).map((period,i)=>({
+          period,radius:[1.08,0.92,1.14,0.86][i],offset:[0.30,1.15,2.10,0.75][i],
+          location:gl.getUniformLocation(program,'drift'+i)
+        }))
+        const coarse=matchMedia('(hover: none), (pointer: coarse)').matches
+        gl.uniform1f(gl.getUniformLocation(program,'lightStrength'),coarse?0.65:1)
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+        let raf=0, last=0, elapsed=0, previous=0, lost=false, visible=true
+        // Prefer even frame pacing at common refresh rates, with a smaller soft-light raster.
+        const tiers = isMoments ? [{budget:80000,fps:15},{budget:130000,fps:20},{budget:200000,fps:30}] : [{budget:100000,fps:15},{budget:160000,fps:20},{budget:250000,fps:30}]
+        const ceiling = coarse ? 1 : 2
+        let tier=ceiling, monitorTime=0, monitorFrames=0, monitorRaf=0, slowWindows=0
+        let lastRaf=0
+        const resetMonitor=()=>{monitorTime=0;monitorFrames=0;monitorRaf=0;lastRaf=0;slowWindows=0}
+        const resize=()=>{
+          const dpr=Math.min(devicePixelRatio||1,1), w=canvas.clientWidth*dpr,h=canvas.clientHeight*dpr
+          const budget=tiers[tier].budget
+          const scale=Math.min(1,1440/Math.max(w,1),Math.sqrt(budget/Math.max(w*h,1)))
+          const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale))
+          if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height}
+          gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(size,canvas.width,canvas.height)
+        }
+        const draw=()=>{
+          if(lost||!dark()||!visible||document.hidden)return
+          for(const c of clock){const t=(elapsed%c.period)*2*Math.PI/c.period+c.offset;gl.uniform2f(c.location,c.radius*(Math.sin(t)-Math.sin(c.offset)),c.radius*(Math.cos(c.offset)-Math.cos(t)))}
+          if(canvas.dataset.fluidQuality!==String(tier))canvas.dataset.fluidQuality=String(tier)
+          gl.drawArrays(gl.TRIANGLES,0,3); if(canvas.dataset.fluidReady!=='true'){canvas.style.opacity='1';canvas.dataset.fluidReady='true'}
+        }
+        const tick=(now:number)=>{
+          if(!dark()||document.hidden||reduced.matches||lost||!visible){raf=0;previous=0;return}
+          const dt=lastRaf?now-lastRaf:0
+          lastRaf=now
+          if(dt>0 && dt<500){monitorTime+=dt;monitorRaf++}
+          const interval=1000/tiers[tier].fps
+          if(now-last>=interval-0.5){
+            elapsed+=previous?Math.min((now-previous)/1000,.25):0
+            previous=now;last=now;draw();monitorFrames++
+          }
+          // Use observed animation delivery rather than device identity or GPU guesses.
+          // Downshift promptly when delivery falls behind; do not oscillate back up.
+          if(monitorTime>=1200){
+            const delivered=monitorFrames*1000/monitorTime
+            const rafRate=monitorRaf*1000/monitorTime
+            slowWindows=(delivered<tiers[tier].fps*0.86 || rafRate<tiers[tier].fps*0.95)?slowWindows+1:0
+            monitorTime=0;monitorFrames=0;monitorRaf=0
+            if(slowWindows>=1 && tier>0){tier--;slowWindows=0;resize();draw();last=now}
+          }
+          raf=requestAnimationFrame(tick)
+        }
+        const restart=()=>{cancelAnimationFrame(raf);raf=0;previous=0;last=0;resetMonitor();if(dark()&&!document.hidden&&!lost&&visible){resize();draw();if(!reduced.matches)raf=requestAnimationFrame(tick)}}
+        const viewportObserver = new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;restart()})
+        viewportObserver.observe(backdrop)
+        const observer=new ResizeObserver(()=>{if(dark()&&visible&&!document.hidden&&!lost){resize();draw()}});observer.observe(canvas)
+        new MutationObserver(()=>{updateScroll();restart()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+        document.addEventListener('visibilitychange',restart);reduced.addEventListener('change',restart)
+        canvas.addEventListener('webglcontextlost',()=>{lost=true;cancelAnimationFrame(raf);canvas.style.opacity='0'})
+        restart()
+      }
+    }
+  }
+  }
+  const themeObserver=new MutationObserver(()=>{if(dark()){initialize();themeObserver.disconnect()}})
+  if(dark())initialize()
+  else themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+}
+</script>

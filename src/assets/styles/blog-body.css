@@ -1,0 +1,61 @@
+
+
+.blog-article-body {
+  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  font-weight: 400;
+}
+
+html:not(.dark) .blog-article-body {
+  color: color-mix(in srgb, var(--tw-prose-body) 75%, hsl(var(--foreground)));
+}
+
+/* Space the outer image block, including responsive pictures and captioned figures. */
+#content .blog-article-body :is(img, picture, figure:has(img)):not(:where(picture img, figure *, .not-prose *)) {
+  display: block;
+  margin-block: clamp(1rem, 1.8vw, 1.25rem);
+}
+
+/* Keep the site's headings and embedded interface in their existing typeface. */
+.blog-article-body :is(h1, h2, h3, h4, h5, h6),
+.blog-article-body .not-prose {
+  font-family: 'Outfit', 'Satoshi', sans-serif;
+}
+
+/* Editorial reading layout: keep existing typefaces, refine measure and rhythm. */
+.editorial-reading .blog-article-body { font-size:clamp(16px,calc(16px + (100vw - 375px) / 905),17px); line-height:1.53; }
+.editorial-reading #content .blog-article-body > :is(p,ul,ol):not(.not-prose) { margin-block:0 20px; }
+.editorial-reading #content .blog-article-body > :is(h2,h3,h4):not(.not-prose) { margin-block:48px 24px; line-height:1.3; scroll-margin-top:100px; text-wrap:pretty; }
+.editorial-reading #content .blog-article-body > h2 { font-size:clamp(22px,2.1vw,28px); }
+.editorial-reading #content .blog-article-body > h3 { font-size:21px; }
+.editorial-reading #content .blog-article-body > :first-child:not(.not-prose) { margin-top:0; }
+.editorial-reading #content .blog-article-body > :is(h2,h3,h4) + :is(h3,h4,h5) { margin-top:24px; }
+.editorial-reading #content .blog-article-body > :is(figure,p:has(>img:only-child),p:has(>picture:only-child)) { margin-block:48px; }
+.editorial-reading #content .blog-article-body :is(img,picture img) { max-width:100%; height:auto; border-radius:4px; }
+.editorial-reading #content .blog-article-body :is(pre,.katex-display) { max-width:100%; overflow-x:auto; }
+.editorial-reading #content .blog-article-body blockquote { border-inline-start:1px solid hsl(var(--border)); margin-block:32px; padding-inline-start:16px; }
+@media(max-width:767.98px) {
+  .editorial-reading .blog-article-body { font-size:16px; line-height:1.53; }
+  .editorial-reading #content .blog-article-body > :is(h2,h3,h4):not(.not-prose) { margin-block:48px 24px; }
+  .editorial-reading #content .blog-article-body > :first-child:not(.not-prose) { margin-top:0; }
+}
+
+/* Keep the existing sticky and floating TOC scroll behavior without visible tracks. */
+.editorial-mobile-toc .mobile-toc-panel { scrollbar-width:none; -ms-overflow-style:none; }
+.editorial-mobile-toc .mobile-toc-panel::-webkit-scrollbar { display:none; }
+@media(min-width:1280px) {
+  .editorial-reading #content .blog-article-body > :is(figure,p:has(>img:only-child),p:has(>picture:only-child)) { margin-block:64px; }
+}
+@media(max-width:767.98px) {
+  .editorial-reading #content .blog-article-body > :is(p,ul,ol):not(.not-prose) { margin-bottom:20px; }
+  .editorial-reading #content .blog-article-body > :is(figure,p:has(>img:only-child),p:has(>picture:only-child)) { margin-block:48px; }
+}
+
+.editorial-reading #content .blog-article-body > :is(ul,ol) > li + li { margin-top:8px; }
+
+/* Prevent first/last child margin escape and keep a single block-spacing rhythm. */
+.editorial-reading #content .blog-article-body { display:flow-root; }
+.editorial-reading #content .blog-article-body > :last-child:not(.not-prose) { margin-bottom:0; }
+.editorial-reading #content .blog-article-body > :is(p:has(>img:only-child),p:has(>picture:only-child),figure) :is(img,picture):not(.not-prose) { margin-block:0; }
+.editorial-reading #content .blog-article-body > :is(h2,h3,h4):not(.not-prose) + :is(figure,p:has(>img:only-child),p:has(>picture:only-child),table) { margin-top:0; }
+.editorial-reading #content .blog-article-body > :is(figure,p:has(>img:only-child),p:has(>picture:only-child)) + :is(h2,h3,h4):not(.not-prose) { margin-top:0; }
+.editorial-reading #content .blog-article-body > :is(figure,p:has(>img:only-child),p:has(>picture:only-child)) + :is(figure,p:has(>img:only-child),p:has(>picture:only-child)) { margin-top:0; }
