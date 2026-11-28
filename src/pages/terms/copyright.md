@@ -23,10 +23,16 @@ back: /terms/list
 
 <figure style="margin:1.5rem 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
   <div style="background:#f7f5ef;min-height:88px;display:flex;align-items:center;justify-content:center;padding:16px">
-    <img src="/brand/verthyr-wordmark-light.svg" alt="VERTHYR — light" style="width:100%;max-width:220px;height:auto;margin:0;border:0;border-radius:0;box-shadow:none" />
+    <img src="/brand/verthyr-wordmark-light-6191cb4ca3c6.svg" alt="VERTHYR — light" style="width:100%;max-width:220px;height:auto;margin:0;border:0;border-radius:0;box-shadow:none" />
   </div>
   <div style="background:#161617;min-height:88px;display:flex;align-items:center;justify-content:center;padding:16px">
-    <img src="/brand/verthyr-wordmark-dark.svg" alt="VERTHYR — dark" style="width:100%;max-width:220px;height:auto;margin:0;border:0;border-radius:0;box-shadow:none" />
+    <img src="/brand/verthyr-wordmark-dark-50c6fabffd97.svg" alt="VERTHYR — dark" style="width:100%;max-width:220px;height:auto;margin:0;border:0;border-radius:0;box-shadow:none" />
+  </div>
+  <div style="background:#f7f5ef;min-height:88px;display:flex;align-items:center;justify-content:center;padding:16px">
+    <img src="/brand/verthyr-stacked-light-8be3e5d72dd5.svg" alt="VERTHYR 双层字标 — 白天版本" style="width:100%;max-width:140px;height:auto;margin:0;border:0;border-radius:0;box-shadow:none" />
+  </div>
+  <div style="background:#161617;min-height:88px;display:flex;align-items:center;justify-content:center;padding:16px">
+    <img src="/brand/verthyr-stacked-dark-11fd5706fa5c.svg" alt="VERTHYR 双层字标 — 夜晚版本" style="width:100%;max-width:140px;height:auto;margin:0;border:0;border-radius:0;box-shadow:none" />
   </div>
 </figure>
 

@@ -3,7 +3,7 @@ export const theme: ThemeUserConfig = {
   title: 'Verthyr', author: 'Verthyr', author_en: 'Verthyr',
   description: '面向个人网站、技术写作、学术展示与摄影的双语编辑式 Astro 主题。',
   description_en: 'A bilingual, editorial Astro theme for personal websites, technical writing, research and photography.',
-  favicon: '/images/avatar.svg',
+  favicon: '/brand/verthyr-stacked-favicon-486d03082bc2.svg',
   locale: { lang: 'zh-CN', attrs: 'zh_CN', dateLocale: 'zh-CN', dateOptions: {year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Shanghai'} },
   logo: { src: 'src/assets/avatar.webp', alt: 'Verthyr 的头像' },
   titleDelimiter: '', prerender: true, npmCDN: 'https://cdn.jsdelivr.net/npm', head: [], customCss: [],

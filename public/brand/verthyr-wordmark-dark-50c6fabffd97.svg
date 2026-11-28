@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 696.940107676 100" fill="#F5F5F5" role="img" aria-labelledby="title">
+<title id="title">VERTHYR</title>
+<metadata>
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:owl="http://www.w3.org/2002/07/owl#">
+    <rdf:Description rdf:about="">
+      <dc:title>VERTHYR — wordmark</dc:title>
+      <dc:creator>赵润涵</dc:creator>
+      <dc:rights>© 2026 赵润涵 (Roy Zhao). All rights reserved.</dc:rights>
+      <dcterms:created rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2026-11-28</dcterms:created>
+      <owl:versionInfo>v1.0</owl:versionInfo>
+    </rdf:Description>
+  </rdf:RDF>
+</metadata>
+
+<path d="M0 0H35.218366421L57.735026919 39L80.251687417 0H115.470053838L57.735026919 100Z"/>
+<path transform="translate(120.470053838 0)" d="M0 0H84V32H0Z M0 37H79.5L34 68H84V100H0Z"/>
+<path transform="translate(209.470053838 0)" d="M0 0H47.5C64.8 0 78.5 14 78.5 32S65.2 63.5 49 63.5L86 100H0Z"/>
+<path transform="translate(300.470053838 0)" d="M0 0H88V34H62V100H26V34H0Z"/>
+<path transform="translate(393.470053838 0)" d="M0 0H36V33H56V0H92V100H56V67H36V100H0Z"/>
+<path transform="translate(490.470053838 0)" d="M0 0H115.470053838L57.735026919 60Z M57.735026919 60L97.735026919 100H17.735026919Z"/>
+<path transform="translate(610.940107676 0)" d="M0 0H47.5C64.8 0 78.5 14 78.5 32S65.2 63.5 49 63.5L86 100H0Z"/>
+</svg>

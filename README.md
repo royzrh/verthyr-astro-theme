@@ -1,5 +1,10 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/verthyr-wordmark-dark-50c6fabffd97.svg">
+  <img src="public/brand/verthyr-wordmark-light-6191cb4ca3c6.svg" alt="VERTHYR" width="380">
+</picture>
+
 # Verthyr
 
 **A bilingual Astro theme for writing, research and photography.**
