@@ -84,6 +84,7 @@ The demo uses Supabase only for authentication and verified messages on About an
 | --- | --- |
 | [Roy Zhao](https://github.com/royzrh) | Maintainer · 项目维护与设计 |
 | [ChatGPT (GPT-6.2)](https://chatgpt.com/) | AI-assisted development · AI 辅助开发 |
+| [Claude](https://claude.ai/) | AI-assisted development · AI 辅助开发 |
 
 欢迎提交 [Issues](https://github.com/royzrh/verthyr-astro-theme/issues) 与 [Pull Requests](https://github.com/royzrh/verthyr-astro-theme/pulls)。
 
